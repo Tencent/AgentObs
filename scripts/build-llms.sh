@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 out="llms-full.txt"
 
 {
-  echo "# AgentObs（腾讯云 CLS Agent 可观测）文档全文"
+  echo "# AgentObs（腾讯云 Agent 可观测）文档全文"
   echo
   echo "> 本文件由 scripts/build-llms.sh 自动生成，聚合了本仓库全部文档正文，供 LLM 一次性读取。"
   echo "> 索引见 llms.txt，仓库说明见 README.md。"

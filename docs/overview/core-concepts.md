@@ -8,7 +8,7 @@
 2. 采用 **per-turn Trace 模型**：用户每发起一次交互（turn）生成一条独立 Trace，同一会话的多条 Trace 通过 `gen_ai.session.id` 关联。
 3. Span 按语义分为 `entry / session / agent / step / chat / tool`（核心六类）与 `chain / retriever / rerank`（LangChain/RAG 可选类），由 `attribute.gen_ai.span.kind` 区分。
 4. Trace 树沿「入口 → Agent → ReAct 轮次 → 模型/工具调用」逐层展开；子 Agent 挂在触发它的工具调用下。
-5. 物理形态：每个 Span 在 CLS 中落为一条日志，链路结构字段在顶层，业务语义在 `attribute`（JSON 字符串）内。
+5. 物理形态：每个 Span 落为一条日志，链路结构字段在顶层，业务语义在 `attribute`（JSON 字符串）内。
 
 ## 1. 对象一览
 
@@ -66,7 +66,7 @@ User（user.id / user.name）横切 Session 与 Trace，作为筛选与归因维
 | 工具 | `gen_ai.tool.name`、`gen_ai.tool.call.id`、`gen_ai.tool.call.arguments`、`gen_ai.tool.call.result`、`gen_ai.tool.error.type` | 工具统计与排障 |
 | ReAct | `gen_ai.react.round`、`gen_ai.agent.step_count`、`gen_ai.agent.tool_call_count` | 推理深度、死循环识别 |
 
-物理形态：每个 Span 在 CLS 中落为一条日志，链路结构字段位于顶层，语义字段放在 `attribute` 内，开启 JSON 索引后可单独检索聚合，例如 `"attribute.gen_ai.span.kind":LLM`。
+物理形态：每个 Span 落为一条日志，链路结构字段位于顶层，语义字段放在 `attribute` 内，开启 JSON 索引后可单独检索聚合，例如 `"attribute.gen_ai.span.kind":LLM`。
 
 ## 5. 口径约定（易错点）
 

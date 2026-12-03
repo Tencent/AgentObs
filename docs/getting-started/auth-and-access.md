@@ -57,7 +57,7 @@ STS 临时密钥的策略同样需要允许目标主题的 `cls:pushLog`。
 
 ### 4.1 机制
 
-- 客户端只带 UIN，不带 SecretId/SecretKey；CLS SDK 设置 `x-cls-auth-mode: weak` 请求头。
+- 客户端只带 UIN，不带 SecretId/SecretKey；SDK 设置 `x-cls-auth-mode: weak` 请求头。
 - 目标日志主题必须开启「匿名上传」，否则写入被拒。
 - UIN 必须是主账号 UIN，纯数字字符串；YAML 中需加引号写成 `uin: "<UIN>"`。
 - 强鉴权与弱鉴权互斥：配置了 SecretId/SecretKey 就忽略 UIN。

@@ -4,7 +4,7 @@
 
 ## 核心结论
 
-1. `tencentcloud-agentobs-skill` 是一个「接入 + 验证 + 分析」的编排型 Skill，把框架 SDK、本机 Coding Agent（onesuite-pilot）和 DeepSeek Harness 三类数据源统一接入 CLS Agent 可观测，再通过 SearchLog 回查与分析。
+1. `tencentcloud-agentobs-skill` 是一个「接入 + 验证 + 分析」的编排型 Skill，把框架 SDK、本机 Coding Agent（onesuite-pilot）和 DeepSeek Harness 三类数据源统一接入 Agent 可观测，再通过 SearchLog 回查与分析。
 2. 成功标准唯一：只有 SearchLog 查到本次真实 Trace，且 Topic、父子结构、身份和时间窗口全部校验通过，才算「已验证」。
 3. 凭证只通过环境变量或 Skill 专属凭证文件配置，不在对话中发送密钥。
 4. 交互原则：先只读识别、先查已有接入，再建资源；一次只问一个阻塞问题。
@@ -46,7 +46,7 @@ Skill 面向在 AI 编程助手（WorkBuddy、CodeBuddy、Claude Code、Codex �
 
 | 依赖 | 要求 |
 |---|---|
-| Skill 自身 | Python 3.9+；调用 CLS API 时按需安装 `tencentcloud-sdk-python-common`、`-cls`、`-sts` |
+| Skill 自身 | Python 3.9+；调用云 API 时按需安装 `tencentcloud-sdk-python-common`、`-cls`、`-sts` |
 | Langfuse | Python：`langfuse==3.15.0`；Node：`@langfuse/*@6.1.1` |
 | Java SDK | JDK 17+ |
 | Eino | Go 1.23+，Eino v0.9.x |
@@ -54,7 +54,7 @@ Skill 面向在 AI 编程助手（WorkBuddy、CodeBuddy、Claude Code、Codex �
 
 ## 5. 凭证配置
 
-- 使用只授予 CLS 必要权限的 CAM 子账号 SecretId/SecretKey，不在聊天中发送。
+- 使用只授予 必要权限的 CAM 子账号 SecretId/SecretKey，不在聊天中发送。
 - 桌面 Agent 统一使用 Skill 专属凭证文件 `<Skill目录>/.credentials/credentials.env`，只允许两项：
 
 ```dotenv
@@ -72,7 +72,7 @@ TENCENTCLOUD_SECRET_KEY=<SecretKey>
 | 1. 目标识别 | 判断任务模式、接入对象、Region，只返回下一步 | 无需操作 |
 | 2. 已有接入检查 | 诊断本机已有接入 | 若 Region 冲突，选择验证或迁移 |
 | 3. 凭证与环境 | 检查凭证与环境 | 凭证缺失时创建凭证文件 |
-| 4. CLS 资源计划 | 展示应用名、日志集、复用/创建动作 | 确认执行 |
+| 4. 资源计划 | 展示应用名、日志集、复用/创建动作 | 确认执行 |
 | 5. 本机接入 | 按接入方式执行安装/插桩 | 执行安装脚本并输入密钥 |
 | 6. 等待测试 | 报告「配置已完成，Trace 尚未验证」 | 新建会话产生真实调用 |
 | 7. Trace 验证 | 校验 Topic、结构、身份、时间 | 无需操作 |

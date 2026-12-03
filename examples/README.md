@@ -7,7 +7,7 @@
 
 ## 数据样例说明
 
-`traces/*.json` 是**解码后的语义结构**（`attribute` / `resource` 为对象）。CLS 原始日志中这两个字段是 JSON 字符串，读取时需先解码：
+`traces/*.json` 是**解码后的语义结构**（`attribute` / `resource` 为对象）。原始日志中这两个字段是 JSON 字符串，读取时需先解码：
 
 ```sql
 -- 原始日志中 attribute 是字符串

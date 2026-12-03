@@ -1,6 +1,6 @@
 # Trace 与 Span 字段规范
 
-> 说明 Agent Trace 数据在 CLS 中的日志格式：顶层字段、resource/attribute 字段、各 Span 类型的必填/选填字段，以及与 OTel GenAI SemConv 的映射。适合编写检索分析语句、开发接入 SDK、做数据校验和产品设计的同学。
+> 说明 Agent Trace 数据的日志格式：顶层字段、resource/attribute 字段、各 Span 类型的必填/选填字段，以及与 OTel GenAI SemConv 的映射。适合编写检索分析语句、开发接入 SDK、做数据校验和产品设计的同学。
 
 ## 核心结论
 
@@ -22,7 +22,7 @@ resource（JSON 字符串）：service.name、host.name、deployment.environment
 attribute（JSON 字符串）：gen_ai.span.kind、gen_ai.session.id、gen_ai.turn.id、gen_ai.request.model ...
 ```
 
-- OTLP 中 Resource 是一批 Span 共享的；CLS 服务端在 OTLP→CLS 转换时把它序列化到每条 Span 的 `resource` 字段。
+- OTLP 中 Resource 是一批 Span 共享的；服务端在 OTLP 转换时把它序列化到每条 Span 的 `resource` 字段。
 - 控制台对 `attribute` 开启 JSON 子字段索引后，可直接用 `"attribute.gen_ai.request.model"` 检索和聚合；未建索引的子字段用 `json_extract_scalar(attribute,'$."gen_ai.request.model"')` 读取。
 
 ### 1.2 per-turn Trace 与 ID 链
@@ -262,4 +262,4 @@ pip install jsonschema
 python scripts/validate-samples.py
 ```
 
-> 注意：Schema 校验的是解码后的 `attribute` / `resource` 对象；CLS 原始日志中这两者是 JSON 字符串，校验前需先解码。
+> 注意：Schema 校验的是解码后的 `attribute` / `resource` 对象；原始日志中这两者是 JSON 字符串，校验前需先解码。

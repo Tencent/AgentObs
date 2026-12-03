@@ -41,7 +41,7 @@
 排查顺序：
 
 1. 检查安装命令是否包含 `--cls-uin` / `CLS_UIN`（匿名写入时）；确认日志主题已开启匿名上传。
-2. 用 `onesuite-pilot info` 查看 CLS 上报是否为 disabled。
+2. 用 `onesuite-pilot info` 查看 上报是否为 disabled。
 3. 确认 `--agents` 取值与 `agents.d` 中的 id 一致（如 Pi 写成 `pi-coding-agent`，Claude Code 写成 `claude-code`）。
 4. 确认已**完全重启** Agent（新建会话发消息），Claude Code 需新开终端，Codex 桌面版需信任 Hook。
 
@@ -51,7 +51,7 @@
 
 ### 3.3 会话页数据时有时无
 
-同一应用、同一时间范围，会话列表刷新时有时有数据、有时为空，但写入正常。根因是 CLS SQL 对 JSON 子字段做 `IN` 子查询时结果不确定。处理：`IN` 两侧以及子查询的 `GROUP BY/ORDER BY` 加 `CAST(... AS varchar)`。
+同一应用、同一时间范围，会话列表刷新时有时有数据、有时为空，但写入正常。根因是 SQL 对 JSON 子字段做 `IN` 子查询时结果不确定。处理：`IN` 两侧以及子查询的 `GROUP BY/ORDER BY` 加 `CAST(... AS varchar)`。
 
 ### 3.4 会话 Trace 条数与详情不一致 / 串号
 
@@ -95,5 +95,5 @@ Trace 耗时偏短、token 只算第一轮、最后输出不是最终答复。�
 | OpenAI Agents SDK 上报 0 span | 关闭了 tracing | 不要 `set_tracing_disabled(True)` |
 | Spring AI 调模型 404 | base URL 带 `/v1` | 去掉 `/v1` |
 | `TopicNotExist` | 地域写错 | 按主题实际地域填写 |
-| Langfuse 日志出现 403 | Langfuse 自带 exporter 用占位密钥，与 CLS 无关 | 以 CLS 主题回查结果为准 |
+| Langfuse 日志出现 403 | Langfuse 自带 exporter 用占位密钥，与本产品无关 | 以日志主题回查结果为准 |
 | AgentScope 1.x 插件被静默跳过 | 缺 `tqdm`；与 `mcp>=2` 不兼容 | 补装 `tqdm`，使用 `mcp<2` |

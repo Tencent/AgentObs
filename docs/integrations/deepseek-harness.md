@@ -1,10 +1,10 @@
 # DeepSeek Harness 接入（DSH 插件）
 
-> 说明如何通过 DSH 原生插件 `tencentcloud-agentobs-sdk-dsh` 把 DeepSeek Harness 的会话、模型调用和工具调用直接上报到 CLS。
+> 说明如何通过 DSH 原生插件 `tencentcloud-agentobs-sdk-dsh` 把 DeepSeek Harness 的会话、模型调用和工具调用直接上报到日志服务。
 
 ## 核心结论
 
-1. DSH 统一走**原生插件直传**：插件在 DSH 进程内监听 session、agent loop、LLM stream 和工具生命周期，生成 `entry → agent → step → chat → tool` 五层 Span，通过 `tencentcloud-cls-sdk-js` 直接写入 CLS。
+1. DSH 统一走**原生插件直传**：插件在 DSH 进程内监听 session、agent loop、LLM stream 和工具生命周期，生成 `entry → agent → step → chat → tool` 五层 Span，通过 `tencentcloud-cls-sdk-js` 直接写入日志主题。
 2. 插件包名为 `tencentcloud-agentobs-sdk-dsh`，兼容 DSH `>=0.1.0-rc.6 <0.2.0`、Node.js ≥18；每个 profile 需分别安装，装完重启 DSH。
 3. 鉴权支持 SecretId/SecretKey 和匿名写入（`CLS_UIN`，纯数字），两者二选一。
 4. 配置不完整时插件列出缺失项并停止采集，但不影响 DSH 启动；日志出现 `[cls-dsh] loaded` 表示加载成功。

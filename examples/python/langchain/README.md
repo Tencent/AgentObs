@@ -5,7 +5,7 @@
 ## 运行前提
 
 - Python 3.9+
-- 已在 CLS 控制台创建 Agent 应用，取得 Trace 日志主题 ID
+- 已在 腾讯云控制台创建 Agent 应用，取得 Trace 日志主题 ID
 - 具备目标主题 `cls:pushLog` 权限的 CAM 子账号密钥
 
 ## 运行

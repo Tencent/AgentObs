@@ -1,6 +1,6 @@
 # Langfuse SDK 接入（OTLP 直传）
 
-> 说明如何保留已有 Langfuse 埋点，改用 OpenTelemetry OTLP/HTTP Exporter 把 Trace 写入 CLS。适用于已用 Langfuse 埋点的应用，以及暂未覆盖的框架或自研应用（兜底路径）。
+> 说明如何保留已有 Langfuse 埋点，改用 OpenTelemetry OTLP/HTTP Exporter 把 Trace 写入日志主题。适用于已用 Langfuse 埋点的应用，以及暂未覆盖的框架或自研应用（兜底路径）。
 
 ## 核心结论
 
@@ -84,7 +84,7 @@ langfuse.shutdown()
 
 ## 4. 字段映射
 
-CLS 顶层字段来自 OTel Span；Langfuse 业务属性在 `attribute` 内，常见：
+顶层字段来自 OTel Span；Langfuse 业务属性在 `attribute` 内，常见：
 
 | 语义 | 常见属性 |
 |---|---|

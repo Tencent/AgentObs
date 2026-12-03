@@ -1,14 +1,14 @@
 # 查询分析与 SQL 实践
 
-> 汇总在 CLS「检索分析」中查询 Agent Trace 数据的常用语法、SQL 模板与已知坑。适合数据分析、控制台开发与排障的同学。
+> 汇总在「检索分析」中查询 Agent Trace 数据的常用语法、SQL 模板与已知坑。适合数据分析、控制台开发与排障的同学。
 
 ## 核心结论
 
-1. 检索语法沿用 CLS：`key:value`、大写 `AND/OR/NOT`、`>` `<` 比较、`[a TO b]` 区间、`*` 通配、`"短语"`；分析用 `|` 管道接 SQL。
+1. 检索语法沿用：`key:value`、大写 `AND/OR/NOT`、`>` `<` 比较、`[a TO b]` 区间、`*` 通配、`"短语"`；分析用 `|` 管道接 SQL。
 2. 业务语义在 `attribute`（JSON 字符串）内；已建 JSON 子字段索引用 `"attribute.gen_ai.span.kind"`，未建索引用 `json_extract_scalar`。
 3. 状态统一写 `statusCode IN ('ERROR','2')`；Token 只统计 chat Span 并按 spanID 去重。
 4. JSON 子字段做 `IN` 子查询时结果可能不稳定，两侧及子查询的 `GROUP BY/ORDER BY` 加 `CAST(... AS varchar)`。
-5. 字段口径以接入方式区分：CLS 通道用 `gen_ai.*`，Langfuse 通道用 `langfuse.*`，先抽样确认再写查询。
+5. 字段口径以接入方式区分：AgentObs 通道用 `gen_ai.*`，Langfuse 通道用 `langfuse.*`，先抽样确认再写查询。
 
 ## 1. 检索语法
 
@@ -126,7 +126,7 @@ ORDER BY rounds DESC LIMIT 50
 
 ## 3. 字段方言
 
-| 语义 | CLS 通道 | Langfuse 通道 |
+| 语义 | AgentObs 通道 | Langfuse 通道 |
 |---|---|---|
 | 会话 | `attribute.gen_ai.session.id` | `attribute.langfuse.session.id`（缺失回退 `session.id`） |
 | 用户 | `attribute.gen_ai.user.id` | `attribute.langfuse.user.id` / `user.id` |

@@ -1,4 +1,4 @@
-# AgentObs（腾讯云 CLS Agent 可观测）文档全文
+# AgentObs（腾讯云 Agent 可观测）文档全文
 
 > 本文件由 scripts/build-llms.sh 自动生成，聚合了本仓库全部文档正文，供 LLM 一次性读取。
 > 索引见 llms.txt，仓库说明见 README.md。
@@ -12,17 +12,17 @@
 
 ## 核心结论
 
-1. **定位**：AgentObs 是建立在 CLS 日志底座上的 Agent / LLM 应用可观测产品。它回答的不是传统 APM 的「系统稳不稳」，而是「这次 AI 做没做对、慢在哪、钱花在哪」。
+1. **定位**：AgentObs 是建立在 腾讯云日志服务上的 Agent / LLM 应用可观测产品。它回答的不是传统 APM 的「系统稳不稳」，而是「这次 AI 做没做对、慢在哪、钱花在哪」。
 2. **产品主线**：「看得见 → 看得懂 → 能优化」。目前「看得见」这一层（调用链、会话、仪表盘、快速接入）已上线，智能分析、告警、评估实验仍在推进。
 3. **对象模型**：用户唯一需要创建的是「应用（Application）」，其余对象（服务、Agent、Session、Turn、Trace、Span、LLM Call、Tool Call、User）都从上报数据中识别。
 4. **接入分四类**：Agent 工具类（本机 Coding Agent 采集器 + DeepSeek Harness 插件）、框架 SDK 类、Langfuse 类、云产品类（规划中）。前三类已上线。
-5. **数据流**：上报端写入 CLS 日志主题（Trace 主题）→ 控制台通过 CQL/SQL 实时查询渲染。系统没有额外预聚合层，所有页面的数值都可以在检索分析中用 SQL 复现。
+5. **数据流**：上报端写入日志主题（Trace 主题）→ 控制台通过 CQL/SQL 实时查询渲染。系统没有额外预聚合层，所有页面的数值都可以在检索分析中用 SQL 复现。
 
 ## 1. 产品定位
 
 ### 1.1 一句话定位
 
-基于 CLS 日志底座，对 Agent / LLM 应用的每一次会话、每一轮推理、每一次模型和工具调用进行采集、存储、检索、分析与可视化。服务对象从运维扩展到研发、算法、产品和运营。
+基于 腾讯云日志服务，对 Agent / LLM 应用的每一次会话、每一轮推理、每一次模型和工具调用进行采集、存储、检索、分析与可视化。服务对象从运维扩展到研发、算法、产品和运营。
 
 ### 1.2 与传统 APM 的区别
 
@@ -38,9 +38,9 @@
 
 ### 1.3 产品形态
 
-- 入口：CLS 控制台 → 应用中心 →「Agent 可观测」卡片，进入后是应用列表。
+- 入口：腾讯云控制台 → 应用中心 →「Agent 可观测」卡片，进入后是应用列表。
 - 形态：进入应用后使用独立左侧导航（快速接入、概览、观测分析、评估和实验、运维配置），在产品内完成从接入到分析的全部操作。
-- CLS 的角色是托管方：数据存放在客户账号下的日志集与日志主题中，由 CLS 提供存储、检索、权限和计费。
+- 日志服务是托管方：数据存放在客户账号下的日志集与日志主题中，由日志服务提供存储、检索、权限和计费。
 
 ## 2. 目标用户与典型场景
 
@@ -58,7 +58,7 @@
 2. **Coding Agent 统一纳管**：团队成员同时使用 CodeBuddy、Claude Code、Codex 等工具，各自安装一次本地采集器后，用量、Token 和成本统一汇集到同一个应用。
 3. **成本盘点**：在成本&Token 仪表盘中按模型、按 Agent 查看 Token 构成，结合成本估算单价折算为金额。
 4. **框架应用上线观测**：基于 LangChain、AgentScope 等框架的自研 Agent 引入 SDK 后，线上每次请求形成一棵 Trace 树，可回放 ReAct 轮次和工具调用。
-5. **既有 Langfuse 用户迁移**：保留原有 Langfuse 埋点，改用 OTLP Exporter 写入 CLS，数据不出账号，也无需自建 ClickHouse。
+5. **既有 Langfuse 用户迁移**：保留原有 Langfuse 埋点，改用 OTLP Exporter 写入日志主题，数据不出账号，也无需自建 ClickHouse。
 
 ## 3. 接入类型分类
 
@@ -87,7 +87,7 @@
 ## 4. 数据流
 
 1. **采集**：本地采集器、SDK 或 Langfuse Exporter 在 Agent 运行时生成 Span。短生命周期进程退出前需调用 `shutdown`，否则最后一批数据可能丢失。
-2. **写入**：调用 CLS 写入接口（API 或 OTLP `/v1/traces`），按 SecretId/SecretKey 或匿名上传 + UIN 鉴权，写入应用对应的 Trace 日志主题。
+2. **写入**：调用写入接口（API 或 OTLP `/v1/traces`），按 SecretId/SecretKey 或匿名上传 + UIN 鉴权，写入应用对应的 Trace 日志主题。
 3. **存储与索引**：创建应用时，系统在所选日志集下自动创建独立日志主题并完成索引初始化；数据按 OTLP 对齐字段落盘。
 4. **查询与分析**：控制台通过 CQL/SQL 实时查询，无预聚合层；AI 分析、告警、评估消费同一套数据。
 
@@ -108,7 +108,7 @@ AgentObs 的 Span 分层与「双轨异常识别」思路继承自 OpenClaw 全�
 2. 采用 **per-turn Trace 模型**：用户每发起一次交互（turn）生成一条独立 Trace，同一会话的多条 Trace 通过 `gen_ai.session.id` 关联。
 3. Span 按语义分为 `entry / session / agent / step / chat / tool`（核心六类）与 `chain / retriever / rerank`（LangChain/RAG 可选类），由 `attribute.gen_ai.span.kind` 区分。
 4. Trace 树沿「入口 → Agent → ReAct 轮次 → 模型/工具调用」逐层展开；子 Agent 挂在触发它的工具调用下。
-5. 物理形态：每个 Span 在 CLS 中落为一条日志，链路结构字段在顶层，业务语义在 `attribute`（JSON 字符串）内。
+5. 物理形态：每个 Span 落为一条日志，链路结构字段在顶层，业务语义在 `attribute`（JSON 字符串）内。
 
 ## 1. 对象一览
 
@@ -166,7 +166,7 @@ User（user.id / user.name）横切 Session 与 Trace，作为筛选与归因维
 | 工具 | `gen_ai.tool.name`、`gen_ai.tool.call.id`、`gen_ai.tool.call.arguments`、`gen_ai.tool.call.result`、`gen_ai.tool.error.type` | 工具统计与排障 |
 | ReAct | `gen_ai.react.round`、`gen_ai.agent.step_count`、`gen_ai.agent.tool_call_count` | 推理深度、死循环识别 |
 
-物理形态：每个 Span 在 CLS 中落为一条日志，链路结构字段位于顶层，语义字段放在 `attribute` 内，开启 JSON 索引后可单独检索聚合，例如 `"attribute.gen_ai.span.kind":LLM`。
+物理形态：每个 Span 落为一条日志，链路结构字段位于顶层，语义字段放在 `attribute` 内，开启 JSON 索引后可单独检索聚合，例如 `"attribute.gen_ai.span.kind":LLM`。
 
 ## 5. 口径约定（易错点）
 
@@ -194,7 +194,7 @@ User（user.id / user.name）横切 Session 与 Trace，作为筛选与归因维
 
 ## 核心结论
 
-1. 控制台入口：CLS 控制台 → 应用中心 →「Agent 可观测」，进入后是应用列表；进入某个应用后使用独立左侧导航。
+1. 控制台入口：腾讯云控制台 → 应用中心 →「Agent 可观测」，进入后是应用列表；进入某个应用后使用独立左侧导航。
 2. 应用是唯一需要创建的对象，创建时选择名称、地域、日志集，系统自动创建 Trace 日志主题并初始化索引。
 3. 应用内主要页面：快速接入、概览（仪表盘）、调用链、会话、评估和实验（规划）、运维配置（系统设置）。
 4. 颜色规则贯穿全站：正向指标上涨显示绿色，反向指标（错误、耗时、超时率）上涨显示红色；成本&Token 页统一使用正向色。
@@ -270,7 +270,7 @@ User（user.id / user.name）横切 Session 与 Trace，作为筛选与归因维
 | 行交互 | 点击整行打开 Trace 详情抽屉，列表保留在背景中；ERROR 行左侧红色边框与 ERROR 标识 |
 | 检索栏 | 支持 KV 检索；AI 自然语言入口规划中 |
 
-检索语法沿用 CLS：`key:value`、大写 `AND / OR / NOT`、`>` `<` 比较、`[a TO b]` 区间、`*` 通配、`"短语"`。示例：
+检索语法沿用：`key:value`、大写 `AND / OR / NOT`、`>` `<` 比较、`[a TO b]` 区间、`*` 通配、`"短语"`。示例：
 
 ```text
 status:ERROR duration:>5000 model:gpt-4o
@@ -322,7 +322,7 @@ status:ERROR duration:>5000 model:gpt-4o
 
 # Trace 与 Span 字段规范
 
-> 说明 Agent Trace 数据在 CLS 中的日志格式：顶层字段、resource/attribute 字段、各 Span 类型的必填/选填字段，以及与 OTel GenAI SemConv 的映射。适合编写检索分析语句、开发接入 SDK、做数据校验和产品设计的同学。
+> 说明 Agent Trace 数据的日志格式：顶层字段、resource/attribute 字段、各 Span 类型的必填/选填字段，以及与 OTel GenAI SemConv 的映射。适合编写检索分析语句、开发接入 SDK、做数据校验和产品设计的同学。
 
 ## 核心结论
 
@@ -344,7 +344,7 @@ resource（JSON 字符串）：service.name、host.name、deployment.environment
 attribute（JSON 字符串）：gen_ai.span.kind、gen_ai.session.id、gen_ai.turn.id、gen_ai.request.model ...
 ```
 
-- OTLP 中 Resource 是一批 Span 共享的；CLS 服务端在 OTLP→CLS 转换时把它序列化到每条 Span 的 `resource` 字段。
+- OTLP 中 Resource 是一批 Span 共享的；服务端在 OTLP 转换时把它序列化到每条 Span 的 `resource` 字段。
 - 控制台对 `attribute` 开启 JSON 子字段索引后，可直接用 `"attribute.gen_ai.request.model"` 检索和聚合；未建索引的子字段用 `json_extract_scalar(attribute,'$."gen_ai.request.model"')` 读取。
 
 ### 1.2 per-turn Trace 与 ID 链
@@ -584,7 +584,7 @@ pip install jsonschema
 python scripts/validate-samples.py
 ```
 
-> 注意：Schema 校验的是解码后的 `attribute` / `resource` 对象；CLS 原始日志中这两者是 JSON 字符串，校验前需先解码。
+> 注意：Schema 校验的是解码后的 `attribute` / `resource` 对象；原始日志中这两者是 JSON 字符串，校验前需先解码。
 
 
 <!-- ===== docs/data-specs/metrics.md ===== -->
@@ -687,7 +687,7 @@ total = COALESCE(NULLIF(Σ total_tokens, 0),
 | `gen_ai.usage.cache_read.input_tokens` | 命中提供商缓存的输入 Token |
 | `gen_ai.usage.cache_creation.input_tokens` | 写入缓存的输入 Token |
 
-- CLS 规范约定 `input_tokens` **已包含**缓存读写部分，上报端需把「input 不含缓存」的原始 usage 换算后再写入。
+- 本规范约定 `input_tokens` **已包含**缓存读写部分，上报端需把「input 不含缓存」的原始 usage 换算后再写入。
 - 未命中输入 = `input_tokens − cache_read − cache_creation`，小于 0 时按 0 处理。
 - 缓存命中率 = `Σcache_read / Σinput_tokens`（只在 chat Span 上算；分母为 0 时不展示）。
 
@@ -844,7 +844,7 @@ cost = (input − cache_read − cache_creation) × 输入单价
 
 ## 2. 前置：创建应用
 
-1. 进入 CLS 控制台 → 应用中心 →「Agent 可观测」。
+1. 进入 腾讯云控制台 → 应用中心 →「Agent 可观测」。
 2. 创建应用：填写应用名称、地域、日志集。
 3. 系统自动创建 Trace 日志主题并初始化索引，在「快速接入」中查看接入指引。
 
@@ -981,7 +981,7 @@ STS 临时密钥的策略同样需要允许目标主题的 `cls:pushLog`。
 
 ### 4.1 机制
 
-- 客户端只带 UIN，不带 SecretId/SecretKey；CLS SDK 设置 `x-cls-auth-mode: weak` 请求头。
+- 客户端只带 UIN，不带 SecretId/SecretKey；SDK 设置 `x-cls-auth-mode: weak` 请求头。
 - 目标日志主题必须开启「匿名上传」，否则写入被拒。
 - UIN 必须是主账号 UIN，纯数字字符串；YAML 中需加引号写成 `uin: "<UIN>"`。
 - 强鉴权与弱鉴权互斥：配置了 SecretId/SecretKey 就忽略 UIN。
@@ -1039,11 +1039,11 @@ Basic 串只做 Base64 编码，不加密，必须走 HTTPS。STS 临时密钥�
 
 # Agent 工具接入（onesuite-pilot）
 
-> 说明如何用 onesuite-pilot 把本机编码 Agent（CodeBuddy、WorkBuddy、Claude Code、OpenCode 等）的会话、模型调用和工具调用上报到 CLS。
+> 说明如何用 onesuite-pilot 把本机编码 Agent（CodeBuddy、WorkBuddy、Claude Code、OpenCode 等）的会话、模型调用和工具调用上报到日志服务。
 
 ## 核心结论
 
-1. onesuite-pilot 是用户级常驻采集器：安装时向各 Agent 注入 Hook 或插件，Agent 运行时写本地 JSONL，采集器读取后组装成 `entry → agent → step → chat / tool` 的 Trace 上报到 CLS。
+1. onesuite-pilot 是用户级常驻采集器：安装时向各 Agent 注入 Hook 或插件，Agent 运行时写本地 JSONL，采集器读取后组装成 `entry → agent → step → chat / tool` 的 Trace 上报到日志服务。
 2. `--agents` 必须写 `agents.d` 中的 id，**填错不报错，但所有 Agent 都不会启用**。
 3. 安装完成后必须**完全重启 IDE / CLI**（Claude Code 还要新开终端），新建会话连发两条消息，约 1 分钟后执行 `onesuite-pilot status` 确认「上报正常」。
 4. 鉴权支持 SecretId/SecretKey 和匿名写入（UIN）。
@@ -1208,10 +1208,10 @@ ClsObservability.install();
 
 ## 5. Spring AI
 
-引入 Maven/Gradle 依赖后，注册 CLS `ObservationRegistry`：
+引入 Maven/Gradle 依赖后，注册 `ObservationRegistry`：
 
 ```java
-// 注册 CLS ObservationHandler 到 ObservationRegistry
+// 注册 ObservationHandler 到 ObservationRegistry
 ```
 
 需要 JDK 17+。Spring AI 调模型 404 时，检查 base URL 是否多带了 `/v1`（框架会自行拼接 `/v1/chat/completions`）。
@@ -1257,7 +1257,7 @@ os.Setenv("TENCENTCLOUD_SECRET_KEY", "<SecretKey>")
 
 # Langfuse SDK 接入（OTLP 直传）
 
-> 说明如何保留已有 Langfuse 埋点，改用 OpenTelemetry OTLP/HTTP Exporter 把 Trace 写入 CLS。适用于已用 Langfuse 埋点的应用，以及暂未覆盖的框架或自研应用（兜底路径）。
+> 说明如何保留已有 Langfuse 埋点，改用 OpenTelemetry OTLP/HTTP Exporter 把 Trace 写入日志主题。适用于已用 Langfuse 埋点的应用，以及暂未覆盖的框架或自研应用（兜底路径）。
 
 ## 核心结论
 
@@ -1341,7 +1341,7 @@ langfuse.shutdown()
 
 ## 4. 字段映射
 
-CLS 顶层字段来自 OTel Span；Langfuse 业务属性在 `attribute` 内，常见：
+顶层字段来自 OTel Span；Langfuse 业务属性在 `attribute` 内，常见：
 
 | 语义 | 常见属性 |
 |---|---|
@@ -1381,11 +1381,11 @@ CLS 顶层字段来自 OTel Span；Langfuse 业务属性在 `attribute` 内，�
 
 # DeepSeek Harness 接入（DSH 插件）
 
-> 说明如何通过 DSH 原生插件 `tencentcloud-agentobs-sdk-dsh` 把 DeepSeek Harness 的会话、模型调用和工具调用直接上报到 CLS。
+> 说明如何通过 DSH 原生插件 `tencentcloud-agentobs-sdk-dsh` 把 DeepSeek Harness 的会话、模型调用和工具调用直接上报到日志服务。
 
 ## 核心结论
 
-1. DSH 统一走**原生插件直传**：插件在 DSH 进程内监听 session、agent loop、LLM stream 和工具生命周期，生成 `entry → agent → step → chat → tool` 五层 Span，通过 `tencentcloud-cls-sdk-js` 直接写入 CLS。
+1. DSH 统一走**原生插件直传**：插件在 DSH 进程内监听 session、agent loop、LLM stream 和工具生命周期，生成 `entry → agent → step → chat → tool` 五层 Span，通过 `tencentcloud-cls-sdk-js` 直接写入日志主题。
 2. 插件包名为 `tencentcloud-agentobs-sdk-dsh`，兼容 DSH `>=0.1.0-rc.6 <0.2.0`、Node.js ≥18；每个 profile 需分别安装，装完重启 DSH。
 3. 鉴权支持 SecretId/SecretKey 和匿名写入（`CLS_UIN`，纯数字），两者二选一。
 4. 配置不完整时插件列出缺失项并停止采集，但不影响 DSH 启动；日志出现 `[cls-dsh] loaded` 表示加载成功。
@@ -1528,7 +1528,7 @@ dsh --profile web
 
 ## 核心结论
 
-1. `tencentcloud-agentobs-skill` 是一个「接入 + 验证 + 分析」的编排型 Skill，把框架 SDK、本机 Coding Agent（onesuite-pilot）和 DeepSeek Harness 三类数据源统一接入 CLS Agent 可观测，再通过 SearchLog 回查与分析。
+1. `tencentcloud-agentobs-skill` 是一个「接入 + 验证 + 分析」的编排型 Skill，把框架 SDK、本机 Coding Agent（onesuite-pilot）和 DeepSeek Harness 三类数据源统一接入 Agent 可观测，再通过 SearchLog 回查与分析。
 2. 成功标准唯一：只有 SearchLog 查到本次真实 Trace，且 Topic、父子结构、身份和时间窗口全部校验通过，才算「已验证」。
 3. 凭证只通过环境变量或 Skill 专属凭证文件配置，不在对话中发送密钥。
 4. 交互原则：先只读识别、先查已有接入，再建资源；一次只问一个阻塞问题。
@@ -1570,7 +1570,7 @@ Skill 面向在 AI 编程助手（WorkBuddy、CodeBuddy、Claude Code、Codex �
 
 | 依赖 | 要求 |
 |---|---|
-| Skill 自身 | Python 3.9+；调用 CLS API 时按需安装 `tencentcloud-sdk-python-common`、`-cls`、`-sts` |
+| Skill 自身 | Python 3.9+；调用云 API 时按需安装 `tencentcloud-sdk-python-common`、`-cls`、`-sts` |
 | Langfuse | Python：`langfuse==3.15.0`；Node：`@langfuse/*@6.1.1` |
 | Java SDK | JDK 17+ |
 | Eino | Go 1.23+，Eino v0.9.x |
@@ -1578,7 +1578,7 @@ Skill 面向在 AI 编程助手（WorkBuddy、CodeBuddy、Claude Code、Codex �
 
 ## 5. 凭证配置
 
-- 使用只授予 CLS 必要权限的 CAM 子账号 SecretId/SecretKey，不在聊天中发送。
+- 使用只授予 必要权限的 CAM 子账号 SecretId/SecretKey，不在聊天中发送。
 - 桌面 Agent 统一使用 Skill 专属凭证文件 `<Skill目录>/.credentials/credentials.env`，只允许两项：
 
 ```dotenv
@@ -1596,7 +1596,7 @@ TENCENTCLOUD_SECRET_KEY=<SecretKey>
 | 1. 目标识别 | 判断任务模式、接入对象、Region，只返回下一步 | 无需操作 |
 | 2. 已有接入检查 | 诊断本机已有接入 | 若 Region 冲突，选择验证或迁移 |
 | 3. 凭证与环境 | 检查凭证与环境 | 凭证缺失时创建凭证文件 |
-| 4. CLS 资源计划 | 展示应用名、日志集、复用/创建动作 | 确认执行 |
+| 4. 资源计划 | 展示应用名、日志集、复用/创建动作 | 确认执行 |
 | 5. 本机接入 | 按接入方式执行安装/插桩 | 执行安装脚本并输入密钥 |
 | 6. 等待测试 | 报告「配置已完成，Trace 尚未验证」 | 新建会话产生真实调用 |
 | 7. Trace 验证 | 校验 Topic、结构、身份、时间 | 无需操作 |
@@ -1618,15 +1618,15 @@ Trace 到达但缺少 model、token、session 等字段时返回「部分验证�
 
 # 查询分析与 SQL 实践
 
-> 汇总在 CLS「检索分析」中查询 Agent Trace 数据的常用语法、SQL 模板与已知坑。适合数据分析、控制台开发与排障的同学。
+> 汇总在「检索分析」中查询 Agent Trace 数据的常用语法、SQL 模板与已知坑。适合数据分析、控制台开发与排障的同学。
 
 ## 核心结论
 
-1. 检索语法沿用 CLS：`key:value`、大写 `AND/OR/NOT`、`>` `<` 比较、`[a TO b]` 区间、`*` 通配、`"短语"`；分析用 `|` 管道接 SQL。
+1. 检索语法沿用：`key:value`、大写 `AND/OR/NOT`、`>` `<` 比较、`[a TO b]` 区间、`*` 通配、`"短语"`；分析用 `|` 管道接 SQL。
 2. 业务语义在 `attribute`（JSON 字符串）内；已建 JSON 子字段索引用 `"attribute.gen_ai.span.kind"`，未建索引用 `json_extract_scalar`。
 3. 状态统一写 `statusCode IN ('ERROR','2')`；Token 只统计 chat Span 并按 spanID 去重。
 4. JSON 子字段做 `IN` 子查询时结果可能不稳定，两侧及子查询的 `GROUP BY/ORDER BY` 加 `CAST(... AS varchar)`。
-5. 字段口径以接入方式区分：CLS 通道用 `gen_ai.*`，Langfuse 通道用 `langfuse.*`，先抽样确认再写查询。
+5. 字段口径以接入方式区分：AgentObs 通道用 `gen_ai.*`，Langfuse 通道用 `langfuse.*`，先抽样确认再写查询。
 
 ## 1. 检索语法
 
@@ -1744,7 +1744,7 @@ ORDER BY rounds DESC LIMIT 50
 
 ## 3. 字段方言
 
-| 语义 | CLS 通道 | Langfuse 通道 |
+| 语义 | AgentObs 通道 | Langfuse 通道 |
 |---|---|---|
 | 会话 | `attribute.gen_ai.session.id` | `attribute.langfuse.session.id`（缺失回退 `session.id`） |
 | 用户 | `attribute.gen_ai.user.id` | `attribute.langfuse.user.id` / `user.id` |
@@ -1808,7 +1808,7 @@ ORDER BY rounds DESC LIMIT 50
 排查顺序：
 
 1. 检查安装命令是否包含 `--cls-uin` / `CLS_UIN`（匿名写入时）；确认日志主题已开启匿名上传。
-2. 用 `onesuite-pilot info` 查看 CLS 上报是否为 disabled。
+2. 用 `onesuite-pilot info` 查看 上报是否为 disabled。
 3. 确认 `--agents` 取值与 `agents.d` 中的 id 一致（如 Pi 写成 `pi-coding-agent`，Claude Code 写成 `claude-code`）。
 4. 确认已**完全重启** Agent（新建会话发消息），Claude Code 需新开终端，Codex 桌面版需信任 Hook。
 
@@ -1818,7 +1818,7 @@ ORDER BY rounds DESC LIMIT 50
 
 ### 3.3 会话页数据时有时无
 
-同一应用、同一时间范围，会话列表刷新时有时有数据、有时为空，但写入正常。根因是 CLS SQL 对 JSON 子字段做 `IN` 子查询时结果不确定。处理：`IN` 两侧以及子查询的 `GROUP BY/ORDER BY` 加 `CAST(... AS varchar)`。
+同一应用、同一时间范围，会话列表刷新时有时有数据、有时为空，但写入正常。根因是 SQL 对 JSON 子字段做 `IN` 子查询时结果不确定。处理：`IN` 两侧以及子查询的 `GROUP BY/ORDER BY` 加 `CAST(... AS varchar)`。
 
 ### 3.4 会话 Trace 条数与详情不一致 / 串号
 
@@ -1862,6 +1862,6 @@ Trace 耗时偏短、token 只算第一轮、最后输出不是最终答复。�
 | OpenAI Agents SDK 上报 0 span | 关闭了 tracing | 不要 `set_tracing_disabled(True)` |
 | Spring AI 调模型 404 | base URL 带 `/v1` | 去掉 `/v1` |
 | `TopicNotExist` | 地域写错 | 按主题实际地域填写 |
-| Langfuse 日志出现 403 | Langfuse 自带 exporter 用占位密钥，与 CLS 无关 | 以 CLS 主题回查结果为准 |
+| Langfuse 日志出现 403 | Langfuse 自带 exporter 用占位密钥，与本产品无关 | 以日志主题回查结果为准 |
 | AgentScope 1.x 插件被静默跳过 | 缺 `tqdm`；与 `mcp>=2` 不兼容 | 补装 `tqdm`，使用 `mcp<2` |
 

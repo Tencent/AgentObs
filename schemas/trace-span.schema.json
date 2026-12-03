@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://tencentcloud.github.io/agent-observability/schemas/trace-span.schema.json",
   "title": "AgentObs Trace Span",
-  "description": "AgentObs（腾讯云 CLS Agent 可观测）单条 Span 的语义结构。注意：CLS 原始日志中 attribute 与 resource 是 JSON 字符串，本 Schema 校验的是解码后的对象；校验器应先对这两字段做 JSON 解码再校验。字段语义详见 docs/data-specs/trace-span-spec.md。",
+  "description": "AgentObs（腾讯云 Agent 可观测）单条 Span 的语义结构。注意：原始日志中 attribute 与 resource 是 JSON 字符串，本 Schema 校验的是解码后的对象；校验器应先对这两字段做 JSON 解码再校验。字段语义详见 docs/data-specs/trace-span-spec.md。",
   "type": "object",
   "required": ["traceID", "spanID", "name", "kind", "start", "end", "statusCode", "attribute"],
   "properties": {

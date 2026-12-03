@@ -96,7 +96,7 @@ total = COALESCE(NULLIF(Σ total_tokens, 0),
 | `gen_ai.usage.cache_read.input_tokens` | 命中提供商缓存的输入 Token |
 | `gen_ai.usage.cache_creation.input_tokens` | 写入缓存的输入 Token |
 
-- CLS 规范约定 `input_tokens` **已包含**缓存读写部分，上报端需把「input 不含缓存」的原始 usage 换算后再写入。
+- 本规范约定 `input_tokens` **已包含**缓存读写部分，上报端需把「input 不含缓存」的原始 usage 换算后再写入。
 - 未命中输入 = `input_tokens − cache_read − cache_creation`，小于 0 时按 0 处理。
 - 缓存命中率 = `Σcache_read / Σinput_tokens`（只在 chat Span 上算；分母为 0 时不展示）。
 

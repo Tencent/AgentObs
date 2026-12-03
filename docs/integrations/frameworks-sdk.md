@@ -95,10 +95,10 @@ ClsObservability.install();
 
 ## 5. Spring AI
 
-引入 Maven/Gradle 依赖后，注册 CLS `ObservationRegistry`：
+引入 Maven/Gradle 依赖后，注册 `ObservationRegistry`：
 
 ```java
-// 注册 CLS ObservationHandler 到 ObservationRegistry
+// 注册 ObservationHandler 到 ObservationRegistry
 ```
 
 需要 JDK 17+。Spring AI 调模型 404 时，检查 base URL 是否多带了 `/v1`（框架会自行拼接 `/v1/chat/completions`）。
