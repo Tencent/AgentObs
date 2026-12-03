@@ -247,3 +247,19 @@ attribute.gen_ai.span.kind:"chat" | SELECT "attribute.gen_ai.request.model" AS m
 ## 9. 跨接入方式差异
 
 不同接入通道在 `kind` 大小写、成功状态值（`OK` / `UNSET`）、是否有顶层 `sessionID` 等方面存在差异，检索时应做兼容写法，例如状态统一写 `statusCode IN ('ERROR','2')`。Langfuse 通道的业务属性以 `langfuse.*` 前缀为主，分析前先抽样确认实际属性名。
+
+## 10. 数据样例与 Schema
+
+本规范配套提供：
+
+- JSON Schema：[`schemas/trace-span.schema.json`](../../schemas/trace-span.schema.json)（字段规范的机器可读契约，可配合校验器使用）。
+- 数据样例：[`examples/traces/`](../../examples/traces/)（脱敏后的 entry/agent/step/chat/tool Span 样例，解析后的语义结构）。
+
+在仓库根目录校验样例：
+
+```bash
+pip install jsonschema
+python scripts/validate-samples.py
+```
+
+> 注意：Schema 校验的是解码后的 `attribute` / `resource` 对象；CLS 原始日志中这两者是 JSON 字符串，校验前需先解码。

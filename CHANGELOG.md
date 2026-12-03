@@ -5,6 +5,8 @@
 ## [Unreleased]
 
 ### Added
+- 新增 `MIGRATION.md`（内部迁移映射与对外边界说明）。
+- `trace-span-spec.md` 增加「数据样例与 Schema」交叉引用。
 - 新增 `schemas/trace-span.schema.json`（字段规范 JSON Schema）与 `examples/traces/` 脱敏数据样例。
 - 新增 `examples/python/langchain/` 可运行接入示例。
 - 新增 `scripts/validate-samples.py`、`scripts/check-links.py` 与 `.github/workflows/ci.yml`。
