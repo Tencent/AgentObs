@@ -48,7 +48,7 @@
 | AI Agent | DeepSeek Harness | DSH 插件 `../integrations/deepseek-harness.md`；或 onesuite-pilot `../integrations/onesuite-pilot.md` |
 | Python | OpenAI Agents SDK、LangChain/LangGraph、AgentScope、Google ADK、Claude Agent SDK；OpenAI SDK、Anthropic SDK、LiteLLM；MCP | 优先 Python 探针 `../integrations/python-agent.md`；SDK 见 `../integrations/frameworks-sdk.md` |
 | Java | Spring AI、AgentScope | 框架 SDK `../integrations/frameworks-sdk.md` |
-| Go | Eino、trpc-agent-go | 框架 SDK / `../integrations/trpc-agent-go.md` |
+| Go | Eino、trpc-agent-go | `../integrations/eino-sdk.md` / `../integrations/trpc-agent-go.md` |
 | 其他 | 其他框架、自研应用，或已有 Langfuse 埋点 | Langfuse SDK `../integrations/langfuse-sdk.md` |
 | 云产品 | AI 网关、ClawPro、模型路由 CMR、TokenHub | `../integrations/cloud-gateways.md` |
 

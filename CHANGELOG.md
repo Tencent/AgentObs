@@ -5,6 +5,8 @@
 ## [Unreleased]
 
 ### Added
+- 新增 `docs/data-specs/langfuse-field-spec.md`（Langfuse 类型应用字段规范与检索）。
+- 新增 `docs/integrations/eino-sdk.md`（Eino ADK / Graph / Chain / Workflow 接入）。
 - 新增 `docs/integrations/python-agent.md`（Python 探针无侵入接入）。
 - 新增 `docs/data-specs/trace-normalization.md`（Trace 归一化规则）。
 - 新增 `docs/overview/benefits-and-scenarios.md`（产品优势与应用场景）。

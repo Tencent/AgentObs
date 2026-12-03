@@ -14,6 +14,7 @@
 
 - [Trace 与 Span 字段规范](docs/data-specs/trace-span-spec.md): 顶层/attribute/resource 字段、各 Span 类型必填字段、消息格式
 - [Trace 归一化](docs/data-specs/trace-normalization.md): 多来源字段统一为规范字段的规则
+- [Langfuse SDK Trace 字段规范](docs/data-specs/langfuse-field-spec.md): Langfuse 类型应用的字段与检索
 - [指标口径与计算规则](docs/data-specs/metrics.md): 请求/会话/Token/TTFT/耗时/错误/成本口径与 SQL
 
 ## 快速接入
@@ -26,6 +27,7 @@
 - [Agent 工具接入（onesuite-pilot）](docs/integrations/onesuite-pilot.md): 本机编码 Agent 采集器
 - [Python 探针接入](docs/integrations/python-agent.md): 无侵入采集 Python 框架与模型 SDK
 - [框架 SDK 接入](docs/integrations/frameworks-sdk.md): AgentScope、OpenAI Agents、LangChain/LangGraph、Spring AI、Eino
+- [Eino SDK 接入](docs/integrations/eino-sdk.md): ADK / Graph / Chain / Workflow 回调采集
 - [trpc-agent-go 接入](docs/integrations/trpc-agent-go.md): Agent OTLP 或 Langfuse 语义上报
 - [Langfuse SDK 接入](docs/integrations/langfuse-sdk.md): OTLP/HTTP 直传日志主题
 - [DeepSeek Harness 接入](docs/integrations/deepseek-harness.md): DSH 插件直传

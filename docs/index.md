@@ -25,6 +25,7 @@
 
 - [Trace 与 Span 字段规范](data-specs/trace-span-spec.md) — 顶层/attribute/resource 字段、各 Span 类型
 - [Trace 归一化](data-specs/trace-normalization.md) — 多来源字段统一为规范字段的规则
+- [Langfuse SDK Trace 字段规范](data-specs/langfuse-field-spec.md) — Langfuse 类型应用的字段与检索
 - [指标口径与计算规则](data-specs/metrics.md) — 请求/会话/Token/TTFT/错误/成本口径与 SQL
 
 ### 快速接入（getting-started）
@@ -37,6 +38,7 @@
 - [Agent 工具接入（onesuite-pilot）](integrations/onesuite-pilot.md)
 - [Python 探针接入](integrations/python-agent.md) — 无侵入采集 Python 框架与模型 SDK
 - [框架 SDK 接入](integrations/frameworks-sdk.md)
+- [Eino SDK 接入](integrations/eino-sdk.md) — ADK / Graph / Chain / Workflow 回调采集
 - [trpc-agent-go 接入](integrations/trpc-agent-go.md) — Agent OTLP 或 Langfuse 语义上报
 - [Langfuse SDK 接入](integrations/langfuse-sdk.md)
 - [DeepSeek Harness 接入](integrations/deepseek-harness.md)

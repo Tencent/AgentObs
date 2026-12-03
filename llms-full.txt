@@ -744,6 +744,222 @@ python scripts/validate-samples.py
 
 
 
+<!-- ===== docs/data-specs/langfuse-field-spec.md ===== -->
+
+# Langfuse SDK Trace 字段规范
+
+> 定义通过 Langfuse SDK + OpenTelemetry 上报的 Trace 字段，供 Langfuse 类型应用的检索分析、自定义仪表盘和排障使用。Agent 类型应用的字段见 `trace-span-spec.md`。
+
+## 核心结论
+
+1. Langfuse 类型应用保留 Langfuse 原生语义，不做归一化。
+2. 每条日志对应一个 OTel Span；顶层字段在根层级，服务环境在 `resource`，业务语义在 `attribute`。
+3. `attribute`、`resource` 在原始记录中是 JSON 编码字符串，检索需带 `attribute.` / `resource.` 前缀。
+4. 会话、用户推荐用 `attribute.session.id` / `attribute.user.id`；`attribute.langfuse.*` 为兼容旧版命名的映射字段。
+5. `attribute.user.id` 是 text 类型；纯数字用户 ID 仍应按文本检索。
+
+## 数据模型
+
+```json
+{
+  "traceID": "<32 位十六进制 Trace ID>",
+  "spanID": "<16 位十六进制 Span ID>",
+  "parentSpanID": "<父 Span ID>",
+  "name": "<Span 名称>",
+  "kind": "CLIENT",
+  "start": "<Unix 纳秒时间戳>",
+  "end": "<Unix 纳秒时间戳>",
+  "duration": "<纳秒>",
+  "statusCode": "OK",
+  "resource": {
+    "service.name": "<服务名称>",
+    "telemetry.sdk.language": "python"
+  },
+  "attribute": {
+    "langfuse.trace.name": "<Trace 名称>",
+    "langfuse.environment": "production",
+    "session.id": "<会话 ID>",
+    "user.id": "<用户 ID>",
+    "langfuse.observation.type": "generation",
+    "langfuse.observation.model.name": "<模型名称>",
+    "langfuse.observation.usage_details": {
+      "input": 1000,
+      "output": 200,
+      "total": 1200
+    }
+  }
+}
+```
+
+## Trace 顶层字段
+
+以下字段为 OpenTelemetry Span 标准结构，位于日志根层级。
+
+| 字段名 | 类型 | 说明 |
+|---|---|---|
+| traceID | text | Trace 唯一标识，关联同一请求链路的多个 Span |
+| spanID | text | 当前 Span 唯一标识 |
+| parentSpanID | text | 父 Span 标识；根 Span 通常为空 |
+| name | text | Span 名称，通常等价于操作名 |
+| kind | text | INTERNAL / CLIENT / SERVER / PRODUCER / CONSUMER |
+| start / end | long | 起止时间，纳秒 |
+| duration | long | 持续时间，纳秒，通常为 end - start |
+| statusCode | text | OK / ERROR / UNSET |
+| statusMessage | text | 异常时的状态信息 |
+| links / logs | text | Span 链接 / Span Events |
+| host | text | 上报主机 |
+| service | text | 上报服务名称 |
+| otlp.name / otlp.version | text | Exporter 或 SDK 名称 / 版本 |
+
+## Resource 字段
+
+Resource 由 OpenTelemetry SDK 自动注入，检索需加 `resource.` 前缀。
+
+| 字段名 | 类型 | 说明 |
+|---|---|---|
+| resource.service.name | text | 服务名称 |
+| resource.service.version | text | 服务版本 |
+| resource.deployment.environment | text | 部署环境，如 dev / test / prod |
+| resource.host.arch / host.id | text | 主机架构 / 主机标识 |
+| resource.telemetry.sdk.language | text | SDK 语言，如 python / nodejs |
+| resource.telemetry.sdk.name / version | text | SDK 名称 / 版本 |
+| resource.process.pid | long | 进程 PID |
+| resource.process.command / command_args | text | 进程启动命令 / 参数 |
+| resource.process.executable.name / path | text | 可执行文件名 / 路径 |
+| resource.process.owner | text | 进程归属用户 |
+| resource.process.runtime.name / version / description | text | 运行时名称 / 版本 / 描述 |
+
+## Trace 级字段
+
+记录在根 Span 上的会话级信息，检索需加 `attribute.` 前缀。
+
+| 字段名 | 类型 | 说明 |
+|---|---|---|
+| attribute.langfuse.trace.name | text | Trace 名称 |
+| attribute.langfuse.trace.input / output | text | 根 Span 输入 / 最终结果 |
+| attribute.langfuse.trace.tags | text | 标签数组 |
+| attribute.langfuse.trace.public | text | 公开标记 |
+| attribute.langfuse.trace.metadata | json | Trace 元数据，可透传业务自定义键值 |
+| attribute.langfuse.environment | text | Langfuse 环境，对应 OTel deployment.environment |
+| attribute.langfuse.release | text | 应用版本或 Release 标识 |
+| attribute.langfuse.version | text | Langfuse SDK 版本 |
+| attribute.langfuse.internal.is_app_root / as_root | text | 根 Span 标记 |
+
+后备字段名（未上报主字段时读取）：
+
+| 字段名 | 说明 |
+|---|---|
+| attribute.langfuse.public | `langfuse.trace.public` 的后备 |
+| attribute.langfuse.tags | `langfuse.trace.tags` 的后备 |
+| attribute.langfuse.metadata | `langfuse.trace.metadata` / `langfuse.observation.metadata` 的通用后备 |
+
+## 会话与用户字段
+
+| 字段名 | 类型 | 说明 |
+|---|---|---|
+| attribute.session.id | text | 会话 ID，推荐字段 |
+| attribute.user.id | text | 用户 ID，推荐字段 |
+| attribute.langfuse.session.id | text | 兼容旧版命名的会话 ID 映射 |
+| attribute.langfuse.user.id | text | 兼容旧版命名的用户 ID 映射 |
+
+`attribute.user.id` 为 text 类型，即使值是纯数字也不要按数值类型检索，否则非纯数字的用户 ID 会检索失败。
+
+## Observation 级字段
+
+一个 Observation 对应一个子 Span，类型为 generation、span 或 event。
+
+| 字段名 | 类型 | 说明 |
+|---|---|---|
+| attribute.langfuse.observation.type | text | generation / span / event |
+| attribute.langfuse.observation.input | json | 入参，可含消息列表和工具描述 |
+| attribute.langfuse.observation.output | text | 模型输出或操作结果 |
+| attribute.langfuse.observation.level | text | DEBUG / DEFAULT / WARNING / ERROR |
+| attribute.langfuse.observation.status_message | text | 状态信息，与顶层 statusMessage 对齐 |
+| attribute.langfuse.observation.model.name | text | 模型名，generation 类型必填 |
+| attribute.langfuse.observation.model.parameters | text | temperature、top_p、max_tokens 等 |
+| attribute.langfuse.observation.usage_details | json | Token 用量对象 |
+| attribute.langfuse.observation.usage_details.input / output / total | long | 输入 / 输出 / 总 Token |
+| attribute.langfuse.observation.cost_details | text | 成本详情，按 input / output / total 分项 |
+| attribute.langfuse.observation.completion_start_time | text | 首 Token 返回时间，用于计算 TTFT |
+| attribute.langfuse.observation.metadata | json | Observation 元数据，可透传业务自定义键值 |
+
+## LLM 消息字段
+
+`attribute.langfuse.observation.input` 的子字段：
+
+| 字段名 | 类型 | 说明 |
+|---|---|---|
+| attribute.langfuse.observation.input.messages | text | LLM 消息数组，OpenAI messages 格式 |
+| attribute.langfuse.observation.input.tools | text | 可用工具描述 |
+| attribute.langfuse.observation.input.toolCalls | text | 工具调用结果 |
+
+## metadata 集成约定字段
+
+以下为 OpenAI、LangChain、Vercel AI SDK 等集成框架写入 metadata 的固定键。未上报会话与用户字段时，可从这些字段提取后备值：
+
+| 字段名 | 用途 |
+|---|---|
+| attribute.langfuse.trace.metadata.langfuse_user_id | 用户 ID 后备 |
+| attribute.langfuse.trace.metadata.langfuse_session_id | 会话 ID 后备 |
+| attribute.langfuse.trace.metadata.langfuse_tags | 标签后备 |
+| attribute.langfuse.observation.metadata.langfuse_user_id | Observation 级用户 ID 后备 |
+| attribute.langfuse.observation.metadata.langfuse_session_id | Observation 级会话 ID 后备 |
+| attribute.langfuse.observation.metadata.langfuse_tags | Observation 级标签后备 |
+
+## 业务自定义字段
+
+可通过 Langfuse SDK 的 `metadata` 参数透传业务自定义键值，落入 `attribute.langfuse.trace.metadata` 或 `attribute.langfuse.observation.metadata`，按完整路径检索。
+
+自定义字段不得覆盖标准字段，且不应上报密码、密钥、Token 或个人信息。
+
+## 暂不支持
+
+以下字段当前不参与索引与 SQL 分析，仅支持全文检索：
+
+- `attribute.langfuse.observation.prompt.name`：对应 Langfuse Prompt 管理能力。
+- `attribute.langfuse.experiment.*`：对应 Langfuse Evaluation 与 Experiment 能力。
+
+## 检索示例
+
+查询 ERROR 等级 Observation：
+
+```
+"attribute.langfuse.observation.level":"ERROR"
+```
+
+按模型统计 Token 用量：
+
+```sql
+* | SELECT "attribute.langfuse.observation.model.name" AS model,
+         SUM("attribute.langfuse.observation.usage_details.total") AS total_tokens,
+         SUM("attribute.langfuse.observation.usage_details.input") AS input_tokens,
+         SUM("attribute.langfuse.observation.usage_details.output") AS output_tokens,
+         COUNT(*) AS calls
+  GROUP BY model
+  ORDER BY total_tokens DESC
+  LIMIT 10
+```
+
+按用户统计调用次数：
+
+```sql
+* | SELECT "attribute.user.id" AS uid, COUNT(*) AS cnt
+  GROUP BY uid
+  ORDER BY cnt DESC
+```
+
+查询单条 Trace 完整调用链：
+
+```sql
+traceID:"<Trace ID>"
+  | SELECT spanID, parentSpanID, name,
+           "attribute.langfuse.observation.type" AS obs_type,
+           duration
+    ORDER BY start ASC
+```
+
+
+
 <!-- ===== docs/data-specs/metrics.md ===== -->
 
 # 指标口径与计算规则
@@ -1015,7 +1231,7 @@ cost = (input − cache_read − cache_creation) × 输入单价
 | AI Agent | DeepSeek Harness | DSH 插件 `../integrations/deepseek-harness.md`；或 onesuite-pilot `../integrations/onesuite-pilot.md` |
 | Python | OpenAI Agents SDK、LangChain/LangGraph、AgentScope、Google ADK、Claude Agent SDK；OpenAI SDK、Anthropic SDK、LiteLLM；MCP | 优先 Python 探针 `../integrations/python-agent.md`；SDK 见 `../integrations/frameworks-sdk.md` |
 | Java | Spring AI、AgentScope | 框架 SDK `../integrations/frameworks-sdk.md` |
-| Go | Eino、trpc-agent-go | 框架 SDK / `../integrations/trpc-agent-go.md` |
+| Go | Eino、trpc-agent-go | `../integrations/eino-sdk.md` / `../integrations/trpc-agent-go.md` |
 | 其他 | 其他框架、自研应用，或已有 Langfuse 埋点 | Langfuse SDK `../integrations/langfuse-sdk.md` |
 | 云产品 | AI 网关、ClawPro、模型路由 CMR、TokenHub | `../integrations/cloud-gateways.md` |
 
@@ -1623,6 +1839,8 @@ os.Setenv("TENCENTCLOUD_SECRET_KEY", "<SecretKey>")
 
 注册 Handler 后使用。内网接入在代码 `Config` 中设 `Intranet: true`；TTFT 需要 `EnableStreaming: true`。
 
+完整的 ADK / Graph / Chain / Workflow 注册方式、会话关联、采样与常见问题见 [`eino-sdk.md`](eino-sdk.md)。
+
 ## 7. 验证
 
 ```sql
@@ -1638,6 +1856,188 @@ os.Setenv("TENCENTCLOUD_SECRET_KEY", "<SecretKey>")
 | Eino 返回 region/credentials required | 变量名错误 | 改用 `CLS_DEFAULT_REGION`、`TENCENTCLOUD_SECRET_ID/KEY` |
 | Spring AI 调模型 404 | base URL 带 `/v1` | 去掉 `/v1` |
 | 脚本结束最后一批丢失 | 未 flush | 退出前调用 `shutdown()`/`flush()` |
+
+
+<!-- ===== docs/integrations/eino-sdk.md ===== -->
+
+# Eino SDK 接入
+
+> Eino 是 CloudWeGo 开源的 Go 语言 AI 应用框架。引入 SDK 后注册 Callback Handler，即可自动采集 ADK Runner、Graph / Chain / Workflow 的回调数据，并通过 OTLP/HTTP 上报。
+
+## 核心结论
+
+1. Go 1.23 及以上，CloudWeGo Eino v0.9.x。
+2. 通过 `NewHandler` 创建 Handler，再注册到 ADK、Graph / Chain / Workflow 或全局 callbacks。
+3. 使用 ADK 时，必须把事件迭代器消费完，Agent Span 才会结束。
+4. 进程退出前必须调用 `Shutdown`，为流式回调预留足够超时。
+5. 内置导出器使用 OTLP/HTTP（protobuf，gzip），鉴权为 HTTP Basic，并携带 `topic_id` 请求头。
+
+## 安装与导入
+
+```bash
+go get github.com/TencentCloud/tencentcloud-agentobs-sdk-eino-go
+```
+
+```go
+import agentobs "github.com/TencentCloud/tencentcloud-agentobs-sdk-eino-go"
+```
+
+## 配置环境变量
+
+```bash
+export TENCENTCLOUD_SECRET_ID=<SecretId>
+export TENCENTCLOUD_SECRET_KEY=<SecretKey>
+export CLS_DEFAULT_REGION=ap-guangzhou
+export CLS_TOPIC_ID=<TopicId>
+```
+
+| 配置项 | 环境变量 | 必填 | 说明 |
+|---|---|---|---|
+| Region | `CLS_DEFAULT_REGION` | 未设置 Endpoint 时必填 | 地域，例如 `ap-guangzhou` |
+| TopicID | `CLS_TOPIC_ID` | 是 | Trace 日志主题 ID，不填应用 ID |
+| SecretID / SecretKey | `TENCENTCLOUD_SECRET_ID` / `TENCENTCLOUD_SECRET_KEY` | 是 | HTTP Basic 鉴权 |
+| Endpoint | 无 | 否 | 自定义上报地址，未带路径时补 `/v1/traces` |
+| Intranet | 无 | 否 | 设为 `true` 使用内网域名 |
+| CrossRegion | 无 | 否 | 跨地域上报时填写目标地域 |
+| ServiceName | 无 | 否 | `service.name`，默认 `eino-agent` |
+| Environment | 无 | 否 | `deployment.environment.name` |
+| Release | 无 | 否 | `service.version` |
+| SampleRate | 无 | 否 | 按 Trace ID 采样，`[0,1]`，默认 `1` |
+| DisableContentCapture | 无 | 否 | 设为 `true` 不采集消息内容、工具参数和检索文档 |
+
+默认按地域拼接公网地址 `https://{region}.cls.tencentcs.com/v1/traces`；`Intranet: true` 时改用内网域名 `{region}.cls.tencentyun.com`。
+
+## 初始化 Handler
+
+```go
+handler, err := agentobs.NewHandler(ctx, &agentobs.Config{
+    ServiceName: "customer-support-agent",
+    Environment: "production",
+    Release:     "v1.4.0",
+})
+if err != nil {
+    log.Fatal(err)
+}
+defer func() {
+    shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+    defer cancel()
+    _ = handler.Shutdown(shutdownCtx)
+}()
+```
+
+## 注册方式
+
+### ADK Agent
+
+```go
+agent, err := adk.NewChatModelAgent(ctx, &adk.ChatModelAgentConfig{
+    Name:        "support",
+    Description: "answers customer questions",
+    Model:       chatModel,
+})
+if err != nil {
+    log.Fatal(err)
+}
+runner := adk.NewRunner(ctx, adk.RunnerConfig{Agent: agent, EnableStreaming: true})
+
+traceCtx := handler.StartTrace(ctx,
+    agentobs.WithSessionID("conversation-42"),
+    agentobs.WithTurnIndex(3),
+    agentobs.WithUserID("user-1001"),
+    agentobs.WithEntryType("api"),
+)
+events := runner.Query(traceCtx, "Where is my order?", adk.WithCallbacks(handler))
+for {
+    event, ok := events.Next()
+    if !ok {
+        break
+    }
+    if event.Err != nil {
+        log.Printf("agent error: %v", event.Err)
+        continue
+    }
+    if output := event.Output; output != nil && output.MessageOutput != nil {
+        if _, err := output.MessageOutput.GetMessage(); err != nil {
+            log.Printf("read message: %v", err)
+        }
+    }
+}
+handler.EndTrace(traceCtx, "")
+```
+
+### Graph / Chain / Workflow
+
+```go
+chain, err := compose.NewChain[[]*schema.Message, *schema.Message]().
+    AppendChatModel(chatModel).
+    Compile(ctx, compose.WithGraphName("qa"))
+if err != nil {
+    log.Fatal(err)
+}
+traceCtx := handler.StartTrace(ctx, agentobs.WithUserID("user-1001"))
+defer handler.EndTrace(traceCtx, "")
+if _, err := chain.Invoke(traceCtx, []*schema.Message{schema.UserMessage("hi")}, compose.WithCallbacks(handler)); err != nil && !errors.Is(err, context.Canceled) {
+    log.Printf("invoke: %v", err)
+}
+```
+
+### 全局注册
+
+```go
+callbacks.AppendGlobalHandlers(handler)
+```
+
+全局注册后无需每次传入 `WithCallbacks`；仍需在进程退出前调用 `handler.Shutdown`。
+
+## 会话与用户
+
+| 选项 | 说明 |
+|---|---|
+| WithSessionID | 设置 `gen_ai.session.id`；未设置时默认取 Trace ID |
+| WithTurnID | 直接设置 `gen_ai.turn.id`，设置后忽略 WithTurnIndex |
+| WithTurnIndex | 未设置 WithTurnID 且索引大于 0 时，生成 `{sessionID}:t{index}` |
+| WithUserID / WithUserName | 设置用户 ID 和用户名 |
+| WithEntryType | 入口类型，如 `api` / `cli` / `im`，默认 `sdk` |
+| WithInput / WithInputMessages | 写入口 Span 输入；未设置时取首次观察到的 user 消息 |
+| WithAttributes | 为 Trace 下所有 Span 添加自定义字符串属性 |
+| WithTraceID | 指定 32 位十六进制 Trace ID；仅 SDK 自建 TracerProvider 生效 |
+
+`EndTrace(ctx, output)` 写最终回答并结束入口 Span。`output` 传空时优先用最外层 Agent 输出，其次用最后一次模型输出；重复调用安全，保留第一次非空输出。
+
+## 采样、内容与错误
+
+- `SampleRate` 按 Trace ID 采样，超出 `[0,1]` 时 `NewHandler` 报错；`0` 和 `1` 均保留全部 Trace。
+- `DisableContentCapture=true` 不采集消息内容、工具参数和检索文档，仍保留 Token、耗时和 ID。
+- 可通过 `MaskFunc` 在导出前脱敏；脱敏发生在长度截断之前。
+- `MaxAttributeValueLength` 默认 256 KiB，`MaxSpanAttributeBytes` 默认 1,000,000 字节；负数表示不限制。
+- 失败 Chat、Tool 标记 ERROR；Chat 失败时其 Step 也标记 ERROR。
+- `context.Canceled` 记为 `eino.status=cancelled`，中断/恢复记为 `interrupted`，不设 ERROR。
+- ADK 的 `WillRetryError` 只记录在 `eino.retry.events`，不算失败。
+
+## 验证
+
+1. 运行一次包含模型和工具调用的请求。
+2. 确认 ADK 事件迭代器消费完，请求结束后调用 `EndTrace`。
+3. 退出前调用 `Shutdown` 或查询前 `Flush`；数据为异步批量导出，等待至少一个刷新周期。
+4. 在应用「调用链」检查 Agent、模型、工具 Span 的父子关系和耗时。
+
+```sql
+* | SELECT traceID, spanID, name, duration, statusCode ORDER BY __TIMESTAMP__ DESC LIMIT 10
+```
+
+## 常见问题
+
+| 现象 | 处理 |
+|---|---|
+| `NewHandler` 返回 topic ID / credentials / region required | 补齐 `CLS_TOPIC_ID`、`TENCENTCLOUD_SECRET_ID/KEY`，未自定义 Endpoint 时补 `CLS_DEFAULT_REGION` |
+| 控制台无 Trace | 确认注册了 Handler、地域一致、主题是日志主题而非应用 ID、凭证有写权限、网络可访问接入点、事件迭代器消费完、已 `EndTrace`、已 `Shutdown`/`Flush` |
+| 只有部分对话的 Trace | 检查 `SampleRate` 是否在 `(0,1)`；观察 `sampled_out_spans` 或 `queue_full_spans` |
+| 缺输入输出或工具参数 | 检查 `DisableContentCapture` 和 `MaskFunc` |
+| 缺模型名 / temperature | 模型组件是否上报 `model.CallbackInput`；Eino 自动注入的回调通常只带 messages |
+| Agent Span 不结束 | ADK 必须把事件迭代器完整消费完，流式消息也读取完 |
+| `http endpoint requires Config.Insecure` | `Endpoint` 用 `http://` 时需 `Insecure: true`，仅限本地调试 |
+| 日志出现 `processor_stopped_spans` | 有 Span 在 `Shutdown` 后才结束；确保业务请求完成后再 Shutdown，并留足超时 |
+
 
 
 <!-- ===== docs/integrations/trpc-agent-go.md ===== -->

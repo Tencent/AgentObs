@@ -123,6 +123,8 @@ os.Setenv("TENCENTCLOUD_SECRET_KEY", "<SecretKey>")
 
 注册 Handler 后使用。内网接入在代码 `Config` 中设 `Intranet: true`；TTFT 需要 `EnableStreaming: true`。
 
+完整的 ADK / Graph / Chain / Workflow 注册方式、会话关联、采样与常见问题见 [`eino-sdk.md`](eino-sdk.md)。
+
 ## 7. 验证
 
 ```sql

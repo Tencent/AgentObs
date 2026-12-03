@@ -19,12 +19,14 @@ out="llms-full.txt"
     "docs/overview/console-guide.md" \
     "docs/data-specs/trace-span-spec.md" \
     "docs/data-specs/trace-normalization.md" \
+    "docs/data-specs/langfuse-field-spec.md" \
     "docs/data-specs/metrics.md" \
     "docs/getting-started/quickstart.md" \
     "docs/getting-started/auth-and-access.md" \
     "docs/integrations/onesuite-pilot.md" \
     "docs/integrations/python-agent.md" \
     "docs/integrations/frameworks-sdk.md" \
+    "docs/integrations/eino-sdk.md" \
     "docs/integrations/trpc-agent-go.md" \
     "docs/integrations/langfuse-sdk.md" \
     "docs/integrations/deepseek-harness.md" \
