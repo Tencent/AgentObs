@@ -31,3 +31,35 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python scripts/check-links.py
+
+  examples-python:
+    name: Python 示例语法检查
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m py_compile examples/python/*/*.py
+
+  examples-go:
+    name: Go 示例编译
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+      - run: cd examples/go/eino && go build ./...
+
+  terms:
+    name: 术语与产品名扫描
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          if grep -rnE '日志服务|Agent / LLM|LLM 应用可观测' . \
+            --include='*.md' --exclude='llms-full.txt' --exclude='AGENTS.md'; then
+            echo "检测到禁用术语或旧产品名，请修正。"
+            exit 1
+          fi

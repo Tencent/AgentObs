@@ -165,6 +165,8 @@ callbacks.AppendGlobalHandlers(handler)
 
 ## 常见问题
 
+完整可运行示例见 [`examples/go/eino`](../../examples/go/eino)（内置桩模型，不依赖外部模型服务）。
+
 | 现象 | 处理 |
 |---|---|
 | `NewHandler` 返回 topic ID / credentials / region required | 补齐 `CLS_TOPIC_ID`、`TENCENTCLOUD_SECRET_ID/KEY`，未自定义 Endpoint 时补 `CLS_DEFAULT_REGION` |

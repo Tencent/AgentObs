@@ -3,3 +3,17 @@
 .idea/
 .vscode/
 node_modules/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Go
+*.exe
+agentobs-eino-demo
+
+# Java / Maven
+target/
+*.class

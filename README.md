@@ -46,10 +46,12 @@ AgentObs 是腾讯云的 Agent 可观测产品。它面向 Agent 研发、运维
 ├── CHANGELOG.md         # 文档变更记录
 ├── CONTRIBUTING.md      # 贡献指南
 ├── CODE_OF_CONDUCT.md   # 行为准则
+├── SECURITY.md          # 安全与上报说明
 ├── schemas/             # JSON Schema（机器可读字段契约）
 ├── examples/
 │   ├── traces/          # 脱敏数据样例（entry/agent/step/chat/tool）
-│   └── python/          # 可运行接入示例
+│   ├── python/          # 可运行 Python 接入示例
+│   └── go/              # 可运行 Go 接入示例
 ├── scripts/             # 构建与校验脚本
 ├── .github/             # CI 与 issue 模板
 └── docs/
