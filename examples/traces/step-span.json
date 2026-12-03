@@ -1,0 +1,23 @@
+{
+  "traceID": "4bf92f3577b34da6a3ce929d0e0e4736",
+  "spanID": "5b21d1e4ac8f2c31",
+  "parentSpanID": "00f067aa0ba902b7",
+  "name": "react round_1",
+  "kind": "internal",
+  "start": "1764000000002000000",
+  "end": "1764000001490000000",
+  "duration": "1488000000",
+  "statusCode": "OK",
+  "resource": {
+    "service.name": "codebuddy"
+  },
+  "attribute": {
+    "gen_ai.span.kind": "step",
+    "gen_ai.operation.name": "react",
+    "gen_ai.session.id": "sess_a8f2e91b",
+    "gen_ai.turn.id": "sess_a8f2e91b:t1",
+    "gen_ai.step.id": "sess_a8f2e91b:t1:s1",
+    "gen_ai.react.round": 1,
+    "gen_ai.react.finish_reason": "tool_calls"
+  }
+}

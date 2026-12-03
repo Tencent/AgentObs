@@ -1,0 +1,33 @@
+name: ci
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  contract:
+    name: 校验数据样例
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install jsonschema
+      - run: python scripts/validate-samples.py
+
+  llms-full:
+    name: llms-full 保持最新
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/build-llms.sh
+      - run: git diff --exit-code llms-full.txt || (echo "llms-full.txt 过期，请运行 scripts/build-llms.sh 后重新提交" && exit 1)
+
+  links:
+    name: 内部链接检查
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python scripts/check-links.py

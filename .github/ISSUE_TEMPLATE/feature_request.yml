@@ -1,0 +1,17 @@
+name: 文档 / 能力建议
+description: 建议补充的文档、示例或能力
+title: "[建议] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议内容
+      description: 希望补充什么，解决什么问题
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: 背景与价值
+      description: 为什么需要它，面向什么场景

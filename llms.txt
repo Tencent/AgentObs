@@ -30,3 +30,9 @@
 
 - [查询分析与 SQL 实践](docs/guides/query-and-analysis.md): 检索语法、SQL 模板、字段方言、已知坑
 - [问题排查手册](docs/guides/troubleshooting.md): 典型问题现象→排查→根因→处理
+
+## 机器可读契约
+
+- [Trace Span JSON Schema](schemas/trace-span.schema.json): 字段规范的 JSON Schema，用于校验上报数据
+- [数据样例](examples/traces/): 脱敏后的 entry/agent/step/chat/tool Span 样例
+- [可运行示例](examples/): Python 接入示例

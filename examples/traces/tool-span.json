@@ -1,0 +1,27 @@
+{
+  "traceID": "4bf92f3577b34da6a3ce929d0e0e4736",
+  "spanID": "d7e51c03ab9062f4",
+  "parentSpanID": "5b21d1e4ac8f2c31",
+  "name": "execute_tool read_file",
+  "kind": "client",
+  "start": "1764000000902000000",
+  "end": "1764000001480000000",
+  "duration": "578000000",
+  "statusCode": "OK",
+  "resource": {
+    "service.name": "codebuddy"
+  },
+  "attribute": {
+    "gen_ai.span.kind": "tool",
+    "gen_ai.operation.name": "execute_tool",
+    "gen_ai.session.id": "sess_a8f2e91b",
+    "gen_ai.turn.id": "sess_a8f2e91b:t1",
+    "gen_ai.step.id": "sess_a8f2e91b:t1:s1",
+    "gen_ai.tool.name": "read_file",
+    "gen_ai.tool.type": "function",
+    "gen_ai.tool.call.id": "call_001",
+    "gen_ai.tool.call.arguments": {"path": "src/utils.py"},
+    "gen_ai.tool.call.duration_ms": 578,
+    "gen_ai.tool.call.result": "def parse(x): return x.strip()"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "traceID": "4bf92f3577b34da6a3ce929d0e0e4736",
+  "spanID": "4bf92f3577b34da6",
+  "parentSpanID": "",
+  "name": "enter_application",
+  "kind": "server",
+  "start": "1764000000000000000",
+  "end": "1764000001500000000",
+  "duration": "1500000000",
+  "statusCode": "OK",
+  "resource": {
+    "service.name": "codebuddy",
+    "service.version": "1.0.7",
+    "host.name": "dev-host",
+    "deployment.environment.name": "prod"
+  },
+  "attribute": {
+    "gen_ai.span.kind": "entry",
+    "gen_ai.operation.name": "enter_application",
+    "gen_ai.session.id": "sess_a8f2e91b",
+    "gen_ai.turn.id": "sess_a8f2e91b:t1",
+    "gen_ai.entry.type": "cli",
+    "gen_ai.entry.platform": "terminal",
+    "gen_ai.user.id": "u_1001",
+    "gen_ai.user.name": "alice",
+    "gen_ai.input.messages": [
+      {"role": "user", "parts": [{"type": "text", "content": "帮我重构这个函数并说明改动"}]}
+    ],
+    "gen_ai.output.messages": [
+      {"role": "assistant", "parts": [{"type": "text", "content": "已完成重构：抽取公共逻辑并补充了注释。"}]}
+    ]
+  }
+}

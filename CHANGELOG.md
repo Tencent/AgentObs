@@ -5,6 +5,10 @@
 ## [Unreleased]
 
 ### Added
+- 新增 `schemas/trace-span.schema.json`（字段规范 JSON Schema）与 `examples/traces/` 脱敏数据样例。
+- 新增 `examples/python/langchain/` 可运行接入示例。
+- 新增 `scripts/validate-samples.py`、`scripts/check-links.py` 与 `.github/workflows/ci.yml`。
+- 新增 `CONTRIBUTING.md`、`CODE_OF_CONDUCT.md` 与 issue 模板。
 - 初始化仓库骨架：`README.md`、`AGENTS.md`、`llms.txt`、`llms-full.txt`、`docs/index.md`。
 - 新增产品总览、核心概念、控制台指南。
 - 新增 Trace/Span 字段规范、指标口径与计算规则。

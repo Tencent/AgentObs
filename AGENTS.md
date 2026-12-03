@@ -37,3 +37,8 @@
 ```
 
 或手动：按 `llms.txt` 中的顺序，把每个文档的正文（去掉一级标题重复）拼接为单个 Markdown 文件。
+
+## 机器可读契约
+
+- 字段规范的 JSON Schema 在 `schemas/trace-span.schema.json`；修改字段后同步更新它和 `examples/traces/` 数据样例。
+- 提交前运行 `python scripts/validate-samples.py`、`python scripts/check-links.py`、`bash scripts/build-llms.sh`。

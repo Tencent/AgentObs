@@ -11,6 +11,7 @@ AgentObs 是在 CLS 日志底座之上构建的 Agent / LLM 应用可观测产�
 - **指标与成本**：请求、Token、缓存命中、TTFT、工具调用、成本折算等口径统一。
 - **多源接入**：覆盖本机 Coding Agent、主流 Agent 框架 SDK、Langfuse、DeepSeek Harness。
 - **AI 友好**：字段规范、指标口径与查询语句全部沉淀为 Markdown，供 AI 工具直接读取与执行。
+- **机器可读契约**：字段规范提供 JSON Schema 与数据样例，可校验上报数据、驱动集成。
 
 产品主线是「**看得见 → 看得懂 → 能优化**」。当前「看得见」这一层（调用链、会话、仪表盘、快速接入）已上线，智能分析与评估实验正在推进。
 
@@ -25,6 +26,7 @@ AgentObs 是在 CLS 日志底座之上构建的 Agent / LLM 应用可观测产�
 | 查询字段 / 指标口径 | [`docs/data-specs/trace-span-spec.md`](docs/data-specs/trace-span-spec.md) · [`docs/data-specs/metrics.md`](docs/data-specs/metrics.md) |
 | 接入某个具体框架或工具 | [`docs/integrations/`](docs/integrations/) |
 | 排查问题 | [`docs/guides/troubleshooting.md`](docs/guides/troubleshooting.md) |
+| 校验上报数据 / 参考数据样例 | [`schemas/trace-span.schema.json`](schemas/trace-span.schema.json) · [`examples/traces/`](examples/traces/) |
 
 完整导航见 [`docs/index.md`](docs/index.md)，AI 工具请从 [`llms.txt`](llms.txt) / [`AGENTS.md`](AGENTS.md) 开始读。
 
@@ -37,12 +39,20 @@ AgentObs 是在 CLS 日志底座之上构建的 Agent / LLM 应用可观测产�
 ├── llms.txt             # LLM 文档索引（llmstxt.org 规范）
 ├── llms-full.txt        # 全部文档全文
 ├── CHANGELOG.md         # 文档变更记录
-├── docs/
-│   ├── overview/        # 产品总览、核心概念、控制台
-│   ├── getting-started/ # 快速接入、鉴权与权限
-│   ├── data-specs/      # Trace/Span 字段规范、指标口径
-│   ├── integrations/    # 各接入方式指南
-│   └── guides/          # 查询分析、问题排查
+├── CONTRIBUTING.md      # 贡献指南
+├── CODE_OF_CONDUCT.md   # 行为准则
+├── schemas/             # JSON Schema（机器可读字段契约）
+├── examples/
+│   ├── traces/          # 脱敏数据样例（entry/agent/step/chat/tool）
+│   └── python/          # 可运行接入示例
+├── scripts/             # 构建与校验脚本
+├── .github/             # CI 与 issue 模板
+└── docs/
+    ├── overview/        # 产品总览、核心概念、控制台
+    ├── getting-started/ # 快速接入、鉴权与权限
+    ├── data-specs/      # Trace/Span 字段规范、指标口径
+    ├── integrations/    # 各接入方式指南
+    └── guides/          # 查询分析、问题排查
 ```
 
 ## 文档约定
@@ -50,6 +60,16 @@ AgentObs 是在 CLS 日志底座之上构建的 Agent / LLM 应用可观测产�
 - 文档中的密钥、Token、UIN 等一律使用 `<SecretId>`、`<SecretKey>`、`<UIN>`、`<TopicId>` 占位，仓库中**不含任何真实凭证**。
 - 字段规范与指标口径以 CLS 实际存储格式为准，SQL 示例可直接在「检索分析」中运行。
 - 文档以中文为主，英文版本规划中。
+
+## 校验与 CI
+
+```bash
+bash scripts/build-llms.sh          # 重建 llms-full.txt
+python scripts/check-links.py       # 检查文档内部相对链接
+python scripts/validate-samples.py  # 校验数据样例（需 pip install jsonschema）
+```
+
+`.github/workflows/ci.yml` 在 push/PR 时自动执行上述检查（镜像到 GitHub 后生效）。
 
 ## License
 

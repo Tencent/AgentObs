@@ -40,3 +40,9 @@
 
 - [查询分析与 SQL 实践](guides/query-and-analysis.md)
 - [问题排查手册](guides/troubleshooting.md)
+
+### 机器可读契约（schemas 与 examples）
+
+- [Trace Span JSON Schema](../schemas/trace-span.schema.json) — 字段规范的机器可读契约
+- [数据样例](../examples/traces/) — 脱敏后的 entry/agent/step/chat/tool Span 样例
+- [可运行示例](../examples/) — Python 接入示例
