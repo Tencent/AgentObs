@@ -25,6 +25,14 @@ jobs:
       - run: bash scripts/build-llms.sh
       - run: git diff --exit-code llms-full.txt || (echo "llms-full.txt 过期，请运行 scripts/build-llms.sh 后重新提交" && exit 1)
 
+  llms-full-en:
+    name: en/llms-full 保持最新
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/build-llms-en.sh
+      - run: git diff --exit-code en/llms-full.txt || (echo "en/llms-full.txt 过期，请运行 scripts/build-llms-en.sh 后重新提交" && exit 1)
+
   links:
     name: 内部链接检查
     runs-on: ubuntu-latest

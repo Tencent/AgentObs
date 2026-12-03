@@ -1,0 +1,188 @@
+# Quick start
+
+> Explains how to choose an integration method for your scenario and gives the minimal integration steps for each. Intended for developers integrating with AgentObs for the first time.
+
+## Key takeaways
+
+1. Integration methods fall into five groups by target: local coding agents use **onesuite-pilot**; DeepSeek Harness uses the **DSH plugin**; Python frameworks and model SDKs prefer the **Python agent**, others use **framework SDKs**; apps already instrumented with Langfuse use **Langfuse SDK + OTLP direct export**; cloud products use **cloud-product-side delivery**.
+2. All integrations require creating an "Application" first to obtain the Trace log topic; the minimum reporting permission is `cls:pushLog` on the target topic.
+3. Integration is complete not when "installation succeeds", but when **a structurally complete Trace appears in the console**.
+4. Short-lived processes must call `shutdown()` / `flush()` before exit, or the final batch is lost.
+
+Before integrating, you can visit the [AgentObs demo environment](https://clsdemo.qcloud.com/cls/agent/observe) to preview dashboards, traces, and sessions (demo data; writes and configuration changes are not supported).
+
+## 1. How to choose
+
+Check in order; stop at the first match:
+
+1. Observing local coding agents such as CodeBuddy, WorkBuddy, Claude Code, Codex, Cursor, OpenCode → onesuite-pilot.
+2. DeepSeek Harness (DSH) → DSH plugin (do not also let onesuite-pilot collect DSH, or duplicates arise).
+3. Self-built Python app using OpenAI SDK, OpenAI Agents SDK, Anthropic SDK, LangChain/LangGraph, AgentScope, LiteLLM, Google ADK, Claude Agent SDK, or MCP → prefer the Python agent (non-invasive).
+4. Self-built Java / Go app using AgentScope, Spring AI, Eino, or trpc-agent-go → the corresponding framework SDK.
+5. Existing Langfuse instrumentation, or other frameworks / self-built apps → Langfuse SDK via OTLP export.
+6. Data from AI gateway, ClawPro, model routing CMR, or TokenHub → enable delivery or observability on the cloud product side.
+
+### Master comparison table
+
+| Method | Target | Install | Credentials | Anonymous | STS | Region/private variable |
+|---|---|---|---|---|---|---|
+| onesuite-pilot | Local coding agents | `installer.sh` / `installer.ps1` | SecretId/SecretKey | ✅ `--cls-uin` | ❌ | `--cls-endpoint` |
+| onesuite-pilot (container) | Coding agents in TKE | console-generated container config | SecretId/SecretKey | ❌ | ❌ | `--cls-endpoint` |
+| DSH plugin | DeepSeek Harness CLI | `dsh plugin add tencentcloud-agentobs-sdk-dsh` | SecretId/SecretKey | ✅ `CLS_UIN` | ❌ | `CLS_ENDPOINT` |
+| Python agent | Python frameworks & model SDKs | `pip install tencentcloud-agentobs-python-agent` | API Key or SecretId/SecretKey | ❌ | ❌ | `CLS_REGION` / `CLS_NETWORK` |
+| AgentScope Python | AgentScope v1/v2 | `pip install tencentcloud-agentobs-sdk-agentscope` | SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
+| AgentScope Java | AgentScope Java 2.x | Maven/Gradle | SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
+| OpenAI Agents SDK | OpenAI Agents SDK (Python) | `pip install tencentcloud-agentobs-sdk-openai-agent` | SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
+| LangChain / LangGraph | LangChain, LangGraph | `pip install tencentcloud-agentobs-sdk-langchain` | SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
+| Spring AI | Spring AI 1.0.x/2.0.x | Maven/Gradle | SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
+| Eino | CloudWeGo Eino v0.9.x (Go) | `go get` + Handler | SecretId/SecretKey (`TENCENTCLOUD_SECRET_ID/KEY`) | ❌ | ❌ | `CLS_DEFAULT_REGION` |
+| trpc-agent-go | trpc-agent-go (Go) | `go get` + Exporter | SecretId/SecretKey (`TENCENTCLOUD_SECRET_ID/KEY`) | ❌ | ❌ | `CLS_REGION` |
+| Langfuse SDK | Apps instrumented with Langfuse | OTel OTLP/HTTP exporter | SecretId/SecretKey or STS | ❌ | ✅ | `CLS_DEFAULT_REGION` in URL |
+| Cloud product delivery | AI gateway / ClawPro / model routing CMR / TokenHub | enable in cloud console | cloud-side authorization | — | — | cloud console config |
+
+### Scenario → method
+
+Find the integration target in the table, then choose the method. If a framework supports both the Python agent (non-invasive) and an SDK, prefer the Python agent.
+
+| Scenario | Target | Method and doc |
+|---|---|---|
+| AI Agent | CodeBuddy, WorkBuddy, Claude Code, Codex, Cursor, OpenCode, MiMo Code, OpenClaw, Pi Coding Agent, Hermes Agent, etc. | Host or container: `../integrations/onesuite-pilot.md` |
+| AI Agent | DeepSeek Harness | DSH plugin `../integrations/deepseek-harness.md`; or onesuite-pilot `../integrations/onesuite-pilot.md` |
+| Python | OpenAI Agents SDK, LangChain/LangGraph, AgentScope, Google ADK, Claude Agent SDK; OpenAI SDK, Anthropic SDK, LiteLLM; MCP | Prefer Python agent `../integrations/python-agent.md`; SDKs in `../integrations/frameworks-sdk.md` |
+| Java | Spring AI, AgentScope | Framework SDK `../integrations/frameworks-sdk.md` |
+| Go | Eino, trpc-agent-go | `../integrations/eino-sdk.md` / `../integrations/trpc-agent-go.md` |
+| Other | Other frameworks, self-built apps, or existing Langfuse instrumentation | Langfuse SDK `../integrations/langfuse-sdk.md` |
+| Cloud product | AI gateway, ClawPro, model routing CMR, TokenHub | `../integrations/cloud-gateways.md` |
+
+### Integration comparison
+
+| Capability / environment | onesuite-pilot | Python agent | SDK & plugins | Langfuse SDK |
+|---|---|---|---|---|
+| Operation | Run one install command, no app-code changes | Install agent and configure env vars, no business-code changes | Add dependency and initialization code | Reuse Langfuse instrumentation, point exporter at AgentObs |
+| Environments | macOS, Linux, Windows hosts; TKE containers | Linux, macOS | Depends on app runtime | Depends on app runtime |
+| Skill auto-onboarding | Yes (host) | Yes | Yes | Yes |
+| Upgrade impact | Host auto-upgrades as configured; containers need restart or image rebuild | Update agent then restart app | Update dependency then restart app | Update dependency then restart app |
+
+## 2. Prerequisite: create an application
+
+1. Open the [Agent Observability console](https://console.cloud.tencent.com/cls/agent/observe) (Tencent Cloud console → Application Center → "Agent Observability").
+2. Create an application: name, region, logset.
+3. The system automatically creates the Trace log topic and initializes indexes; see onboarding instructions under "Quick onboarding".
+
+## 3. onesuite-pilot (local coding agents)
+
+1. In the console, select the agent tool and generate the install command.
+2. Run `installer.sh` (macOS/Linux) or `installer.ps1` (Windows), passing credentials via environment variables or arguments.
+3. **Fully restart the IDE / CLI** (Claude Code needs a new terminal), start a new session and send two messages.
+4. After about 1 minute, run `onesuite-pilot status` and confirm "reporting normal"; on failure, run `onesuite-pilot doctor`.
+
+> `--agents` must use ids from `agents.d` (e.g. `codebuddy`, `claude-code`, `pi-coding-agent`); a wrong value does not error but nothing is enabled.
+
+For container (TKE) environments, generate the container install config in the console and deploy to the cluster; upgrades require restarting the container or rebuilding the image. See [`docs/integrations/onesuite-pilot.md`](../integrations/onesuite-pilot.md).
+
+## 4. Framework SDK (LangChain example)
+
+```bash
+pip install tencentcloud-agentobs-sdk-langchain
+```
+
+```python
+import os
+os.environ["CLS_SECRET_ID"] = "<SecretId>"
+os.environ["CLS_SECRET_KEY"] = "<SecretKey>"
+os.environ["CLS_ENDPOINT"] = "ap-guangzhou.cls.tencentcs.com"
+os.environ["CLS_TOPIC_ID"] = "<TopicId>"
+
+from tencentcloud_agentobs_sdk_langchain import setup
+setup()
+# continue using LangChain / LangGraph as usual
+```
+
+See [`docs/integrations/frameworks-sdk.md`](../integrations/frameworks-sdk.md).
+
+Runnable ReAct example: [`examples/python/langchain`](../../../examples/python/langchain).
+
+## 5. Python agent (non-invasive)
+
+Python apps prefer the agent, with no business-code changes:
+
+```bash
+pip install tencentcloud-agentobs-python-agent
+export CLS_REGION=ap-guangzhou
+export CLS_API_KEY='<ApiKey>'
+export CLS_TRACE_TOPIC_ID='<TopicId>'
+agentobs-instrument python app.py
+```
+
+See [`docs/integrations/python-agent.md`](../integrations/python-agent.md).
+
+Runnable LangGraph ReAct example: [`examples/python/python-agent`](../../../examples/python/python-agent).
+
+## 6. Langfuse SDK (OTLP direct export)
+
+1. Create an instrumentation file and import it **first** in the entry point.
+2. Configure `.env`: `TENCENTCLOUD_SECRET_ID`, `TENCENTCLOUD_SECRET_KEY`, `CLS_DEFAULT_REGION`, Trace topic.
+3. Point the OTLP/HTTP exporter at `https://{region}.cls.tencentcs.com/v1/traces`.
+4. Call `langfuse.shutdown()` (Python) or `await sdk.shutdown()` (Node) before exit.
+
+See [`docs/integrations/langfuse-sdk.md`](../integrations/langfuse-sdk.md).
+
+Runnable direct-export example: [`examples/python/langfuse`](../../../examples/python/langfuse).
+
+## 7. DeepSeek Harness plugin
+
+DSH has two paths; choose one, never both, or the same task produces duplicate Traces:
+
+1. **DSH plugin (recommended)**: install the plugin directly in the DSH CLI.
+2. **onesuite-pilot**: if onesuite-pilot already collects local agents, let it also collect DSH; no separate plugin needed.
+
+DSH plugin minimal integration:
+
+```bash
+dsh plugin --profile web add tencentcloud-agentobs-sdk-dsh
+```
+
+```bash
+export CLS_ENDPOINT='ap-guangzhou.cls.tencentcs.com'
+export CLS_TOPIC_ID='<TopicId>'
+export CLS_SECRET_ID='<SecretId>'
+export CLS_SECRET_KEY='<SecretKey>'
+```
+
+Restart DSH after installation and confirm the log shows `[cls-dsh] loaded`. See [`docs/integrations/deepseek-harness.md`](../integrations/deepseek-harness.md).
+
+## 8. Verify reporting
+
+Check the latest Trace under "Traces" in the application, or run in Search & Analysis on the Trace topic:
+
+```sql
+* | SELECT traceID, spanID, name, duration, statusCode ORDER BY __TIMESTAMP__ DESC LIMIT 10
+```
+
+Average latency by model:
+
+```sql
+* | SELECT json_extract_scalar(attribute, '$."gen_ai.request.model"') AS model, AVG(duration) / 1000000 AS avg_ms GROUP BY model
+```
+
+## 9. Credentials and permissions
+
+All methods need only `cls:pushLog` to write to the log topic; use a CAM sub-account key authorized only on the target topic. See [`docs/getting-started/auth-and-access.md`](auth-and-access.md).
+
+## 10. Cloud product integration
+
+AI gateway, ClawPro, model routing CMR, and TokenHub enable delivery or observability in their own consoles, with no SDK or code changes:
+
+- AI gateway: instance details → data observability → traces and sessions.
+- ClawPro: admin console → operations observability / session management / tokens monitoring.
+- Model routing CMR: instance details → observability.
+- TokenHub: platform management → platform config → system config → log collection.
+
+See [`docs/integrations/cloud-gateways.md`](../integrations/cloud-gateways.md).
+
+## Notes
+
+- With existing Langfuse instrumentation, point the OTLP exporter at AgentObs directly; no need to deploy a Langfuse Server, and do not send to Langfuse Cloud.
+- Integrations can be combined: local agents and self-built apps can use the collector, Python agent, or SDK separately, with data merged into one application.
+- Do not enable multiple reporting paths for one instance: onesuite-pilot + DSH plugin, or Python agent + SDK writing to the same topic, will duplicate Traces.
+- Except for the Langfuse SDK, all reported Trace data follows the same semantic spec.

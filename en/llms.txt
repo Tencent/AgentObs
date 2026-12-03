@@ -1,0 +1,56 @@
+# AgentObs (Tencent Cloud Agent Observability) documentation
+
+> Tencent Cloud Agent Observability product documentation. Provides product concepts, data specs, integration guides, and query/troubleshooting manuals for LLMs and AI tools to read directly. Full text in en/llms-full.txt.
+
+## Overview
+
+- [Agent Observability console](https://console.cloud.tencent.com/cls/agent/observe): product console entry
+- [Updates & announcements](docs/announcements.md): product updates, feature launch status, and version announcements
+- [What is AgentObs](docs/overview/what-is-agentobs.md): positioning, difference from traditional APM, target users, integration types, data flow
+- [Core concepts](docs/overview/core-concepts.md): object model, Span types, key fields, conventions
+- [Benefits and use cases](docs/overview/benefits-and-scenarios.md): benefits, typical scenarios, adoption path
+- [Console guide](docs/overview/console-guide.md): application management, overview dashboard, traces, sessions, system settings
+
+## Data specs
+
+- [Trace and Span field spec](docs/data-specs/trace-span-spec.md): top-level/attribute/resource fields, required fields per Span type, message format
+- [Trace normalization](docs/data-specs/trace-normalization.md): rules unifying multi-source fields into canonical fields
+- [Langfuse SDK Trace field spec](docs/data-specs/langfuse-field-spec.md): fields and search for Langfuse-type applications
+- [Metric definitions and calculation rules](docs/data-specs/metrics.md): request/session/token/TTFT/latency/error/cost conventions and SQL
+
+## Getting started
+
+- [Quick start](docs/getting-started/quickstart.md): integration selection and minimal steps
+- [Authentication and permissions](docs/getting-started/auth-and-access.md): credential matrix, CAM permissions, anonymous upload, endpoint
+
+## Integration guides
+
+- [Agent tool integration (onesuite-pilot)](docs/integrations/onesuite-pilot.md): local coding-agent collector
+- [Agent tool integration (container)](docs/integrations/onesuite-pilot-container.md): TKE runtime / image approaches
+- [Onesuite-Pilot version notes](docs/integrations/onesuite-pilot-versions.md): version history
+- [Python agent integration](docs/integrations/python-agent.md): non-invasive capture of Python frameworks and model SDKs
+- [Framework SDK overview](docs/integrations/frameworks-sdk.md): AgentScope, OpenAI Agents, LangChain/LangGraph, Spring AI, Eino
+- [OpenAI Agents SDK integration](docs/integrations/openai-agents-sdk.md): OpenAI Agents framework SDK
+- [LangChain / LangGraph SDK integration](docs/integrations/langchain-sdk.md): LangChain/LangGraph/Deep Agents
+- [AgentScope SDK integration](docs/integrations/agentscope-sdk.md): Python and Java SDKs
+- [Spring AI SDK integration](docs/integrations/spring-ai-sdk.md): Spring Boot 3/4 apps
+- [Eino SDK integration](docs/integrations/eino-sdk.md): ADK / Graph / Chain / Workflow callback capture
+- [trpc-agent-go integration](docs/integrations/trpc-agent-go.md): Agent OTLP or Langfuse semantic reporting
+- [Langfuse SDK integration](docs/integrations/langfuse-sdk.md): OTLP/HTTP direct export to the log topic
+- [DeepSeek Harness integration](docs/integrations/deepseek-harness.md): DSH plugin direct export
+- [Cloud product integration](docs/integrations/cloud-gateways.md): AI gateway, ClawPro, model routing CMR, TokenHub
+- [Agent Observability Skill](docs/integrations/agentobs-skill.md): orchestration Skill for integration + validation + analysis
+
+## Guides
+
+- [Query & analysis with SQL](docs/guides/query-and-analysis.md): search syntax, SQL templates, field dialect, known pitfalls
+- [Datasets](docs/guides/datasets.md): create, manage, and reuse evaluation data
+- [AI gateway observability best practice](docs/guides/ai-gateway-best-practice.md): zero-change cost, policy, and anomaly location on the gateway side
+- [ClawPro sales agent observability best practice](docs/guides/clawpro-best-practice.md): performance, Skill statistics, and chain reconstruction
+- [Troubleshooting guide](docs/guides/troubleshooting.md): symptom → investigation → root cause → fix
+
+## Machine-readable contracts
+
+- [Trace Span JSON Schema](../schemas/trace-span.schema.json): JSON Schema for the field spec, used to validate reported data
+- [Sample data](../examples/traces/): sanitized entry/agent/step/chat/tool Span samples
+- [Runnable examples](../examples/): Python and Go integration examples

@@ -115,7 +115,7 @@ ClsObservability.install();
 ## 6. Eino（Go）
 
 ```bash
-go get github.com/tencentcloud/tencentcloud-agentobs-sdk-eino
+go get github.com/TencentCloud/tencentcloud-agentobs-sdk-eino-go
 ```
 
 ```go

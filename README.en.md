@@ -23,31 +23,31 @@ The product journey is "**see it → understand it → improve it**". Today the 
 
 | I want to... | Read |
 |---|---|
-| Understand positioning and core concepts | [`docs/overview/what-is-agentobs.md`](docs/overview/what-is-agentobs.md) |
-| See product updates and announcements | [`docs/announcements.md`](docs/announcements.md) |
-| Understand benefits and use cases | [`docs/overview/benefits-and-scenarios.md`](docs/overview/benefits-and-scenarios.md) |
-| Learn the object model and Span types | [`docs/overview/core-concepts.md`](docs/overview/core-concepts.md) |
-| Start integrating (choosing + quickstart) | [`docs/getting-started/quickstart.md`](docs/getting-started/quickstart.md) |
-| Configure credentials and permissions | [`docs/getting-started/auth-and-access.md`](docs/getting-started/auth-and-access.md) |
-| Look up fields / metric definitions | [`docs/data-specs/trace-span-spec.md`](docs/data-specs/trace-span-spec.md) · [`docs/data-specs/metrics.md`](docs/data-specs/metrics.md) |
-| Integrate a specific framework or tool | [`docs/integrations/`](docs/integrations/) |
-| Curate evaluation samples with datasets | [`docs/guides/datasets.md`](docs/guides/datasets.md) |
-| Troubleshoot problems | [`docs/guides/troubleshooting.md`](docs/guides/troubleshooting.md) |
+| Understand positioning and core concepts | [`en/docs/overview/what-is-agentobs.md`](en/docs/overview/what-is-agentobs.md) |
+| See product updates and announcements | [`en/docs/announcements.md`](en/docs/announcements.md) |
+| Understand benefits and use cases | [`en/docs/overview/benefits-and-scenarios.md`](en/docs/overview/benefits-and-scenarios.md) |
+| Learn the object model and Span types | [`en/docs/overview/core-concepts.md`](en/docs/overview/core-concepts.md) |
+| Start integrating (choosing + quickstart) | [`en/docs/getting-started/quickstart.md`](en/docs/getting-started/quickstart.md) |
+| Configure credentials and permissions | [`en/docs/getting-started/auth-and-access.md`](en/docs/getting-started/auth-and-access.md) |
+| Look up fields / metric definitions | [`en/docs/data-specs/trace-span-spec.md`](en/docs/data-specs/trace-span-spec.md) · [`en/docs/data-specs/metrics.md`](en/docs/data-specs/metrics.md) |
+| Integrate a specific framework or tool | [`en/docs/integrations/`](en/docs/integrations/) |
+| Curate evaluation samples with datasets | [`en/docs/guides/datasets.md`](en/docs/guides/datasets.md) |
+| Troubleshoot problems | [`en/docs/guides/troubleshooting.md`](en/docs/guides/troubleshooting.md) |
 | Validate payloads / browse sample data | [`schemas/trace-span.schema.json`](schemas/trace-span.schema.json) · [`examples/traces/`](examples/traces/) |
 
-See the full navigation in [`docs/index.md`](docs/index.md). AI tools should start with [`llms.txt`](llms.txt) / [`AGENTS.md`](AGENTS.md).
+See the full navigation in [`en/docs/index.md`](en/docs/index.md). AI tools should start with [`llms.txt`](llms.txt) / [`AGENTS.md`](AGENTS.md) (Chinese) or [`en/llms.txt`](en/llms.txt) (English).
 
-> Note: the detailed docs under `docs/` are currently written in Chinese. This README is the English entry point.
+> The full documentation set is available in both Chinese (`docs/`) and English (`en/docs/`). Chinese remains the default entry point.
 
 ## Repository layout
 
 ```
 .
-├── README.md            # Product and repository overview (Chinese)
+├── README.md            # Product and repository overview (Chinese, default)
 ├── README.en.md         # Product and repository overview (English)
 ├── AGENTS.md            # Usage notes for AI agents
-├── llms.txt             # LLM document index (llmstxt.org spec)
-├── llms-full.txt        # Full text of all documents
+├── llms.txt             # LLM document index (Chinese)
+├── llms-full.txt        # Full text of all Chinese documents
 ├── CHANGELOG.md         # Change log
 ├── CONTRIBUTING.md      # Contribution guide
 ├── CODE_OF_CONDUCT.md   # Code of conduct
@@ -65,13 +65,14 @@ See the full navigation in [`docs/index.md`](docs/index.md). AI tools should sta
     ├── data-specs/      # Trace/Span field specs, metric definitions
     ├── integrations/    # Per-integration guides
     └── guides/          # Query analysis, troubleshooting
+└── en/                  # English mirror of the docs/ set (en/docs, en/llms.txt)
 ```
 
 ## Conventions
 
 - Keys, tokens, UINs, and topic IDs in the docs use the placeholders `<SecretId>`, `<SecretKey>`, `<UIN>`, and `<TopicId>`. The repository contains **no real credentials**.
 - Field specs and metric definitions match the actual stored format in production; SQL examples can run directly in the query console.
-- Documentation is primarily in Chinese; the English version of this README is the current English entry point.
+- Documentation is available in Chinese (`docs/`) and English (`en/docs/`); Chinese is the default entry point.
 
 ## Validation & CI
 

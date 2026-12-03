@@ -9,6 +9,7 @@
 - LangChain、OpenAI Agents 与 Python 探针示例升级为可触发工具调用的 ReAct 示例，并补充重复上报说明。
 - 新增 Go 语言 Eino SDK 示例（`examples/go/eino`，内置桩模型，离线可跑）。
 - 新增英文版 README（`README.en.md`），中英文入口互链。
+- 新增整套英文文档（`en/docs/`，32 篇）与英文 AI 索引（`en/llms.txt`、`scripts/build-llms-en.sh`）。
 - 新增 4 篇框架 SDK 独立指南：OpenAI Agents、LangChain/LangGraph、AgentScope、Spring AI。
 - 新增 `docs/integrations/onesuite-pilot-container.md`（TKE 容器接入）与 `onesuite-pilot-versions.md`（版本说明）。
 - `troubleshooting.md` 补充产品与接入 FAQ；`console-guide.md` 补充 Demo 环境与筛选字段映射。

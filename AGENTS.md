@@ -31,12 +31,19 @@
 - 结论先行：每篇以 3–6 条「核心结论」开头，再展开。
 - 多用表格对比；代码块标注语言。
 - 新增/移动文档后，同步更新 `docs/index.md` 与 `llms.txt`，并重新生成 `llms-full.txt`。
+- 英文文档位于 `en/docs/`，与 `docs/` 一一对应；改英文文档后同步更新 `en/docs/index.md`、`en/llms.txt`，并重新生成 `en/llms-full.txt`。
 - 修改文档后在 `CHANGELOG.md` 追加一条记录。
 
 ## 如何重建 llms-full.txt
 
 ```bash
 ./scripts/build-llms.sh
+```
+
+英文版：
+
+```bash
+./scripts/build-llms-en.sh
 ```
 
 或手动：按 `llms.txt` 中的顺序，把每个文档的正文（去掉一级标题重复）拼接为单个 Markdown 文件。
