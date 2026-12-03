@@ -4,23 +4,24 @@
 
 ## 核心结论
 
-1. 各接入方式默认鉴权为 **SecretId/SecretKey**；Agent 工具（onesuite-pilot）与 DeepSeek Harness 额外支持**匿名写入（UIN）**；Langfuse SDK 额外支持 **STS 临时密钥**。
+1. 各接入方式默认鉴权为 **SecretId/SecretKey**；Python 探针额外支持 **API Key**（推荐）；Agent 工具（onesuite-pilot）与 DeepSeek Harness 额外支持**匿名写入（UIN）**；Langfuse SDK 额外支持 **STS 临时密钥**。
 2. 上报所需最小权限为目标日志主题的 `cls:pushLog`；建议使用只授权该主题的 CAM 子账号密钥，不用主账号密钥。
 3. 匿名写入依赖日志主题开启「匿名上传」，开启后任何持有 UIN 的客户端都能写入该主题，只在可信网络使用。
 4. 各接入方式的地域/内网变量名不统一，照抄其他 SDK 的变量名是最常见的配置错误。
 
 ## 1. 鉴权矩阵
 
-| 接入对象 | SecretId/SecretKey | 匿名写入（UIN） | STS 临时密钥 | 默认 |
-|---|---|---|---|---|
-| Agent 工具（onesuite-pilot） | ✅ | ✅ | ❌ | SecretId/SecretKey |
-| DeepSeek Harness | ✅ | ✅ | ❌ | SecretId/SecretKey |
-| AgentScope（Python/Java） | ✅ | ❌ | ❌ | SecretId/SecretKey |
-| OpenAI Agents SDK | ✅ | ❌ | ❌ | SecretId/SecretKey |
-| LangChain / LangGraph | ✅ | ❌ | ❌ | SecretId/SecretKey |
-| Spring AI | ✅ | ❌ | ❌ | SecretId/SecretKey |
-| Eino | ✅ | ❌ | ❌ | SecretId/SecretKey |
-| Langfuse SDK | ✅ | ❌ | ✅ | SecretId/SecretKey |
+| 接入对象 | SecretId/SecretKey | API Key | 匿名写入（UIN） | STS 临时密钥 | 默认 |
+|---|---|---|---|---|---|
+| Agent 工具（onesuite-pilot） | ✅ | ❌ | ✅ | ❌ | SecretId/SecretKey |
+| DeepSeek Harness | ✅ | ❌ | ✅ | ❌ | SecretId/SecretKey |
+| Python 探针 | ✅ | ✅ | ❌ | ❌ | API Key |
+| AgentScope（Python/Java） | ✅ | ❌ | ❌ | ❌ | SecretId/SecretKey |
+| OpenAI Agents SDK | ✅ | ❌ | ❌ | ❌ | SecretId/SecretKey |
+| LangChain / LangGraph | ✅ | ❌ | ❌ | ❌ | SecretId/SecretKey |
+| Spring AI | ✅ | ❌ | ❌ | ❌ | SecretId/SecretKey |
+| Eino | ✅ | ❌ | ❌ | ❌ | SecretId/SecretKey |
+| Langfuse SDK | ✅ | ❌ | ❌ | ✅ | SecretId/SecretKey |
 
 ## 2. 凭证变量名对照
 
@@ -28,6 +29,7 @@
 |---|---|---|---|---|
 | onesuite-pilot 安装参数 | `--cls-secret-id` / `-ClsSecretId` | `--cls-secret-key` / `-ClsSecretKey` | `--cls-uin` / `-ClsUin` | 无 |
 | DSH 插件 | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | `CLS_UIN` | 无 |
+| Python 探针 | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | 无 | 无；API Key 用 `CLS_API_KEY` |
 | AgentScope / OpenAI / LangChain / Spring AI | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | 无 | 无 |
 | Eino | `TENCENTCLOUD_SECRET_ID` | `TENCENTCLOUD_SECRET_KEY` | 无 | 无 |
 | Langfuse SDK | `TENCENTCLOUD_SECRET_ID` | `TENCENTCLOUD_SECRET_KEY` | 无 | `TENCENTCLOUD_TOKEN` |
@@ -68,7 +70,7 @@ STS 临时密钥的策略同样需要允许目标主题的 `cls:pushLog`。
 |---|---|
 | onesuite-pilot | ✅ |
 | DSH 插件 | ✅ |
-| 5 个框架 SDK、Langfuse | ❌ |
+| Python 探针、框架 SDK、Langfuse | ❌ |
 
 ### 4.3 风险
 
@@ -85,6 +87,7 @@ STS 临时密钥的策略同样需要允许目标主题的 `cls:pushLog`。
 |---|---|
 | onesuite-pilot | `--cls-endpoint 'ap-guangzhou.cls.tencentcs.com'`（只写域名，不带协议） |
 | DSH 插件、框架 SDK | `CLS_ENDPOINT=ap-guangzhou.cls.tencentcs.com` |
+| Python 探针 | `CLS_REGION=ap-guangzhou`；云内网设 `CLS_NETWORK=intranet` |
 | Eino | `CLS_DEFAULT_REGION=ap-guangzhou`，内网在代码中设 `Intranet: true` |
 | Langfuse SDK | URL 为 `https://{region}.cls.tencentcs.com/v1/traces`，内网只替换域名后缀 |
 
@@ -108,4 +111,5 @@ Basic 串只做 Base64 编码，不加密，必须走 HTTPS。STS 临时密钥�
 | Eino `NewHandler` 返回 region/credentials required | 配了 `CLS_ENDPOINT`、`CLS_SECRET_ID` 等错误变量名 | 改用 `CLS_DEFAULT_REGION`、`CLS_TOPIC_ID`、`TENCENTCLOUD_SECRET_ID/KEY` |
 | `topic not found` | Endpoint 地域与主题地域不一致 | 按主题实际地域填写 |
 | 匿名写入安装成功但无数据 | 命令缺 UIN，或主题未开启匿名上传 | 重新生成命令；开启匿名上传 |
+| Python 探针提示配置不完整 | 缺 `CLS_REGION`、`CLS_TRACE_TOPIC_ID`，或没有 API Key / 长期密钥 | 补齐三项环境变量 |
 | Java 应用启动异常 | Java SDK 缺凭证直接抛异常 | 配置 SecretId/SecretKey（JDK 17+） |

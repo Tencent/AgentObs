@@ -16,11 +16,15 @@
 
 - [AgentObs 是什么](overview/what-is-agentobs.md) — 产品定位、目标用户、接入类型、数据流
 - [核心概念](overview/core-concepts.md) — 对象模型、Span 类型、关键字段、口径
+- [产品优势与应用场景](overview/benefits-and-scenarios.md) — 产品优势、典型场景、落地路径
 - [控制台功能地图](overview/console-guide.md) — 页面结构与各页面能力
+
+控制台入口：[Agent 可观测控制台](https://console.cloud.tencent.com/cls/agent/observe)。
 
 ### 数据规范（data-specs）
 
 - [Trace 与 Span 字段规范](data-specs/trace-span-spec.md) — 顶层/attribute/resource 字段、各 Span 类型
+- [Trace 归一化](data-specs/trace-normalization.md) — 多来源字段统一为规范字段的规则
 - [指标口径与计算规则](data-specs/metrics.md) — 请求/会话/Token/TTFT/错误/成本口径与 SQL
 
 ### 快速接入（getting-started）
@@ -31,14 +35,18 @@
 ### 接入指南（integrations）
 
 - [Agent 工具接入（onesuite-pilot）](integrations/onesuite-pilot.md)
+- [Python 探针接入](integrations/python-agent.md) — 无侵入采集 Python 框架与模型 SDK
 - [框架 SDK 接入](integrations/frameworks-sdk.md)
+- [trpc-agent-go 接入](integrations/trpc-agent-go.md) — Agent OTLP 或 Langfuse 语义上报
 - [Langfuse SDK 接入](integrations/langfuse-sdk.md)
 - [DeepSeek Harness 接入](integrations/deepseek-harness.md)
+- [云产品接入](integrations/cloud-gateways.md) — AI 网关、ClawPro、模型路由 CMR、TokenHub
 - [Agent 可观测 Skill](integrations/agentobs-skill.md)
 
 ### 指南（guides）
 
 - [查询分析与 SQL 实践](guides/query-and-analysis.md)
+- [数据集](guides/datasets.md) — 创建、管理和复用评估数据
 - [问题排查手册](guides/troubleshooting.md)
 
 ### 机器可读契约（schemas 与 examples）

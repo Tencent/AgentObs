@@ -7,7 +7,7 @@
 1. **定位**：AgentObs 是腾讯云的 Agent 可观测产品。它回答的不是传统 APM 的「系统稳不稳」，而是「这次 AI 做没做对、慢在哪、钱花在哪」。
 2. **产品主线**：「看得见 → 看得懂 → 能优化」。目前「看得见」这一层（调用链、会话、仪表盘、快速接入）已上线，智能分析、告警、评估实验仍在推进。
 3. **对象模型**：用户唯一需要创建的是「应用（Application）」，其余对象（服务、Agent、Session、Turn、Trace、Span、LLM Call、Tool Call、User）都从上报数据中识别。
-4. **接入分四类**：Agent 工具类（本机 Coding Agent 采集器 + DeepSeek Harness 插件）、框架 SDK 类、Langfuse 类、云产品类（规划中）。前三类已上线。
+4. **接入分五类**：Agent 工具类（本机 Coding Agent 采集器 + DeepSeek Harness 插件）、Python 探针类（无侵入）、框架 SDK 类、Langfuse 类、云产品类（规划中）。前四类已上线。
 5. **数据流**：上报端写入日志主题（Trace 主题）→ 控制台通过 CQL/SQL 实时查询渲染。系统没有额外预聚合层，所有页面的数值都可以在检索分析中用 SQL 复现。
 
 ## 1. 产品定位
@@ -31,6 +31,7 @@
 ### 1.3 产品形态
 
 - 入口：腾讯云控制台 → 应用中心 →「Agent 可观测」卡片，进入后是应用列表。
+- 控制台入口：[Agent 可观测控制台](https://console.cloud.tencent.com/cls/agent/observe)。
 - 形态：进入应用后使用独立左侧导航（快速接入、概览、观测分析、评估和实验、运维配置），在产品内完成从接入到分析的全部操作。
 - 托管方式：数据存放在客户账号下的日志集与日志主题中，存储、检索、权限与计费由平台提供。
 
@@ -54,11 +55,12 @@
 
 ## 3. 接入类型分类
 
-### 3.1 四类接入
+### 3.1 五类接入
 
 | 类别 | 接入载体 | 覆盖对象 | 用户需要做什么 | 状态 |
 |---|---|---|---|---|
 | Agent 工具类 | onesuite-pilot 本地常驻采集器；DeepSeek Harness 使用独立插件 | CodeBuddy、WorkBuddy、Claude Code、Codex、Cursor、MiMo Code、OpenCode、OpenClaw、Hermes、Pi Coding Agent 等，另加 DeepSeek Harness | 执行一条安装命令，或用 AI 工具中的 AgentObs Skill 一键接入；业务代码零改造 | 已上线 |
+| Python 探针类 | `agentobs-instrument` + `tencentcloud-agentobs-python-agent` | OpenAI SDK、OpenAI Agents SDK、Anthropic SDK、LangChain/LangGraph、AgentScope、LiteLLM、Google ADK、Claude Agent SDK、MCP | 安装探针、配置环境变量，在原启动命令前加 `agentobs-instrument`；业务代码零改造 | 已上线 |
 | 框架 SDK 类 | `tencentcloud-agentobs-sdk-*`（Python / Java / Go） | AgentScope（Python/Java）、OpenAI Agents SDK、LangChain/LangGraph、Spring AI、Eino | 引入依赖，初始化采集，关联会话与用户 | 已上线 |
 | Langfuse 类 | Langfuse SDK + OpenTelemetry OTLP/HTTP Exporter，写入 `https://{region}.cls.tencentcs.com/v1/traces` | 已用 Langfuse 埋点的应用，以及暂未覆盖的框架或自研应用（兜底路径） | 新建 instrumentation 文件并在入口最先引入，原有埋点代码不改 | 已上线 |
 | 云产品类 | 云产品（如模型路由 / 大模型网关）侧开启投递 | 经过网关的流量 | 在接入管理中按实例开启投递，不装 SDK、不改代码 | 规划中 |

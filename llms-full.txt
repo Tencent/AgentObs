@@ -15,7 +15,7 @@
 1. **定位**：AgentObs 是腾讯云的 Agent 可观测产品。它回答的不是传统 APM 的「系统稳不稳」，而是「这次 AI 做没做对、慢在哪、钱花在哪」。
 2. **产品主线**：「看得见 → 看得懂 → 能优化」。目前「看得见」这一层（调用链、会话、仪表盘、快速接入）已上线，智能分析、告警、评估实验仍在推进。
 3. **对象模型**：用户唯一需要创建的是「应用（Application）」，其余对象（服务、Agent、Session、Turn、Trace、Span、LLM Call、Tool Call、User）都从上报数据中识别。
-4. **接入分四类**：Agent 工具类（本机 Coding Agent 采集器 + DeepSeek Harness 插件）、框架 SDK 类、Langfuse 类、云产品类（规划中）。前三类已上线。
+4. **接入分五类**：Agent 工具类（本机 Coding Agent 采集器 + DeepSeek Harness 插件）、Python 探针类（无侵入）、框架 SDK 类、Langfuse 类、云产品类（规划中）。前四类已上线。
 5. **数据流**：上报端写入日志主题（Trace 主题）→ 控制台通过 CQL/SQL 实时查询渲染。系统没有额外预聚合层，所有页面的数值都可以在检索分析中用 SQL 复现。
 
 ## 1. 产品定位
@@ -39,6 +39,7 @@
 ### 1.3 产品形态
 
 - 入口：腾讯云控制台 → 应用中心 →「Agent 可观测」卡片，进入后是应用列表。
+- 控制台入口：[Agent 可观测控制台](https://console.cloud.tencent.com/cls/agent/observe)。
 - 形态：进入应用后使用独立左侧导航（快速接入、概览、观测分析、评估和实验、运维配置），在产品内完成从接入到分析的全部操作。
 - 托管方式：数据存放在客户账号下的日志集与日志主题中，存储、检索、权限与计费由平台提供。
 
@@ -62,11 +63,12 @@
 
 ## 3. 接入类型分类
 
-### 3.1 四类接入
+### 3.1 五类接入
 
 | 类别 | 接入载体 | 覆盖对象 | 用户需要做什么 | 状态 |
 |---|---|---|---|---|
 | Agent 工具类 | onesuite-pilot 本地常驻采集器；DeepSeek Harness 使用独立插件 | CodeBuddy、WorkBuddy、Claude Code、Codex、Cursor、MiMo Code、OpenCode、OpenClaw、Hermes、Pi Coding Agent 等，另加 DeepSeek Harness | 执行一条安装命令，或用 AI 工具中的 AgentObs Skill 一键接入；业务代码零改造 | 已上线 |
+| Python 探针类 | `agentobs-instrument` + `tencentcloud-agentobs-python-agent` | OpenAI SDK、OpenAI Agents SDK、Anthropic SDK、LangChain/LangGraph、AgentScope、LiteLLM、Google ADK、Claude Agent SDK、MCP | 安装探针、配置环境变量，在原启动命令前加 `agentobs-instrument`；业务代码零改造 | 已上线 |
 | 框架 SDK 类 | `tencentcloud-agentobs-sdk-*`（Python / Java / Go） | AgentScope（Python/Java）、OpenAI Agents SDK、LangChain/LangGraph、Spring AI、Eino | 引入依赖，初始化采集，关联会话与用户 | 已上线 |
 | Langfuse 类 | Langfuse SDK + OpenTelemetry OTLP/HTTP Exporter，写入 `https://{region}.cls.tencentcs.com/v1/traces` | 已用 Langfuse 埋点的应用，以及暂未覆盖的框架或自研应用（兜底路径） | 新建 instrumentation 文件并在入口最先引入，原有埋点代码不改 | 已上线 |
 | 云产品类 | 云产品（如模型路由 / 大模型网关）侧开启投递 | 经过网关的流量 | 在接入管理中按实例开启投递，不装 SDK、不改代码 | 规划中 |
@@ -186,6 +188,68 @@ User（user.id / user.name）横切 Session 与 Trace，作为筛选与归因维
 - **双轨识别**：异常识别同时看 chat Span 的 `finish_reasons` 与 tool Span 的 `error.type`，避免只依赖状态码漏掉隐性异常。
 
 
+<!-- ===== docs/overview/benefits-and-scenarios.md ===== -->
+
+# 产品优势与应用场景
+
+> 说明 Agent 可观测相较单次模型调用观测的优势，以及常见业务如何落地。
+
+## 核心结论
+
+1. 以 Agent 全链路为观测对象，覆盖规划、模型调用、工具调用和最终回复。
+2. 开箱即用提供仪表盘、调用链和会话视图，无需先自建看板。
+3. 接入路径覆盖本机 Agent、Python 探针、框架 SDK、Langfuse SDK 和云产品。
+4. 数据集可把线上问题沉淀为可复用样本，支撑调优与回归验证。
+5. Trace 数据落在应用关联的日志主题中，可按应用隔离治理和复用存储、索引、检索能力。
+
+## 产品优势
+
+### 全链路还原
+
+AgentObs 采集会话、调用链和 Span。调用详情展示调用树与节点输入输出，可定位慢请求、错误请求和异常工具调用。错误 Trace 会标注错误信号来源，便于继续向下排查。会话视图按 Session 聚合多轮上下文和会话级 Token、成本统计。
+
+### 开箱即用视图
+
+| 页面 | 用途 |
+|---|---|
+| 仪表盘 | 查看请求、错误、性能分位、模型耗时、成本、Token 和调用类型分布 |
+| 调用链 | 按状态、错误类型、耗时筛选，下钻单次请求 |
+| 会话 | 还原多轮交互，分析用户使用模式 |
+
+### 多路径接入
+
+| 场景 | 推荐路径 |
+|---|---|
+| 本机 Coding Agent | onesuite-pilot 采集器 |
+| Python 框架或模型 SDK | Python 探针；必要时用框架 SDK |
+| Java / Go 框架 | 对应框架 SDK |
+| 已有 Langfuse 埋点 | Langfuse SDK + OTLP 直传 |
+| 云网关或托管平台 | 云产品侧开启投递或可观测 |
+
+### 数据集沉淀
+
+线上表现不佳的调用可导入数据集；本地评测样本可上传，手工用例可录入。同一数据集可在多轮验证中重复使用，便于对比不同模型、Prompt 或 Agent 版本。
+
+## 应用场景
+
+| 场景 | 痛点 | Agent 可观测的解法 |
+|---|---|---|
+| Agent 工具排障 | 步骤多、工具调用频繁，仅看终端输出难判断慢在模型、工具还是编排 | 采集器接入后还原完整 Trace，统计请求、错误、耗时分位和 Token 趋势 |
+| 框架应用上线观测 | 线上问题跨多个 Span，排障依赖散落记录 | Python 探针或 SDK 统一采集，展示调用类型、输入输出和执行路径 |
+| Token 与成本分析 | 多模型、多 Agent 并行时，消耗上涨难以归因 | 成本与 Token 视图按应用、模型和会话下钻，定位重试和长上下文影响 |
+| 多轮会话复盘 | 单条 Trace 无法反映整段会话耗时和成本 | Session 视图聚合多轮上下文，对照用户反馈定位异常轮次 |
+| 调优与回归 | 问题样本难沉淀，难以固定输入做对比 | 从 Trace 导入数据集，或上传已有样本，重复用于调试、回归和评估 |
+
+## 落地路径
+
+1. 创建应用并接入一个最小可用场景。
+2. 触发包含模型调用和工具调用的请求，确认 Trace 结构完整。
+3. 在仪表盘确认请求、Token、耗时和错误基线。
+4. 将典型错误 Trace 加入数据集，形成回归样本。
+5. 按调用链、会话和数据集三步处理线上问题。
+
+
+
 <!-- ===== docs/overview/console-guide.md ===== -->
 
 # 控制台功能地图
@@ -194,7 +258,7 @@ User（user.id / user.name）横切 Session 与 Trace，作为筛选与归因维
 
 ## 核心结论
 
-1. 控制台入口：腾讯云控制台 → 应用中心 →「Agent 可观测」，进入后是应用列表；进入某个应用后使用独立左侧导航。
+1. 控制台入口：[Agent 可观测控制台](https://console.cloud.tencent.com/cls/agent/observe)（腾讯云控制台 → 应用中心 →「Agent 可观测」），进入后是应用列表；进入某个应用后使用独立左侧导航。
 2. 应用是唯一需要创建的对象，创建时选择名称、地域、日志集，系统自动创建 Trace 日志主题并初始化索引。
 3. 应用内主要页面：快速接入、概览（仪表盘）、调用链、会话、评估和实验（规划）、运维配置（系统设置）。
 4. 颜色规则贯穿全站：正向指标上涨显示绿色，反向指标（错误、耗时、超时率）上涨显示红色；成本&Token 页统一使用正向色。
@@ -587,6 +651,99 @@ python scripts/validate-samples.py
 > 注意：Schema 校验的是解码后的 `attribute` / `resource` 对象；原始日志中这两者是 JSON 字符串，校验前需先解码。
 
 
+<!-- ===== docs/data-specs/trace-normalization.md ===== -->
+
+# Trace 归一化
+
+> 不同框架和生态使用不同的字段名表达同一类信息。Agent 可观测在写入时自动归一化，把常见 Trace 语义统一到一套字段，供控制台展示、检索和统计使用。
+
+## 核心结论
+
+1. 归一化只对接入类型为 Agent 的应用生效；Langfuse 类型应用保留原生数据格式。
+2. 支持 OpenTelemetry GenAI、Langfuse、LangSmith、OpenInference、OpenLLMetry 等上报来源。
+3. 同一应用可以同时使用多种上报来源，各自独立识别，互不影响。
+4. 归一化不丢弃数据、不截断内容、不改变调用链父子关系和耗时。
+5. 部分原字段会统一为规范字段名；继续使用旧字段名可能查不到结果。
+
+## 归一化范围
+
+| 信息 | 控制台体现 |
+|---|---|
+| 调用类型 | 调用链节点按入口、Agent、模型调用、工具调用、检索等类型展示和筛选 |
+| 输入输出 | 调用详情展示每一步输入和输出 |
+| Token 用量 | 调用详情展示，并汇总到应用 Token 统计 |
+| 模型 | 模型调用节点展示所使用的模型 |
+| 会话与用户 | 同一会话的多轮调用关联查看，可按用户检索 |
+
+## 字段转换示例
+
+### 调用类型
+
+以下示例把一次工具调用统一为 `gen_ai.span.kind=tool`：
+
+| 上报格式 | 上报写法 | 归一化写法 |
+|---|---|---|
+| OpenTelemetry GenAI | `gen_ai.operation.name=execute_tool` | `gen_ai.span.kind=tool` |
+| Langfuse | `langfuse.observation.type=tool` | `gen_ai.span.kind=tool` |
+| LangSmith | `langsmith.span.kind=tool` | `gen_ai.span.kind=tool` |
+| OpenInference | `openinference.span.kind=TOOL` | `gen_ai.span.kind=tool` |
+| OpenLLMetry | `traceloop.span.kind=tool` | `gen_ai.span.kind=tool` |
+
+模型调用、Agent、检索等其他类型按同样方式统一。例如 `openinference.span.kind=LLM` 和 `langfuse.observation.type=generation` 都统一为 `gen_ai.span.kind=chat`。
+
+### 关键语义字段
+
+| 信息 | 上报写法示例 | 归一化写法 |
+|---|---|---|
+| 模型 | `llm.model_name`、`langfuse.observation.model.name` | `gen_ai.request.model` |
+| 输入 | `input.value`、`langfuse.observation.input` | `gen_ai.input.messages` |
+| 输出 | `output.value`、`langfuse.observation.output` | `gen_ai.output.messages` |
+| 输入 Token | `llm.token_count.prompt`、Langfuse usage details 中的 `input` | `gen_ai.usage.input_tokens` |
+| 输出 Token | `llm.token_count.completion`、Langfuse usage details 中的 `output` | `gen_ai.usage.output_tokens` |
+| 会话 | `session.id` | `gen_ai.session.id` |
+
+### 完整示例
+
+以 OpenInference 上报的一次模型调用为例：
+
+```json
+{
+  "openinference.span.kind": "LLM",
+  "llm.model_name": "deepseek-v3",
+  "input.value": "[{\"role\": \"user\", \"content\": \"订单 ORD-70007 能换成大容量的吗？\"}]",
+  "output.value": "{\"role\": \"assistant\", \"content\": \"可以换货，需补差价 40 元。\"}",
+  "llm.token_count.prompt": 1423,
+  "llm.token_count.completion": 286,
+  "session.id": "session-001"
+}
+```
+
+归一化后：
+
+```json
+{
+  "gen_ai.span.kind": "chat",
+  "gen_ai.request.model": "deepseek-v3",
+  "gen_ai.input.messages": "[{\"role\": \"user\", \"content\": \"订单 ORD-70007 能换成大容量的吗？\"}]",
+  "gen_ai.output.messages": "[{\"role\": \"assistant\", \"content\": \"可以换货，需补差价 40 元。\"}]",
+  "gen_ai.usage.input_tokens": 1423,
+  "gen_ai.usage.output_tokens": 286,
+  "gen_ai.session.id": "session-001"
+}
+```
+
+## 常见问题
+
+| 问题 | 说明 |
+|---|---|
+| 归一化会改变原始数据吗 | 只统一字段写法；不丢弃数据，不截断内容，不改写调用链 |
+| 为什么有的调用没有类型 | 上报数据没有调用类型字段，或该类型暂不在支持范围；数据仍会完整写入 |
+| 为什么按原字段名搜不到 | 归一化后部分字段已统一为规范名称；改用规范字段检索 |
+| 需要什么配置 | Agent 类型应用写入时自动归一化，无需额外配置 |
+| 为什么 Langfuse 应用没有归一化 | Langfuse 类型应用保留原生字段；如需归一化，请上报到 Agent 类型应用 |
+
+
+
 <!-- ===== docs/data-specs/metrics.md ===== -->
 
 # 指标口径与计算规则
@@ -814,7 +971,7 @@ cost = (input − cache_read − cache_creation) × 输入单价
 
 ## 核心结论
 
-1. 接入方式按对象分四类：本机 Coding Agent 走 **onesuite-pilot**；DeepSeek Harness 走 **DSH 插件**；基于主流框架自研的 Agent 走 **框架 SDK**；已用 Langfuse 埋点的应用走 **Langfuse SDK + OTLP 直传**。
+1. 接入方式按对象分五类：本机 Coding Agent 走 **onesuite-pilot**；DeepSeek Harness 走 **DSH 插件**；Python 框架与模型 SDK 优先走 **Python 探针**，其余走 **框架 SDK**；已用 Langfuse 埋点的应用走 **Langfuse SDK + OTLP 直传**；云产品走 **云产品侧投递**。
 2. 所有接入都需要先创建「应用」，取得 Trace 日志主题；上报所需最小权限为目标主题的 `cls:pushLog`。
 3. 接入完成的标准不是「安装成功」，而是**在控制台查到一条结构完整的 Trace**。
 4. 短生命周期进程退出前必须调用 `shutdown()` / `flush()`，否则最后一批数据会丢失。
@@ -825,8 +982,10 @@ cost = (input − cache_read − cache_creation) × 输入单价
 
 1. 要观测的是 CodeBuddy、WorkBuddy、Claude Code、Codex、Cursor、OpenCode 等本机编码 Agent → onesuite-pilot。
 2. 是 DeepSeek Harness（DSH）→ DSH 插件（不要同时让 onesuite-pilot 采集 DSH，否则重复）。
-3. 自研 Agent，使用 AgentScope、OpenAI Agents SDK、LangChain/LangGraph、Spring AI、Eino 之一 → 对应框架 SDK。
-4. 代码中已有 Langfuse 埋点，或使用其他框架/自研应用 → Langfuse SDK 通过 OTLP 上报。
+3. 自研 Python 应用，使用 OpenAI SDK、OpenAI Agents SDK、Anthropic SDK、LangChain/LangGraph、AgentScope、LiteLLM、Google ADK、Claude Agent SDK 或 MCP 之一 → 优先 Python 探针（无侵入）。
+4. 自研 Java / Go 应用，使用 AgentScope、Spring AI、Eino 或 trpc-agent-go → 对应框架 SDK。
+5. 代码中已有 Langfuse 埋点，或使用其他框架/自研应用 → Langfuse SDK 通过 OTLP 上报。
+6. 数据来自 AI 网关、ClawPro、模型路由 CMR 或 TokenHub → 云产品侧开启投递或可观测。
 
 ### 总对照表
 
@@ -834,6 +993,7 @@ cost = (input − cache_read − cache_creation) × 输入单价
 |---|---|---|---|---|---|---|
 | onesuite-pilot | 本机编码 Agent | `installer.sh` / `installer.ps1` | SecretId/SecretKey | ✅ `--cls-uin` | ❌ | `--cls-endpoint` |
 | DSH 插件 | DeepSeek Harness CLI | `dsh plugin add tencentcloud-agentobs-sdk-dsh` | SecretId/SecretKey | ✅ `CLS_UIN` | ❌ | `CLS_ENDPOINT` |
+| Python 探针 | Python 框架与模型 SDK | `pip install tencentcloud-agentobs-python-agent` | API Key 或 SecretId/SecretKey | ❌ | ❌ | `CLS_REGION` / `CLS_NETWORK` |
 | AgentScope Python | AgentScope v1/v2 | `pip install tencentcloud-agentobs-sdk-agentscope` | SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
 | AgentScope Java | AgentScope Java 2.x | Maven/Gradle 依赖 | SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
 | OpenAI Agents SDK | OpenAI Agents SDK（Python） | `pip install tencentcloud-agentobs-sdk-openai-agent` | SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
@@ -844,7 +1004,7 @@ cost = (input − cache_read − cache_creation) × 输入单价
 
 ## 2. 前置：创建应用
 
-1. 进入 腾讯云控制台 → 应用中心 →「Agent 可观测」。
+1. 进入 [Agent 可观测控制台](https://console.cloud.tencent.com/cls/agent/observe)（腾讯云控制台 → 应用中心 →「Agent 可观测」）。
 2. 创建应用：填写应用名称、地域、日志集。
 3. 系统自动创建 Trace 日志主题并初始化索引，在「快速接入」中查看接入指引。
 
@@ -877,7 +1037,21 @@ setup()
 
 详细说明见 [`docs/integrations/frameworks-sdk.md`](../integrations/frameworks-sdk.md)。
 
-## 5. Langfuse SDK（OTLP 直传）
+## 5. Python 探针（无侵入）
+
+Python 应用优先使用探针，无需修改业务代码：
+
+```bash
+pip install tencentcloud-agentobs-python-agent
+export CLS_REGION=ap-guangzhou
+export CLS_API_KEY='<ApiKey>'
+export CLS_TRACE_TOPIC_ID='<TopicId>'
+agentobs-instrument python app.py
+```
+
+详细说明见 [`docs/integrations/python-agent.md`](../integrations/python-agent.md)。
+
+## 6. Langfuse SDK（OTLP 直传）
 
 1. 新建 instrumentation 文件，在业务入口**第一行**引入。
 2. 配置 `.env`：`TENCENTCLOUD_SECRET_ID`、`TENCENTCLOUD_SECRET_KEY`、`CLS_DEFAULT_REGION`、Trace 主题。
@@ -886,7 +1060,7 @@ setup()
 
 详细说明见 [`docs/integrations/langfuse-sdk.md`](../integrations/langfuse-sdk.md)。
 
-## 6. DeepSeek Harness 插件
+## 7. DeepSeek Harness 插件
 
 ```bash
 dsh plugin --profile web add tencentcloud-agentobs-sdk-dsh
@@ -901,7 +1075,7 @@ export CLS_SECRET_KEY='<SecretKey>'
 
 安装后重启 DSH，确认日志出现 `[cls-dsh] loaded`。详细说明见 [`docs/integrations/deepseek-harness.md`](../integrations/deepseek-harness.md)。
 
-## 7. 验证上报
+## 8. 验证上报
 
 在应用内「调用链」查看最新 Trace，或在 Trace 主题检索分析中执行：
 
@@ -915,7 +1089,7 @@ export CLS_SECRET_KEY='<SecretKey>'
 * | SELECT json_extract_scalar(attribute, '$."gen_ai.request.model"') AS model, AVG(duration) / 1000000 AS avg_ms GROUP BY model
 ```
 
-## 8. 凭证与权限
+## 9. 凭证与权限
 
 所有接入方式写入日志主题都只需要 `cls:pushLog`，建议使用只授权目标主题的 CAM 子账号密钥。详见 [`docs/getting-started/auth-and-access.md`](auth-and-access.md)。
 
@@ -928,23 +1102,24 @@ export CLS_SECRET_KEY='<SecretKey>'
 
 ## 核心结论
 
-1. 各接入方式默认鉴权为 **SecretId/SecretKey**；Agent 工具（onesuite-pilot）与 DeepSeek Harness 额外支持**匿名写入（UIN）**；Langfuse SDK 额外支持 **STS 临时密钥**。
+1. 各接入方式默认鉴权为 **SecretId/SecretKey**；Python 探针额外支持 **API Key**（推荐）；Agent 工具（onesuite-pilot）与 DeepSeek Harness 额外支持**匿名写入（UIN）**；Langfuse SDK 额外支持 **STS 临时密钥**。
 2. 上报所需最小权限为目标日志主题的 `cls:pushLog`；建议使用只授权该主题的 CAM 子账号密钥，不用主账号密钥。
 3. 匿名写入依赖日志主题开启「匿名上传」，开启后任何持有 UIN 的客户端都能写入该主题，只在可信网络使用。
 4. 各接入方式的地域/内网变量名不统一，照抄其他 SDK 的变量名是最常见的配置错误。
 
 ## 1. 鉴权矩阵
 
-| 接入对象 | SecretId/SecretKey | 匿名写入（UIN） | STS 临时密钥 | 默认 |
-|---|---|---|---|---|
-| Agent 工具（onesuite-pilot） | ✅ | ✅ | ❌ | SecretId/SecretKey |
-| DeepSeek Harness | ✅ | ✅ | ❌ | SecretId/SecretKey |
-| AgentScope（Python/Java） | ✅ | ❌ | ❌ | SecretId/SecretKey |
-| OpenAI Agents SDK | ✅ | ❌ | ❌ | SecretId/SecretKey |
-| LangChain / LangGraph | ✅ | ❌ | ❌ | SecretId/SecretKey |
-| Spring AI | ✅ | ❌ | ❌ | SecretId/SecretKey |
-| Eino | ✅ | ❌ | ❌ | SecretId/SecretKey |
-| Langfuse SDK | ✅ | ❌ | ✅ | SecretId/SecretKey |
+| 接入对象 | SecretId/SecretKey | API Key | 匿名写入（UIN） | STS 临时密钥 | 默认 |
+|---|---|---|---|---|---|
+| Agent 工具（onesuite-pilot） | ✅ | ❌ | ✅ | ❌ | SecretId/SecretKey |
+| DeepSeek Harness | ✅ | ❌ | ✅ | ❌ | SecretId/SecretKey |
+| Python 探针 | ✅ | ✅ | ❌ | ❌ | API Key |
+| AgentScope（Python/Java） | ✅ | ❌ | ❌ | ❌ | SecretId/SecretKey |
+| OpenAI Agents SDK | ✅ | ❌ | ❌ | ❌ | SecretId/SecretKey |
+| LangChain / LangGraph | ✅ | ❌ | ❌ | ❌ | SecretId/SecretKey |
+| Spring AI | ✅ | ❌ | ❌ | ❌ | SecretId/SecretKey |
+| Eino | ✅ | ❌ | ❌ | ❌ | SecretId/SecretKey |
+| Langfuse SDK | ✅ | ❌ | ❌ | ✅ | SecretId/SecretKey |
 
 ## 2. 凭证变量名对照
 
@@ -952,6 +1127,7 @@ export CLS_SECRET_KEY='<SecretKey>'
 |---|---|---|---|---|
 | onesuite-pilot 安装参数 | `--cls-secret-id` / `-ClsSecretId` | `--cls-secret-key` / `-ClsSecretKey` | `--cls-uin` / `-ClsUin` | 无 |
 | DSH 插件 | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | `CLS_UIN` | 无 |
+| Python 探针 | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | 无 | 无；API Key 用 `CLS_API_KEY` |
 | AgentScope / OpenAI / LangChain / Spring AI | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | 无 | 无 |
 | Eino | `TENCENTCLOUD_SECRET_ID` | `TENCENTCLOUD_SECRET_KEY` | 无 | 无 |
 | Langfuse SDK | `TENCENTCLOUD_SECRET_ID` | `TENCENTCLOUD_SECRET_KEY` | 无 | `TENCENTCLOUD_TOKEN` |
@@ -992,7 +1168,7 @@ STS 临时密钥的策略同样需要允许目标主题的 `cls:pushLog`。
 |---|---|
 | onesuite-pilot | ✅ |
 | DSH 插件 | ✅ |
-| 5 个框架 SDK、Langfuse | ❌ |
+| Python 探针、框架 SDK、Langfuse | ❌ |
 
 ### 4.3 风险
 
@@ -1009,6 +1185,7 @@ STS 临时密钥的策略同样需要允许目标主题的 `cls:pushLog`。
 |---|---|
 | onesuite-pilot | `--cls-endpoint 'ap-guangzhou.cls.tencentcs.com'`（只写域名，不带协议） |
 | DSH 插件、框架 SDK | `CLS_ENDPOINT=ap-guangzhou.cls.tencentcs.com` |
+| Python 探针 | `CLS_REGION=ap-guangzhou`；云内网设 `CLS_NETWORK=intranet` |
 | Eino | `CLS_DEFAULT_REGION=ap-guangzhou`，内网在代码中设 `Intranet: true` |
 | Langfuse SDK | URL 为 `https://{region}.cls.tencentcs.com/v1/traces`，内网只替换域名后缀 |
 
@@ -1032,6 +1209,7 @@ Basic 串只做 Base64 编码，不加密，必须走 HTTPS。STS 临时密钥�
 | Eino `NewHandler` 返回 region/credentials required | 配了 `CLS_ENDPOINT`、`CLS_SECRET_ID` 等错误变量名 | 改用 `CLS_DEFAULT_REGION`、`CLS_TOPIC_ID`、`TENCENTCLOUD_SECRET_ID/KEY` |
 | `topic not found` | Endpoint 地域与主题地域不一致 | 按主题实际地域填写 |
 | 匿名写入安装成功但无数据 | 命令缺 UIN，或主题未开启匿名上传 | 重新生成命令；开启匿名上传 |
+| Python 探针提示配置不完整 | 缺 `CLS_REGION`、`CLS_TRACE_TOPIC_ID`，或没有 API Key / 长期密钥 | 补齐三项环境变量 |
 | Java 应用启动异常 | Java SDK 缺凭证直接抛异常 | 配置 SecretId/SecretKey（JDK 17+） |
 
 
@@ -1107,6 +1285,162 @@ onesuite-pilot doctor    # 诊断异常
 ## 6. 权限
 
 写入目标主题需要 `cls:pushLog`。建议使用只授权该主题的 CAM 子账号密钥。详见 [`../getting-started/auth-and-access.md`](../getting-started/auth-and-access.md)。
+
+
+<!-- ===== docs/integrations/python-agent.md ===== -->
+
+# Python 探针接入
+
+> Python 探针是无侵入接入方式。安装探针、配置环境变量后，在原启动命令前加 `agentobs-instrument`，即可采集模型调用、工具调用和 Agent 推理轮次，无需修改业务代码。
+
+## 核心结论
+
+1. 支持 Python 3.10–3.14，操作系统为 Linux 或 macOS，暂不支持 Windows。
+2. 自动采集环境中已安装且版本受支持的框架；一次安装可覆盖多类框架和模型 SDK。
+3. 鉴权支持 API Key 或 SecretId/SecretKey，推荐使用 API Key；`CLS_API_KEY` 优先级高于 SecretId/SecretKey。
+4. 必须配置地域、Trace 日志主题 ID 和任一有效凭证；配置不完整时应用仍会启动，但不产生上报。
+5. 数据为后台异步批量上报，默认未满一批时最长等待约 5 秒。
+6. 接入后默认关闭 OpenAI Agents SDK 向其官方平台上传 Trace 的行为，避免请求和密钥外发。
+
+## 支持范围
+
+| 框架 / SDK | 支持版本 |
+|---|---|
+| OpenAI SDK | `openai >= 1.26` |
+| OpenAI Agents SDK | `openai-agents >= 0.3.3` |
+| Anthropic SDK | `anthropic >= 0.51, < 3` |
+| LangChain / LangGraph | `langchain-core >= 0.2.3`；`langgraph >= 1.0.3` |
+| AgentScope | `agentscope >= 1.0.8, < 2`；`>= 2.0.8, < 3` |
+| LiteLLM | `litellm >= 1.53.1` |
+| Google ADK | `google-adk >= 1.23` |
+| Claude Agent SDK | `claude-agent-sdk >= 0.1.48` |
+
+框架版本低于支持范围时，安装不会失败，但运行时该框架不会被采集。启动摘要会记录 `skipped: DependencyConflict` 及实际版本，其他已识别的插件继续工作。
+
+## 安装探针
+
+建议安装到应用使用的虚拟环境：
+
+```bash
+/path/to/venv/bin/pip install tencentcloud-agentobs-python-agent
+```
+
+安装前可先检查依赖变更：
+
+```bash
+/path/to/venv/bin/pip install --dry-run tencentcloud-agentobs-python-agent
+```
+
+离线环境可下载并执行安装包：
+
+```bash
+curl -O https://onesuite-pilot-1254139626.cos.ap-shanghai.myqcloud.com/agentobs-python-agent/latest/tencentcloud-agentobs-python-agent.tar.gz
+tar -xzf tencentcloud-agentobs-python-agent.tar.gz
+cd tencentcloud-agentobs-python-agent-*
+./install.sh --python /path/to/venv/bin/python
+```
+
+安装脚本参数：
+
+| 参数 | 作用 |
+|---|---|
+| `--python PATH` | 安装到指定 Python 环境 |
+| `--check-only` | 只列出会被升级或降级的依赖，不安装 |
+| `--yes` | 有依赖变更时不询问 |
+
+注意事项：
+
+- 已安装 `wrapt` 2.x 的环境会被降级为 1.x；探针暂不兼容 `wrapt` 2.x。
+- 安装后，虚拟环境 `bin/` 目录会出现 `agentobs-instrument`。
+- 升级时执行 `pip install -U tencentcloud-agentobs-python-agent`，升级后重启应用。
+- 临时停用设置 `AGENTOBS_ENABLED=false`，无需卸载。
+
+## 配置环境变量
+
+在创建 Agent 可观测应用后，进入应用内「快速接入」，复制 Trace 日志主题 ID。
+
+API Key 方式：
+
+```bash
+export CLS_REGION=ap-guangzhou
+export CLS_API_KEY=<ApiKey>
+export CLS_TRACE_TOPIC_ID=<TopicId>
+export OTEL_SERVICE_NAME=my-agent-app
+```
+
+SecretId/SecretKey 方式：
+
+```bash
+export CLS_REGION=ap-guangzhou
+export CLS_SECRET_ID=<SecretId>
+export CLS_SECRET_KEY=<SecretKey>
+export CLS_TRACE_TOPIC_ID=<TopicId>
+export OTEL_SERVICE_NAME=my-agent-app
+```
+
+| 配置项 | 环境变量 | 必填 | 说明 |
+|---|---|---|---|
+| 地域 | `CLS_REGION` | 是 | 必须与 Trace 日志主题地域一致 |
+| Trace 主题 | `CLS_TRACE_TOPIC_ID` | 是 | 填日志主题 ID，不填应用 ID |
+| API Key | `CLS_API_KEY` | 与 SecretId/SecretKey 二选一 | 推荐；优先级高于长期密钥 |
+| 长期密钥 | `CLS_SECRET_ID` / `CLS_SECRET_KEY` | 与 API Key 二选一 | 使用最小权限子账号凭证 |
+| 应用名 | `OTEL_SERVICE_NAME` | 推荐 | 用于控制台筛选，不同应用使用不同名称 |
+| 网络 | `CLS_NETWORK` | 否 | 默认 `internet`；云内网环境设为 `intranet` |
+
+如需同时采集指标和运行记录，可额外配置 `CLS_METRIC_TOPIC_ID` 和 `CLS_LOG_TOPIC_ID`；不配置不影响调用链采集。
+
+## 启动与验证
+
+在原有启动命令前加 `agentobs-instrument`：
+
+```bash
+agentobs-instrument python app.py
+```
+
+然后执行一次包含模型调用的 Agent 任务，建议同时触发一个工具调用。等待约 10 秒后进入 Agent 可观测应用，按 `OTEL_SERVICE_NAME` 筛选，打开「调用链」，检查是否存在 `enter_application`、`invoke_agent`、`react round_N`、`chat`、`execute_tool` 等 Span。
+
+典型调用树：
+
+```text
+enter_application              一轮对话入口：用户输入、最终回复、会话 ID
+└─ invoke_agent                 Agent：模型调用次数、工具调用次数、Token 合计
+   ├─ react round_1             第 1 轮推理
+   │  ├─ chat                   模型调用：输入输出、Token、耗时、TTFT
+   │  └─ execute_tool           工具调用：参数、结果、耗时、失败原因
+   └─ react round_2
+      └─ chat
+```
+
+## 会话关联与内容控制
+
+未指定会话时，每轮对话自动生成会话 ID。可将同一会话的多轮请求归到一起：
+
+```python
+from tencentcloud.agentobs.api import set_session
+
+with set_session("会话ID", user_id="用户ID", user_name="用户名"):
+    result = agent.invoke(...)
+```
+
+探针默认采集提示词、模型输出、工具参数和结果。处理敏感数据时，可关闭消息内容采集：
+
+```bash
+export OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=NO_CONTENT
+```
+
+关闭后仍保留 Token、耗时、状态和各类 ID。
+
+## 常见问题
+
+| 现象 | 处理 |
+|---|---|
+| 启动打印 `AgentObs: not started, CLS configuration incomplete` | 检查 `CLS_REGION`、`CLS_TRACE_TOPIC_ID`，以及 `CLS_API_KEY` 或 `CLS_SECRET_ID`/`CLS_SECRET_KEY` 是否齐全 |
+| `Failed to export span batch code: 401` | 检查 API Key 或长期密钥是否有效，是否对目标主题有写入权限 |
+| `Failed to export code: 400` 等 4xx | 检查 Trace 主题 ID、地域；若配置了指标主题，检查其类型是否正确 |
+| 控制台无 Trace 数据 | 检查是否填了应用 ID、主题是否已关联应用、地域是否一致、凭证是否有写权限、网络能否访问接入点、时间范围和应用名筛选是否正确 |
+| 框架插件显示 `skipped` | 检查框架版本或依赖是否在支持范围内，具体原因看同一行启动摘要 |
+| 只看到模型调用，没有 Agent 层 | 直接调用模型 SDK、未经过 Agent 框架时属预期行为 |
+
 
 
 <!-- ===== docs/integrations/frameworks-sdk.md ===== -->
@@ -1251,6 +1585,251 @@ os.Setenv("TENCENTCLOUD_SECRET_KEY", "<SecretKey>")
 | Eino 返回 region/credentials required | 变量名错误 | 改用 `CLS_DEFAULT_REGION`、`TENCENTCLOUD_SECRET_ID/KEY` |
 | Spring AI 调模型 404 | base URL 带 `/v1` | 去掉 `/v1` |
 | 脚本结束最后一批丢失 | 未 flush | 退出前调用 `shutdown()`/`flush()` |
+
+
+<!-- ===== docs/integrations/trpc-agent-go.md ===== -->
+
+# trpc-agent-go 接入
+
+> trpc-agent-go 提供两种接入路径：使用框架原生 OpenTelemetry GenAI 属性直接 OTLP 上报，或转换为 Langfuse 语义后经本地代理上报。按数据语义选择方案。
+
+## 核心结论
+
+1. 使用原生 `gen_ai.*` 属性时，创建 Agent 类型应用，选择「方案一」。
+2. 已依赖 Langfuse 数据模型或语义时，创建 Langfuse 类型应用，选择「方案二」。
+3. 两种方案必须使用各自应用对应的 Trace 日志主题 ID，不能混用。
+4. Go 1.21 或更高版本；`trpc.group/trpc-go/trpc-agent-go` 使用 v1.11.2 或更高版本。
+5. 批量上报是异步过程，进程退出前必须等待 Provider 关闭完成。
+
+## 方案对比
+
+| 方案 | 应用类型 | 上报路径 | 数据语义 | 适用场景 |
+|---|---|---|---|---|
+| 方案一 | Agent | OTLP/HTTP 直传 | 保留 `gen_ai.*` | 使用框架原生 OpenTelemetry 埋点 |
+| 方案二 | Langfuse | `telemetry/langfuse` 转换后经本地回环代理 | 转为 `langfuse.observation.*` | 已依赖 Langfuse 数据模型或语义 |
+
+## 环境变量
+
+| 环境变量 | 必填 | 说明 |
+|---|---|---|
+| `TENCENTCLOUD_SECRET_ID` | 是 | 最小权限长期密钥 ID |
+| `TENCENTCLOUD_SECRET_KEY` | 是 | 与 ID 配对的密钥 |
+| `CLS_REGION` | 否 | Trace 主题地域；示例默认 `ap-guangzhou` |
+| `CLS_TOPIC_ID` | 方案一必填 | Agent 类型应用的 Trace 主题 ID |
+| `CLS_LANGFUSE_TOPIC_ID` | 方案二必填 | Langfuse 类型应用的 Trace 主题 ID |
+
+示例：
+
+```bash
+export TENCENTCLOUD_SECRET_ID='<SecretId>'
+export TENCENTCLOUD_SECRET_KEY='<SecretKey>'
+export CLS_REGION='ap-guangzhou'
+export CLS_TOPIC_ID='<AgentTypeTopicId>'
+export CLS_LANGFUSE_TOPIC_ID='<LangfuseTypeTopicId>'
+```
+
+## 方案一：OTLP/HTTP 直传
+
+将 OTLP/HTTP Exporter 注册到框架使用的 TracerProvider。以下示例保留 `gen_ai.*` 属性：
+
+```go
+package main
+
+import (
+    "context"
+    "encoding/base64"
+    "fmt"
+    "os"
+
+    otlptracehttp "go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp"
+    sdktrace "go.opentelemetry.io/otel/sdk/trace"
+    atrace "trpc.group/trpc-go/trpc-agent-go/telemetry/trace"
+)
+
+func startOTLPExporter(ctx context.Context, topicID string) (func(context.Context) error, error) {
+    secretID := os.Getenv("TENCENTCLOUD_SECRET_ID")
+    secretKey := os.Getenv("TENCENTCLOUD_SECRET_KEY")
+    if topicID == "" || secretID == "" || secretKey == "" {
+        return nil, fmt.Errorf("missing topic ID or credentials")
+    }
+    region := os.Getenv("CLS_REGION")
+    if region == "" {
+        region = "ap-guangzhou"
+    }
+    auth := base64.StdEncoding.EncodeToString([]byte(secretID + ":" + secretKey))
+    exporter, err := otlptracehttp.New(ctx,
+        otlptracehttp.WithEndpoint(region+".cls.tencentcs.com"),
+        otlptracehttp.WithURLPath("/v1/traces"),
+        otlptracehttp.WithHeaders(map[string]string{
+            "Authorization": "Basic " + auth,
+            "topic_id":      topicID,
+        }),
+    )
+    if err != nil {
+        return nil, err
+    }
+    processor := sdktrace.NewBatchSpanProcessor(exporter)
+    if provider, ok := atrace.TracerProvider.(*sdktrace.TracerProvider); ok && provider != nil {
+        provider.RegisterSpanProcessor(processor)
+        return provider.Shutdown, nil
+    }
+    provider := sdktrace.NewTracerProvider(
+        sdktrace.WithSampler(sdktrace.AlwaysSample()),
+        sdktrace.WithSpanProcessor(processor),
+    )
+    atrace.TracerProvider = provider
+    atrace.Tracer = provider.Tracer("trpc-agent-app")
+    return provider.Shutdown, nil
+}
+```
+
+在发起 Agent 请求前初始化：
+
+```go
+ctx := context.Background()
+clean, err := startOTLPExporter(ctx, os.Getenv("CLS_TOPIC_ID"))
+if err != nil {
+    log.Printf("OTLP exporter init failed: %v", err)
+    return
+}
+defer func() {
+    shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+    defer cancel()
+    if err := clean(shutdownCtx); err != nil {
+        log.Printf("OTLP exporter shutdown failed: %v", err)
+    }
+}()
+```
+
+示例使用全量采样，适合接入验证。生产环境应按业务调整采样策略；复用已有 Provider 时保留其原采样配置。返回的关闭函数会关闭整个 Provider，应在全部请求结束后调用。
+
+## 方案二：Langfuse 语义转换 + 本地代理
+
+框架的 `telemetry/langfuse` 包会转换语义。主要映射如下：
+
+| 转换项 | 说明 |
+|---|---|
+| Span 类型 | `invoke_agent`、`chat`、`execute_tool`、`workflow` 分别转为 `agent`、`generation`、`tool`、`chain` |
+| 输入输出 | `gen_ai.input.messages` / `gen_ai.output.messages` 转为 Langfuse input / output |
+| Token 用量 | 转为 `langfuse.observation.usage_details`，分桶取决于模型提供方 |
+| 会话与用户 | 从 baggage 写入 `langfuse.session.id`、`langfuse.user.id` |
+| 根 Span 用量 | 转换链路移除根 Span 的 Usage 属性，避免重复聚合 |
+
+部分实现请求 `/api/public/otel/v1/traces`。不能仅替换 Host，需通过本地代理改写路径为 `/v1/traces` 并添加 `topic_id` 头：
+
+```text
+trpc-agent-go 埋点
+  → telemetry/langfuse 语义转换
+  → 本地回环代理：改写路径、添加 topic_id、透传 Authorization
+  → https://<region>.cls.tencentcs.com/v1/traces
+```
+
+```go
+package main
+
+import (
+    "context"
+    "fmt"
+    "log"
+    "net"
+    "net/http"
+    "net/http/httputil"
+    "net/url"
+    "os"
+    "time"
+
+    "trpc.group/trpc-go/trpc-agent-go/telemetry/langfuse"
+)
+
+func startLangfuseExporter(ctx context.Context, topicID string) (func(context.Context) error, error) {
+    secretID := os.Getenv("TENCENTCLOUD_SECRET_ID")
+    secretKey := os.Getenv("TENCENTCLOUD_SECRET_KEY")
+    if topicID == "" || secretID == "" || secretKey == "" {
+        return nil, fmt.Errorf("missing topic ID or credentials")
+    }
+    region := os.Getenv("CLS_REGION")
+    if region == "" {
+        region = "ap-guangzhou"
+    }
+    addr, server, err := startLoopbackProxy(region, topicID)
+    if err != nil {
+        return nil, err
+    }
+    clean, err := langfuse.Start(ctx,
+        langfuse.WithHost(addr),
+        langfuse.WithPublicKey(secretID),
+        langfuse.WithSecretKey(secretKey),
+        langfuse.WithInsecure(),
+    )
+    if err != nil {
+        _ = server.Close()
+        return nil, err
+    }
+    return func(shutdownCtx context.Context) error {
+        exportErr := clean(shutdownCtx)
+        proxyErr := server.Shutdown(shutdownCtx)
+        if exportErr != nil {
+            return exportErr
+        }
+        return proxyErr
+    }, nil
+}
+
+func startLoopbackProxy(region, topicID string) (string, *http.Server, error) {
+    target, err := url.Parse("https://" + region + ".cls.tencentcs.com")
+    if err != nil {
+        return "", nil, err
+    }
+    proxy := httputil.NewSingleHostReverseProxy(target)
+    originalDirector := proxy.Director
+    proxy.Director = func(r *http.Request) {
+        originalDirector(r)
+        r.URL.Path = "/v1/traces"
+        r.URL.RawPath = ""
+        r.Host = target.Host
+        r.Header.Set("topic_id", topicID)
+    }
+    listener, err := net.Listen("tcp", "127.0.0.1:0")
+    if err != nil {
+        return "", nil, err
+    }
+    server := &http.Server{Handler: proxy, ReadHeaderTimeout: 5 * time.Second}
+    go func() {
+        if err := server.Serve(listener); err != nil && err != http.ErrServerClosed {
+            log.Printf("loopback proxy stopped: %v", err)
+        }
+    }()
+    return listener.Addr().String(), server, nil
+}
+```
+
+`WithInsecure()` 仅应用到本地回环连接；代理到目标 Endpoint 使用 HTTPS。代理只监听 `127.0.0.1`，不要开放到公网或作为通用代理使用。
+
+## 验证
+
+1. 启动应用，触发一次包含模型或工具调用的请求。
+2. 等待 Provider 关闭完成，避免最后一批 Span 丢失。
+3. 进入应用「调用链」，检查 Agent、模型、工具 Span 的父子关系、耗时和输入输出。
+4. 在「仪表盘」查看请求数、耗时和 Token 用量。
+
+基础查询示例：
+
+```sql
+* | SELECT traceID, name, duration ORDER BY __TIMESTAMP__ DESC LIMIT 10
+```
+
+不同应用类型的字段结构不同。若字段不存在，请根据实际记录和索引配置调整。
+
+## 常见问题
+
+| 现象 | 处理 |
+|---|---|
+| 应用正常但无 Trace | 确认触发了模型/工具调用，Span 已结束，Provider 已关闭，主题、地域、凭证和索引正确 |
+| 单独创建主题后应用列表无应用 | 主题不是应用；应先通过应用接入或 `CreateAgentApplication` 创建应用，再使用返回的 Trace 主题 ID |
+| Langfuse 直传返回 404 | 请求路径不是 `/v1/traces`；使用方案二的本地代理改写路径并添加 `topic_id` |
+| 需要同时向 Langfuse 和本产品上报 | 避免多个组件覆盖全局 Tracer。可复用 `sdktrace.TracerProvider`，先初始化 Langfuse，再 `RegisterSpanProcessor` 注册第二个 Exporter；统一管理关闭时机 |
+| OTLP 鉴权失败 | 请求头应为 `Authorization: Basic base64(SecretId + ":" + SecretKey)` 和 `topic_id: <TopicId>`；示例不含 STS Token |
+
 
 
 <!-- ===== docs/integrations/langfuse-sdk.md ===== -->
@@ -1520,6 +2099,101 @@ dsh --profile web
 | 7 | 担心内容合规 | 默认采集 prompt/回复/工具参数 | 设 `captureContent: false` |
 
 
+<!-- ===== docs/integrations/cloud-gateways.md ===== -->
+
+# 云产品接入
+
+> 云产品侧可以开启投递或可观测，把网关、托管平台和模型调用数据接入 Agent 可观测。接入在云产品控制台完成，通常无需修改业务代码。
+
+## 核心结论
+
+1. AI 网关支持调用链与会话，开启后新请求生成链路数据。
+2. ClawPro 企业管理员可开启平台观测，用于运维观测、会话管理和 Token 监控。
+3. 模型路由 CMR 支持调用链和仪表盘，可排查限流、上游失败、重试和 Fallback。
+4. TokenHub 当前支持审计日志和调用日志投递；其模型调用观测视图按产品节奏另行提供。
+5. 记录输入输出可能包含敏感内容，请按业务安全要求控制访问权限、保存周期和开启范围。
+
+## 方案总览
+
+| 云产品 | 开启位置 | 可观测内容 | 应用名 |
+|---|---|---|---|
+| AI 网关 | 实例详情 → 数据观测 → 调用链与会话 | 调用链、会话、Token、成本 | `gateway-xxx` |
+| ClawPro | 管控端 → 运维观测 / 会话管理 / Tokens 监控 | 运维指标、会话、按会话 Token 用量 | `clawpro_application_<region>` |
+| 模型路由 CMR | 实例详情 → 可观测 | 调用链、仪表盘 | 由开启时选择或新建 |
+| TokenHub | 平台管理 → 平台配置 → 系统配置 → 日志采集 | 审计日志、调用日志投递 | 按投递主题配置 |
+
+## AI 网关
+
+1. 进入 AI 网关控制台，选择目标实例。
+2. 打开「数据观测」→「调用链与会话」。
+3. 如提示未开通，先完成平台开通和授权，再开启调用链与会话。
+4. 发起新的 LLM、Agent 或 MCP 请求。
+5. 在「调用链」按状态、错误类型、Trace ID、Session ID、耗时筛选。
+6. 在「会话」按 Session 还原多轮交互，查看调用树、Tags、输入输出、Token 消耗和费用。
+
+排查口径：
+
+| 现象 | 排查方法 |
+|---|---|
+| 请求偏慢 | 对比网关节点和上游调用耗时，判断时间在模型、工具还是网关 |
+| 网关节点下无模型节点 | 请求在网关层被拒；查看网关错误和限流配置 |
+| 模型节点报错 | 查看上游模型、请求参数和错误信息 |
+| 成功但模型节点重复 | 可能发生重试或 Fallback；检查路由和失败策略 |
+
+## ClawPro
+
+1. 使用企业管理员账号进入 ClawPro 管控端。
+2. 在「运维与观测」→「运维观测」或「安全审计」→「会话管理」中，按提示完成服务开通和角色授权。
+3. 开通一次后，「运维观测」「会话管理」和「Tokens 监控 → 按会话」一并可用。
+4. 如需缩小范围，在「运维观测」顶部设置「开启范围」，可从全部用户切换到按组织。
+5. 本地 Agent 先在用户端完成纳管接入，再查看本地 Agent 数据。
+
+典型用法：
+
+| 页面 | 用途 |
+|---|---|
+| 运维观测 | 查看消息量、成功率、响应耗时、会话规模、工具调用和错误排行 |
+| 会话管理 | 按 Agent、日期、Session ID、Token 和 Trace 数筛选，核对输入输出与调用统计 |
+| Tokens 监控 | 按会话查看消耗、调用模型、最后活动时间和轮次，可导出统计结果 |
+
+## 模型路由 CMR
+
+1. 进入模型路由实例，打开「可观测」页签。
+2. 选择已有观测应用或新建应用，配置日志集。
+3. 按需开启输入输出记录；开启后调用链可查看节点 Input/Output。
+4. 发起新请求，等待 1–3 分钟。
+5. 通过「查看观测」进入应用，或直接进入 Agent 可观测对应应用。
+
+排查口径：
+
+| 现象 | 排查方法 |
+|---|---|
+| 请求偏慢 | 对比网关节点、上游模型调用和网关开销 |
+| 失败且无模型节点 | 检查网关层错误、限流配置和用量 |
+| 失败且有模型节点 | 检查上游模型和错误信息 |
+| 成功但多个模型节点 | 检查是否发生重试或 Fallback |
+
+## TokenHub
+
+TokenHub 支持分别开启两类投递：
+
+| 类型 | 记录内容 |
+|---|---|
+| 审计日志 | Request ID、请求时间、模型、服务、API Key、客户端 IP、状态码、Token 用量、时延等元数据 |
+| 调用日志 | 审计日志全部字段，以及完整请求体和模型响应 |
+
+操作要点：
+
+1. 进入 TokenHub 控制台 →「平台管理」→「平台配置」→「系统配置」。
+2. 在「日志采集」区域为审计日志或调用日志开启投递。
+3. 选择目标地域；建议审计日志和调用日志使用不同日志主题。
+4. 开启后通过主题的检索分析查询，可按 Request ID 或状态码定位。
+5. 关闭投递后不再写入新数据，历史数据按原有保存周期保留。
+
+注意：Agent 可观测中的调用链、仪表盘等视图上线后，应确认 TokenHub 数据是否已完成语义对齐；当前投递数据更适合检索和留存分析。
+
+
+
 <!-- ===== docs/integrations/agentobs-skill.md ===== -->
 
 # Agent 可观测 Skill（tencentcloud-agentobs-skill）
@@ -1761,6 +2435,73 @@ ORDER BY rounds DESC LIMIT 50
 | Token 统计为 0 | 只 `json_extract` 且 `total_tokens` 填充率低 | 用双引号点号 + `input+output` 兜底 |
 | 状态值不统一 | 有的写 `ERROR`，历史写 `2`，成功写 `UNSET` | 统一 `statusCode IN ('ERROR','2')` |
 | TTFT 检索报 not indexed | 字段默认未建索引 | 用 SQL `LIKE` 或拉原始日志 |
+
+
+<!-- ===== docs/guides/datasets.md ===== -->
+
+# 数据集
+
+> 数据集用于沉淀和复用评估数据。你可以把线上 Trace、本地评测文件或手工整理的样本统一整理成数据集，在调试、调优、回归测试和问题复现中反复使用。
+
+## 核心结论
+
+1. 支持从 Trace 导入、文件上传、空白创建和手工录入。
+2. 每条数据默认包含输入与输出，可按业务增加期望输出、上下文或场景等字段。
+3. 数据记录支持编辑、批量变更、删除、搜索、筛选和导出。
+4. 每条记录可标记为草稿、待审核、已启用或已归档。
+5. 删除数据集会删除其中全部数据记录且不可恢复，但不会删除原始 Trace。
+
+## 基本概念
+
+| 概念 | 说明 |
+|---|---|
+| 数据集 | 一批评估数据的集合，包含名称、描述和字段结构 |
+| 数据记录 | 数据集中的一条数据，按字段结构保存具体内容 |
+| 字段 | 数据集的列定义，决定每条记录可保存的内容 |
+| 导入记录 | 一次批量导入的时间、来源和结果 |
+
+## 创建数据集
+
+前提条件：
+
+- 已创建 Agent 可观测应用。
+- 如需从 Trace 导入，应用中已有上报数据。
+
+操作步骤：
+
+1. 进入目标应用，打开「数据集」页签。
+2. 选择创建方式：
+   - **从 Trace 导入**：选择时间范围、查询条件和需要保存的字段，把真实输入输出沉淀为样本。
+   - **文件上传**：上传已有离线评测数据；也可先下载模板，按模板整理后上传。
+   - **空白创建**：从零积累样本，后续手工录入或继续追加。
+3. 填写数据集名称和描述。建议名称体现来源和用途，例如「客服问答回归集」「超时调用样本集」。
+4. 单击「预览」检查数据，确认后创建。
+
+在调用链列表中，也可以勾选目标数据，单击「添加至数据集」，选择已有数据集或新建数据集。
+
+## 管理数据集
+
+进入数据集详情后，有「数据详情」和「导入记录」两个页签。
+
+### 数据详情
+
+| 操作 | 说明 |
+|---|---|
+| 写入数据 | 单条手工录入，或通过 Trace 导入、文件上传、粘贴内容批量追加 |
+| 维护状态 | 编辑记录，或将状态改为草稿、待审核、已启用、已归档 |
+| 批量处理 | 勾选多条记录后批量变更或删除 |
+| 配置字段 | 在表格列头新增、编辑、隐藏或停用字段 |
+| 列表设置 | 调整行高、显示列、列顺序 |
+| 搜索与导出 | 通过关键词或条件筛选；可按当前筛选结果导出全部或指定条数 |
+
+### 导入记录
+
+查看每次批量导入的时间、来源和结果。导入失败时，在这里查看失败原因后调整数据格式或字段映射。
+
+## 删除数据集
+
+在数据集列表或详情页删除前，系统会要求确认。删除操作同时删除全部数据记录，且不可恢复，可能影响依赖该数据集的评估流程；原始 Trace 数据不受影响。
+
 
 
 <!-- ===== docs/guides/troubleshooting.md ===== -->

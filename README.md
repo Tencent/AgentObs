@@ -2,6 +2,8 @@
 
 > 腾讯云 Agent 可观测产品。统一采集每一次会话、每一轮推理、每一次模型与工具调用，回答「这次 AI 做没做对、慢在哪一步、Token 花在哪」。
 
+控制台入口：[Agent 可观测控制台](https://console.cloud.tencent.com/cls/agent/observe)。
+
 ## 这是什么
 
 AgentObs 是腾讯云的 Agent 可观测产品。它面向 Agent 研发、运维（SRE）、业务负责人、算法与 Prompt 工程师，提供：
@@ -20,11 +22,13 @@ AgentObs 是腾讯云的 Agent 可观测产品。它面向 Agent 研发、运维
 | 我想…… | 阅读 |
 |---|---|
 | 了解产品定位与核心概念 | [`docs/overview/what-is-agentobs.md`](docs/overview/what-is-agentobs.md) |
+| 了解产品优势与典型场景 | [`docs/overview/benefits-and-scenarios.md`](docs/overview/benefits-and-scenarios.md) |
 | 看懂对象模型与 Span 类型 | [`docs/overview/core-concepts.md`](docs/overview/core-concepts.md) |
 | 开始接入（选型 + 快速接入） | [`docs/getting-started/quickstart.md`](docs/getting-started/quickstart.md) |
 | 配置凭证与权限 | [`docs/getting-started/auth-and-access.md`](docs/getting-started/auth-and-access.md) |
 | 查询字段 / 指标口径 | [`docs/data-specs/trace-span-spec.md`](docs/data-specs/trace-span-spec.md) · [`docs/data-specs/metrics.md`](docs/data-specs/metrics.md) |
 | 接入某个具体框架或工具 | [`docs/integrations/`](docs/integrations/) |
+| 用数据集沉淀评估样本 | [`docs/guides/datasets.md`](docs/guides/datasets.md) |
 | 排查问题 | [`docs/guides/troubleshooting.md`](docs/guides/troubleshooting.md) |
 | 校验上报数据 / 参考数据样例 | [`schemas/trace-span.schema.json`](schemas/trace-span.schema.json) · [`examples/traces/`](examples/traces/) |
 

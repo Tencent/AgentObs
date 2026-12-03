@@ -4,7 +4,7 @@
 
 ## 核心结论
 
-1. 接入方式按对象分四类：本机 Coding Agent 走 **onesuite-pilot**；DeepSeek Harness 走 **DSH 插件**；基于主流框架自研的 Agent 走 **框架 SDK**；已用 Langfuse 埋点的应用走 **Langfuse SDK + OTLP 直传**。
+1. 接入方式按对象分五类：本机 Coding Agent 走 **onesuite-pilot**；DeepSeek Harness 走 **DSH 插件**；Python 框架与模型 SDK 优先走 **Python 探针**，其余走 **框架 SDK**；已用 Langfuse 埋点的应用走 **Langfuse SDK + OTLP 直传**；云产品走 **云产品侧投递**。
 2. 所有接入都需要先创建「应用」，取得 Trace 日志主题；上报所需最小权限为目标主题的 `cls:pushLog`。
 3. 接入完成的标准不是「安装成功」，而是**在控制台查到一条结构完整的 Trace**。
 4. 短生命周期进程退出前必须调用 `shutdown()` / `flush()`，否则最后一批数据会丢失。
@@ -15,8 +15,10 @@
 
 1. 要观测的是 CodeBuddy、WorkBuddy、Claude Code、Codex、Cursor、OpenCode 等本机编码 Agent → onesuite-pilot。
 2. 是 DeepSeek Harness（DSH）→ DSH 插件（不要同时让 onesuite-pilot 采集 DSH，否则重复）。
-3. 自研 Agent，使用 AgentScope、OpenAI Agents SDK、LangChain/LangGraph、Spring AI、Eino 之一 → 对应框架 SDK。
-4. 代码中已有 Langfuse 埋点，或使用其他框架/自研应用 → Langfuse SDK 通过 OTLP 上报。
+3. 自研 Python 应用，使用 OpenAI SDK、OpenAI Agents SDK、Anthropic SDK、LangChain/LangGraph、AgentScope、LiteLLM、Google ADK、Claude Agent SDK 或 MCP 之一 → 优先 Python 探针（无侵入）。
+4. 自研 Java / Go 应用，使用 AgentScope、Spring AI、Eino 或 trpc-agent-go → 对应框架 SDK。
+5. 代码中已有 Langfuse 埋点，或使用其他框架/自研应用 → Langfuse SDK 通过 OTLP 上报。
+6. 数据来自 AI 网关、ClawPro、模型路由 CMR 或 TokenHub → 云产品侧开启投递或可观测。
 
 ### 总对照表
 
@@ -24,6 +26,7 @@
 |---|---|---|---|---|---|---|
 | onesuite-pilot | 本机编码 Agent | `installer.sh` / `installer.ps1` | SecretId/SecretKey | ✅ `--cls-uin` | ❌ | `--cls-endpoint` |
 | DSH 插件 | DeepSeek Harness CLI | `dsh plugin add tencentcloud-agentobs-sdk-dsh` | SecretId/SecretKey | ✅ `CLS_UIN` | ❌ | `CLS_ENDPOINT` |
+| Python 探针 | Python 框架与模型 SDK | `pip install tencentcloud-agentobs-python-agent` | API Key 或 SecretId/SecretKey | ❌ | ❌ | `CLS_REGION` / `CLS_NETWORK` |
 | AgentScope Python | AgentScope v1/v2 | `pip install tencentcloud-agentobs-sdk-agentscope` | SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
 | AgentScope Java | AgentScope Java 2.x | Maven/Gradle 依赖 | SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
 | OpenAI Agents SDK | OpenAI Agents SDK（Python） | `pip install tencentcloud-agentobs-sdk-openai-agent` | SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
@@ -34,7 +37,7 @@
 
 ## 2. 前置：创建应用
 
-1. 进入 腾讯云控制台 → 应用中心 →「Agent 可观测」。
+1. 进入 [Agent 可观测控制台](https://console.cloud.tencent.com/cls/agent/observe)（腾讯云控制台 → 应用中心 →「Agent 可观测」）。
 2. 创建应用：填写应用名称、地域、日志集。
 3. 系统自动创建 Trace 日志主题并初始化索引，在「快速接入」中查看接入指引。
 
@@ -67,7 +70,21 @@ setup()
 
 详细说明见 [`docs/integrations/frameworks-sdk.md`](../integrations/frameworks-sdk.md)。
 
-## 5. Langfuse SDK（OTLP 直传）
+## 5. Python 探针（无侵入）
+
+Python 应用优先使用探针，无需修改业务代码：
+
+```bash
+pip install tencentcloud-agentobs-python-agent
+export CLS_REGION=ap-guangzhou
+export CLS_API_KEY='<ApiKey>'
+export CLS_TRACE_TOPIC_ID='<TopicId>'
+agentobs-instrument python app.py
+```
+
+详细说明见 [`docs/integrations/python-agent.md`](../integrations/python-agent.md)。
+
+## 6. Langfuse SDK（OTLP 直传）
 
 1. 新建 instrumentation 文件，在业务入口**第一行**引入。
 2. 配置 `.env`：`TENCENTCLOUD_SECRET_ID`、`TENCENTCLOUD_SECRET_KEY`、`CLS_DEFAULT_REGION`、Trace 主题。
@@ -76,7 +93,7 @@ setup()
 
 详细说明见 [`docs/integrations/langfuse-sdk.md`](../integrations/langfuse-sdk.md)。
 
-## 6. DeepSeek Harness 插件
+## 7. DeepSeek Harness 插件
 
 ```bash
 dsh plugin --profile web add tencentcloud-agentobs-sdk-dsh
@@ -91,7 +108,7 @@ export CLS_SECRET_KEY='<SecretKey>'
 
 安装后重启 DSH，确认日志出现 `[cls-dsh] loaded`。详细说明见 [`docs/integrations/deepseek-harness.md`](../integrations/deepseek-harness.md)。
 
-## 7. 验证上报
+## 8. 验证上报
 
 在应用内「调用链」查看最新 Trace，或在 Trace 主题检索分析中执行：
 
@@ -105,6 +122,6 @@ export CLS_SECRET_KEY='<SecretKey>'
 * | SELECT json_extract_scalar(attribute, '$."gen_ai.request.model"') AS model, AVG(duration) / 1000000 AS avg_ms GROUP BY model
 ```
 
-## 8. 凭证与权限
+## 9. 凭证与权限
 
 所有接入方式写入日志主题都只需要 `cls:pushLog`，建议使用只授权目标主题的 CAM 子账号密钥。详见 [`docs/getting-started/auth-and-access.md`](auth-and-access.md)。

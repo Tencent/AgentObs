@@ -12,7 +12,9 @@
 2. `docs/overview/what-is-agentobs.md` — 产品定位、目标用户、与传统 APM 的区别。
 3. `docs/overview/core-concepts.md` — 对象模型（应用/会话/Turn/Trace/Span）与 Span 类型。
 4. `docs/data-specs/` — 字段规范与指标口径（写查询、做集成前必读）。
-5. `docs/getting-started/` + `docs/integrations/` — 接入方式。
+5. `docs/data-specs/trace-normalization.md` — 多来源字段归一化规则。
+6. `docs/getting-started/` + `docs/integrations/` — 接入方式（含 Python 探针与云产品）。
+7. `docs/guides/` — 查询、数据集与问题排查。
 
 ## 关键约定（务必遵守）
 
@@ -21,6 +23,7 @@
 - **指标口径有坑**：请求数按 Root Span 去重；Token 只统计 `chat` Span 并按 `spanID` 去重；agent Span 上的 usage 是聚合值，不能与 chat 相加。
 - **凭证安全**：文档与代码示例一律使用 `<SecretId>`、`<SecretKey>`、`<UIN>`、`<TopicId>` 占位，绝不写入真实密钥、Token、客户 UIN 或内部域名/路径。
 - **不虚构**：文档只描述已上线/已验证的能力，规划中的能力要明确标注「规划中」。不要编造不存在的 API、字段或版本号。
+- **产品名统一**：对外名称为「Agent 可观测」（AgentObs），不写「Agent / LLM 应用可观测」。
 
 ## 编辑规范
 

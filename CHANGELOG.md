@@ -5,6 +5,14 @@
 ## [Unreleased]
 
 ### Added
+- 新增 `docs/integrations/python-agent.md`（Python 探针无侵入接入）。
+- 新增 `docs/data-specs/trace-normalization.md`（Trace 归一化规则）。
+- 新增 `docs/overview/benefits-and-scenarios.md`（产品优势与应用场景）。
+- 新增 `docs/guides/datasets.md`（数据集创建与管理）。
+- 新增 `docs/integrations/trpc-agent-go.md`（Agent OTLP / Langfuse 语义两方案）。
+- 新增 `docs/integrations/cloud-gateways.md`（AI 网关 / ClawPro / 模型路由 CMR / TokenHub）。
+- 在 README、总览、控制台地图、快速接入、索引中补充 Agent 可观测控制台入口。
+- `quickstart.md`、`what-is-agentobs.md`、`auth-and-access.md` 同步接入类型与凭证矩阵。
 - 新增 `MIGRATION.md`（内部迁移映射与对外边界说明）。
 - `trace-span-spec.md` 增加「数据样例与 Schema」交叉引用。
 - 新增 `schemas/trace-span.schema.json`（字段规范 JSON Schema）与 `examples/traces/` 脱敏数据样例。

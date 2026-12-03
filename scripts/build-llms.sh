@@ -15,17 +15,23 @@ out="llms-full.txt"
   for f in \
     "docs/overview/what-is-agentobs.md" \
     "docs/overview/core-concepts.md" \
+    "docs/overview/benefits-and-scenarios.md" \
     "docs/overview/console-guide.md" \
     "docs/data-specs/trace-span-spec.md" \
+    "docs/data-specs/trace-normalization.md" \
     "docs/data-specs/metrics.md" \
     "docs/getting-started/quickstart.md" \
     "docs/getting-started/auth-and-access.md" \
     "docs/integrations/onesuite-pilot.md" \
+    "docs/integrations/python-agent.md" \
     "docs/integrations/frameworks-sdk.md" \
+    "docs/integrations/trpc-agent-go.md" \
     "docs/integrations/langfuse-sdk.md" \
     "docs/integrations/deepseek-harness.md" \
+    "docs/integrations/cloud-gateways.md" \
     "docs/integrations/agentobs-skill.md" \
     "docs/guides/query-and-analysis.md" \
+    "docs/guides/datasets.md" \
     "docs/guides/troubleshooting.md"; do
     echo
     echo "<!-- ===== $f ===== -->"
