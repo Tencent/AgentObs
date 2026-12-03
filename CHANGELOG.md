@@ -5,6 +5,9 @@
 ## [Unreleased]
 
 ### Added
+- 新增 4 篇框架 SDK 独立指南：OpenAI Agents、LangChain/LangGraph、AgentScope、Spring AI。
+- 新增 `docs/integrations/onesuite-pilot-container.md`（TKE 容器接入）与 `onesuite-pilot-versions.md`（版本说明）。
+- `troubleshooting.md` 补充产品与接入 FAQ；`console-guide.md` 补充 Demo 环境与筛选字段映射。
 - 新增 `docs/data-specs/langfuse-field-spec.md`（Langfuse 类型应用字段规范与检索）。
 - 新增 `docs/integrations/eino-sdk.md`（Eino ADK / Graph / Chain / Workflow 接入）。
 - 新增 `docs/integrations/python-agent.md`（Python 探针无侵入接入）。

@@ -1,6 +1,6 @@
 # 框架 SDK 接入
 
-> 说明如何使用 `tencentcloud-agentobs-sdk-*` 系列 SDK，把基于主流框架自研的 Agent 接入 AgentObs。覆盖 AgentScope（Python/Java）、OpenAI Agents SDK、LangChain/LangGraph、Spring AI、Eino。
+> 框架 SDK 接入总览，覆盖 AgentScope（Python/Java）、OpenAI Agents SDK、LangChain/LangGraph、Spring AI、Eino。Python 场景优先用无侵入探针，其余框架按需使用对应 SDK。
 
 ## 核心结论
 
@@ -8,6 +8,7 @@
 2. 鉴权只支持 SecretId/SecretKey（不支持匿名写入）；Java SDK 缺少凭证时应用会启动失败。
 3. 地域/内网变量：大多数 SDK 用 `CLS_ENDPOINT`，Eino 用 `CLS_DEFAULT_REGION` + `TENCENTCLOUD_SECRET_ID/KEY`。
 4. 短生命周期进程退出前必须调用 `shutdown()` / `flush()`。
+5. Python 应用若同时支持探针与 SDK，优先使用 Python 探针；各框架完整接入、配置与排障见下方独立文档。
 
 ## 1. 总览
 
@@ -21,6 +22,8 @@
 | Eino | CloudWeGo Eino v0.9.x（Go） | `go get` + Handler | `TENCENTCLOUD_SECRET_ID/KEY` | `CLS_DEFAULT_REGION` |
 
 ## 2. LangChain / LangGraph
+
+完整配置、内容采集与排障见 [`langchain-sdk.md`](langchain-sdk.md)。
 
 ```bash
 pip install tencentcloud-agentobs-sdk-langchain
@@ -44,6 +47,8 @@ setup()
 
 ## 3. OpenAI Agents SDK
 
+完整配置与子 Agent 排障见 [`openai-agents-sdk.md`](openai-agents-sdk.md)。
+
 ```bash
 pip install tencentcloud-agentobs-sdk-openai-agent
 ```
@@ -62,6 +67,8 @@ setup()
 > 注意：不要调用 `set_tracing_disabled(True)`，否则 Span 依赖的 trace processor 会被关闭，上报 0 span。
 
 ## 4. AgentScope
+
+Python / Java 两套 SDK 的完整配置见 [`agentscope-sdk.md`](agentscope-sdk.md)。
 
 ### 4.1 Python
 
@@ -94,6 +101,8 @@ ClsObservability.install();
 再注册对应的 middleware。Java SDK 缺少 SecretId/SecretKey 时 `install()` 会抛 `IllegalStateException`，应用无法启动。
 
 ## 5. Spring AI
+
+完整注册、采样与流式调用见 [`spring-ai-sdk.md`](spring-ai-sdk.md)。
 
 引入 Maven/Gradle 依赖后，注册 `ObservationRegistry`：
 

@@ -25,8 +25,14 @@
 ## 接入指南
 
 - [Agent 工具接入（onesuite-pilot）](docs/integrations/onesuite-pilot.md): 本机编码 Agent 采集器
+- [Agent 工具接入（容器环境）](docs/integrations/onesuite-pilot-container.md): TKE 运行期 / 镜像两种方式
+- [Onesuite-Pilot 版本说明](docs/integrations/onesuite-pilot-versions.md): 版本更新记录
 - [Python 探针接入](docs/integrations/python-agent.md): 无侵入采集 Python 框架与模型 SDK
-- [框架 SDK 接入](docs/integrations/frameworks-sdk.md): AgentScope、OpenAI Agents、LangChain/LangGraph、Spring AI、Eino
+- [框架 SDK 接入总览](docs/integrations/frameworks-sdk.md): AgentScope、OpenAI Agents、LangChain/LangGraph、Spring AI、Eino
+- [OpenAI Agents SDK 接入](docs/integrations/openai-agents-sdk.md): OpenAI Agents 框架 SDK
+- [LangChain / LangGraph SDK 接入](docs/integrations/langchain-sdk.md): LangChain/LangGraph/Deep Agents
+- [AgentScope SDK 接入](docs/integrations/agentscope-sdk.md): Python 与 Java 两套 SDK
+- [Spring AI SDK 接入](docs/integrations/spring-ai-sdk.md): Spring Boot 3/4 应用
 - [Eino SDK 接入](docs/integrations/eino-sdk.md): ADK / Graph / Chain / Workflow 回调采集
 - [trpc-agent-go 接入](docs/integrations/trpc-agent-go.md): Agent OTLP 或 Langfuse 语义上报
 - [Langfuse SDK 接入](docs/integrations/langfuse-sdk.md): OTLP/HTTP 直传日志主题

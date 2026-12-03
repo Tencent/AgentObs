@@ -36,8 +36,14 @@
 ### 接入指南（integrations）
 
 - [Agent 工具接入（onesuite-pilot）](integrations/onesuite-pilot.md)
+- [Agent 工具接入（容器环境）](integrations/onesuite-pilot-container.md) — TKE 运行期 / 镜像两种方式
+- [Onesuite-Pilot 版本说明](integrations/onesuite-pilot-versions.md)
 - [Python 探针接入](integrations/python-agent.md) — 无侵入采集 Python 框架与模型 SDK
-- [框架 SDK 接入](integrations/frameworks-sdk.md)
+- [框架 SDK 接入总览](integrations/frameworks-sdk.md)
+- [OpenAI Agents SDK 接入](integrations/openai-agents-sdk.md)
+- [LangChain / LangGraph SDK 接入](integrations/langchain-sdk.md)
+- [AgentScope SDK 接入](integrations/agentscope-sdk.md)
+- [Spring AI SDK 接入](integrations/spring-ai-sdk.md)
 - [Eino SDK 接入](integrations/eino-sdk.md) — ADK / Graph / Chain / Workflow 回调采集
 - [trpc-agent-go 接入](integrations/trpc-agent-go.md) — Agent OTLP 或 Langfuse 语义上报
 - [Langfuse SDK 接入](integrations/langfuse-sdk.md)

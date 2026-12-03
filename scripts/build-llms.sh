@@ -24,8 +24,14 @@ out="llms-full.txt"
     "docs/getting-started/quickstart.md" \
     "docs/getting-started/auth-and-access.md" \
     "docs/integrations/onesuite-pilot.md" \
+    "docs/integrations/onesuite-pilot-container.md" \
+    "docs/integrations/onesuite-pilot-versions.md" \
     "docs/integrations/python-agent.md" \
     "docs/integrations/frameworks-sdk.md" \
+    "docs/integrations/openai-agents-sdk.md" \
+    "docs/integrations/langchain-sdk.md" \
+    "docs/integrations/agentscope-sdk.md" \
+    "docs/integrations/spring-ai-sdk.md" \
     "docs/integrations/eino-sdk.md" \
     "docs/integrations/trpc-agent-go.md" \
     "docs/integrations/langfuse-sdk.md" \

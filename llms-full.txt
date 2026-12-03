@@ -264,6 +264,8 @@ AgentObs 采集会话、调用链和 Span。调用详情展示调用树与节点
 4. 颜色规则贯穿全站：正向指标上涨显示绿色，反向指标（错误、耗时、超时率）上涨显示红色；成本&Token 页统一使用正向色。
 5. 本指南描述「已上线」能力，规划中的页面会明确标注。
 
+未接入时可先访问 [AgentObs Demo 环境](https://clsdemo.qcloud.com/cls/agent/observe) 预览页面（演示数据，不支持写入与配置修改）。
+
 ## 1. 应用管理
 
 ### 1.1 创建应用
@@ -323,6 +325,12 @@ AgentObs 采集会话、调用链和 Span。调用详情展示调用树与节点
 | 应用观测 | Agent 框架本身运行得怎么样 | Span 类型分布与平均耗时；LLM 组（调用/错误、耗时分位、TTFT 分位）；TOOL 组（调用/错误、平均耗时）；AGENT/STEP 耗时分位 |
 
 筛选器：支持服务（主维度，固定显示）、User ID、User Name、模型等；选中后立即刷新。不提供 Agent 筛选项，因为 `agent.name` 常缺失或固定为 `main`，不具备区分度。
+
+| 筛选项 | Agent 接入类型字段 | Langfuse 接入类型字段 |
+|---|---|---|
+| 用户 ID | `attribute.gen_ai.user.id` | `attribute.user.id` |
+| 用户名 | `attribute.gen_ai.user.name` | 暂不支持 |
+| 服务名 | `resource.service.name` | `service` |
 
 ## 4. 调用链
 
@@ -1192,6 +1200,8 @@ cost = (input − cache_read − cache_creation) × 输入单价
 3. 接入完成的标准不是「安装成功」，而是**在控制台查到一条结构完整的 Trace**。
 4. 短生命周期进程退出前必须调用 `shutdown()` / `flush()`，否则最后一批数据会丢失。
 
+未接入时可先访问 [AgentObs Demo 环境](https://clsdemo.qcloud.com/cls/agent/observe) 预览仪表盘、调用链与会话（演示数据，不支持写入与配置修改）。
+
 ## 1. 怎么选
 
 按以下顺序判断，命中即停：
@@ -1556,6 +1566,251 @@ onesuite-pilot doctor    # 诊断异常
 写入目标主题需要 `cls:pushLog`。建议使用只授权该主题的 CAM 子账号密钥。详见 [`../getting-started/auth-and-access.md`](../getting-started/auth-and-access.md)。
 
 
+<!-- ===== docs/integrations/onesuite-pilot-container.md ===== -->
+
+# Agent 工具接入（容器环境）
+
+> 将部署在 TKE 中的 AI Agent 通过 Onesuite-Pilot 接入。支持运行期接入（不改镜像）与镜像接入（改镜像）两种方式。
+
+## 核心结论
+
+1. 支持 CodeBuddy、WorkBuddy、DeepSeek Harness、Claude Code、Codex、MiMo Code、OpenClaw、Pi Coding Agent、Hermes Agent、Cursor、OpenCode。
+2. 密钥通过 Kubernetes Secret 以环境变量注入，不写入镜像、配置文件或日志。
+3. TKE 与主题同地域用内网 Endpoint `<region>.cls.tencentyun.com`，跨地域用公网 Endpoint。
+4. 运行期接入不改镜像、启动约 90 秒；镜像接入改镜像、启动秒级，适合规模化生产。
+
+## 两种方式
+
+| 维度 | 运行期接入 | 镜像接入 |
+|---|---|---|
+| 是否修改镜像 | 否 | 是 |
+| 启动耗时 | 约 90 秒 | 秒级 |
+| 版本管理 | 安装源控制 | 镜像版本控制 |
+| 运行期公网依赖 | 需要 | 不需要 |
+| 升级方式 | 重启容器 | 重建镜像 |
+| 适用阶段 | 接入与试点 | 规模化生产 |
+
+## 前提条件
+
+- 已创建 Agent 可观测应用，取得 Trace 主题 ID。
+- Agent 已部署在 TKE，Kubernetes 1.24+，节点架构 AMD64。
+- 容器以非 root 用户运行，具备可写数据目录。
+- 不对外暴露 Agent 的未鉴权接口；有命令执行能力的接口（如 OpenCode HTTP）需加口令保护。
+
+## 安装参数
+
+```bash
+curl -fsSL https://onesuite-pilot-1254077820.cos.ap-shanghai.myqcloud.com/onesuite-pilot/installer.sh | bash -s -- install \
+  --cls-endpoint  "<region>.cls.tencentyun.com" \
+  --cls-topic-id  "<TopicId>" \
+  --cls-secret-id "<SecretId>" \
+  --cls-secret-key "<SecretKey>" \
+  --user-id       "<UserId>" \
+  --agents        opencode
+```
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `--cls-endpoint` | 是 | 地域接入点域名 |
+| `--cls-topic-id` | 是 | 日志主题 ID |
+| `--cls-secret-id` / `--cls-secret-key` | 强鉴权必填 | 最小权限密钥 |
+| `--cls-uin` | 弱鉴权必填 | 账号 UIN，需开启主题匿名上传 |
+| `--user-id` | 否 | 写入 `gen_ai.user.id`，按用户聚合的主维度 |
+| `--user-name` | 否 | 写入 `gen_ai.user.name` |
+| `--agent-alias` | 否 | 自定义 Agent 名称，统一写入 Agent 字段 |
+| `--agents` | 否 | 逗号分隔的 Agent 标识，如 `opencode`；不填则自动探测 |
+| `--data-dir` | 否 | 数据目录 |
+| `--mirror` | 否 | npm 镜像，国内建议 `cn` |
+| `--auto-update` | 否 | 自动升级 |
+| `--skip-cls-check` | 否 | 跳过安装时连通性与鉴权校验 |
+
+鉴权优先级：同时提供密钥对与 UIN 时以密钥对为准；仅 UIN 走弱鉴权；两者均缺则不启用上报。
+
+## 运行期接入（不改镜像）
+
+容器启动脚本按以下顺序执行：预置 Agent 配置 → 安装 Onesuite-Pilot 并注入插件 → 启动 Agent 服务。
+
+```bash
+#!/usr/bin/env bash
+set -uo pipefail
+
+: "${HOME:=/home/appuser}"
+PILOT_BIN="${HOME}/.local/bin/onesuite-pilot"
+INSTALLER_URL="https://onesuite-pilot-1254077820.cos.ap-shanghai.myqcloud.com/onesuite-pilot/installer.sh"
+
+mkdir -p "${HOME}/.config/opencode"
+[ -f "${HOME}/.config/opencode/opencode.json" ] || echo '{}' > "${HOME}/.config/opencode/opencode.json"
+
+install_pilot() {
+  curl -fsSL --retry 3 --max-time 180 -o /tmp/installer.sh "${INSTALLER_URL}"
+  local args=(
+    --cls-endpoint "${ONESUITE_PILOT_CLS_ENDPOINT}"
+    --cls-topic-id "${ONESUITE_PILOT_CLS_TOPIC_ID}"
+    --user-id      "${ONESUITE_PILOT_USER_ID}"
+    --agents opencode --lang en
+  )
+  if [ -n "${ONESUITE_PILOT_CLS_SECRET_ID:-}" ]; then
+    args+=(--cls-secret-id "${ONESUITE_PILOT_CLS_SECRET_ID}")
+    args+=(--cls-secret-key "${ONESUITE_PILOT_CLS_SECRET_KEY}")
+  else
+    args+=(--cls-uin "${ONESUITE_PILOT_CLS_UIN}")
+  fi
+  bash /tmp/installer.sh install "${args[@]}" 2>&1 | tail -20
+  rm -f /tmp/installer.sh
+}
+
+if [ -x "${PILOT_BIN}" ]; then
+  "${PILOT_BIN}" start
+else
+  install_pilot
+fi
+
+"${PILOT_BIN}" doctor 2>&1 | tail -10
+
+shutdown() {
+  "${PILOT_BIN}" restart >/dev/null 2>&1
+  sleep 3
+  "${PILOT_BIN}" stop >/dev/null 2>&1
+  [ -n "${OPENCODE_PID:-}" ] && kill -TERM "${OPENCODE_PID}" 2>/dev/null
+  wait 2>/dev/null
+  exit 0
+}
+trap shutdown SIGTERM SIGINT
+
+opencode serve --port "${AGENT_PORT:-4096}" --hostname 0.0.0.0 &
+OPENCODE_PID=$!
+wait "${OPENCODE_PID}"
+```
+
+Kubernetes Secret：
+
+```bash
+kubectl -n <Namespace> create secret generic cls-credential \
+  --from-literal=secretId='<SecretId>' \
+  --from-literal=secretKey='<SecretKey>'
+```
+
+Deployment 环境变量：
+
+```yaml
+env:
+  - name: ONESUITE_PILOT_CLS_ENDPOINT
+    value: "<region>.cls.tencentyun.com"
+  - name: ONESUITE_PILOT_CLS_TOPIC_ID
+    value: "<TopicId>"
+  - name: ONESUITE_PILOT_USER_ID
+    value: "<UserId>"
+  - name: ONESUITE_PILOT_CLS_SECRET_ID
+    valueFrom:
+      secretKeyRef:
+        name: cls-credential
+        key: secretId
+  - name: ONESUITE_PILOT_CLS_SECRET_KEY
+    valueFrom:
+      secretKeyRef:
+        name: cls-credential
+        key: secretKey
+```
+
+## 镜像接入（改镜像）
+
+构建阶段只使用占位凭证，真实凭证运行期通过环境变量注入：
+
+```dockerfile
+FROM <YOUR_OPENCODE_BASE_IMAGE>
+
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      curl ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+
+ENV HOME=/home/appuser
+RUN mkdir -p /home/appuser && chown -R 1000:1000 /home/appuser
+USER 1000
+WORKDIR /home/appuser
+
+ENV ONESUITE_PILOT_DATA_DIR=/home/appuser/.onesuite-pilot
+
+RUN mkdir -p $HOME/.config/opencode \
+ && echo '{}' > $HOME/.config/opencode/opencode.json
+
+ARG INSTALLER_URL=https://onesuite-pilot-1254077820.cos.ap-shanghai.myqcloud.com/onesuite-pilot/installer.sh
+RUN curl -fsSL --max-time 180 -o /tmp/installer.sh "${INSTALLER_URL}" \
+ && bash /tmp/installer.sh install \
+      --cls-endpoint "placeholder.cls.tencentcs.com" \
+      --cls-topic-id "00000000-0000-0000-0000-000000000000" \
+      --cls-uin      "0" \
+      --user-id      "placeholder" \
+      --data-dir     "${ONESUITE_PILOT_DATA_DIR}" \
+      --agents opencode --lang en \
+ && rm -f /tmp/installer.sh
+
+RUN grep -q "plugin.mjs" $HOME/.config/opencode/opencode.json \
+ && test -f ${ONESUITE_PILOT_DATA_DIR}/plugins/opencode/plugin.mjs
+
+COPY --chown=1000:1000 entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+ENTRYPOINT ["/entrypoint.sh"]
+```
+
+## 接入验证
+
+1. 执行自检：
+
+```bash
+kubectl -n <Namespace> exec <Pod> -- \
+  bash -c '$HOME/.local/bin/onesuite-pilot doctor'
+```
+
+2. 在 Agent 中发起一次包含模型或工具调用的会话。
+3. 进入应用「调用链」，查看最新 Trace 是否包含 ENTRY、AGENT、STEP、CHAT、TOOL。
+
+## 常见问题
+
+| 现象 | 处理 |
+|---|---|
+| 安装成功但无数据 | 确认 `--agents` 与 Agent 标识一致，容器重启或重建后插件已注入 |
+| 弱鉴权无数据 | 确认主题已开启匿名上传和 API/SDK 上传 |
+| 上报 401 / 权限不足 | 检查密钥是否对目标主题有 `cls:pushLog` 权限 |
+| 同地域延迟高 | 改用内网 Endpoint `<region>.cls.tencentyun.com` |
+| 升级后配置丢失 | 重装会覆盖配置，仅全新部署时使用；常规变更改配置文件后 restart |
+
+
+
+<!-- ===== docs/integrations/onesuite-pilot-versions.md ===== -->
+
+# Onesuite-Pilot 版本说明
+
+> Onesuite-Pilot 版本更新记录。当前数据模型通过 `cls.schema.version` 标识（v1.0.0 起）。
+
+## v1.2.x
+
+| 版本 | 类型 | 说明 |
+|---|---|---|
+| v1.2.11 | 新功能、修复 | 修复 DeepSeek Harness 0.2.x 采集，补齐失败尝试、重试、整轮失败、工具报错、耗时与 TTFT；Span 属性新增 `cls.schema.version=v1.0.0` |
+| v1.2.10 | 新功能、优化 | 新增 OpenCode v2；优化 flush 逻辑，修复部分子节点 Span 关联不匹配 |
+| v1.2.9 | 修复 | 修复 OpenClaw 的 Span 组装与会话 Hook 采集 |
+| v1.2.8 | 新功能、优化 | 扩展可配置脱敏能力，支持按类型自定义规则；提升采集服务可用性 |
+| v1.2.7 | 新功能、修复 | 新增 `agentAlias` 配置；Windows 安装器新增 `-UserName`、`-AutoUpdate`；自动补全 `config.json` 缺失项；修复 `--mirror` 与 macOS 状态栏启动问题 |
+| v1.2.4 | 修复 | 修复安装器未指定 npm 镜像时可能异常退出 |
+| v1.2.3 | 新功能、修复 | 安装器新增 `--mirror`；支持按 Agent 开关控制采集；新增 `debug.dumpClsSpans`；WorkBuddy 补错误与中间步骤消息；macOS 状态栏新增日报/周报；修复 OpenCode、MiMo Code 缺 `span_id` 与凭证校验失败静默退出 |
+| v1.2.2 | 新功能、优化 | 新增 TClaude、TCodex；安装器新增 `--uin`；上报前剥离输入中的运行时上下文 |
+
+## v1.2.0 及更早
+
+| 版本 | 类型 | 说明 |
+|---|---|---|
+| v1.2.0 | 新功能 | 新增 DeepSeek Harness、Claude Code、Codex、MiMo Code、OpenClaw、Pi Coding Agent、Hermes Agent |
+| v1.1.0 | 首发 | 首个版本，支持 WorkBuddy、CodeBuddy；将不同 Agent 原生数据归一化为统一 GenAI 事件结构 |
+
+## 关键说明
+
+- `agentAlias`：配置后 `service.name`、`gen_ai.agent.type` 等 Agent 字段统一使用该值，用于隐藏 Agent 产品标识。
+- `debug.dumpClsSpans`：将上报的 Span 转储到本地，便于排查。
+- 常规配置变更直接编辑配置文件并 `onesuite-pilot restart`，不要重装；重装会覆盖现有配置。
+
+
+
 <!-- ===== docs/integrations/python-agent.md ===== -->
 
 # Python 探针接入
@@ -1716,7 +1971,7 @@ export OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=NO_CONTENT
 
 # 框架 SDK 接入
 
-> 说明如何使用 `tencentcloud-agentobs-sdk-*` 系列 SDK，把基于主流框架自研的 Agent 接入 AgentObs。覆盖 AgentScope（Python/Java）、OpenAI Agents SDK、LangChain/LangGraph、Spring AI、Eino。
+> 框架 SDK 接入总览，覆盖 AgentScope（Python/Java）、OpenAI Agents SDK、LangChain/LangGraph、Spring AI、Eino。Python 场景优先用无侵入探针，其余框架按需使用对应 SDK。
 
 ## 核心结论
 
@@ -1724,6 +1979,7 @@ export OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=NO_CONTENT
 2. 鉴权只支持 SecretId/SecretKey（不支持匿名写入）；Java SDK 缺少凭证时应用会启动失败。
 3. 地域/内网变量：大多数 SDK 用 `CLS_ENDPOINT`，Eino 用 `CLS_DEFAULT_REGION` + `TENCENTCLOUD_SECRET_ID/KEY`。
 4. 短生命周期进程退出前必须调用 `shutdown()` / `flush()`。
+5. Python 应用若同时支持探针与 SDK，优先使用 Python 探针；各框架完整接入、配置与排障见下方独立文档。
 
 ## 1. 总览
 
@@ -1737,6 +1993,8 @@ export OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=NO_CONTENT
 | Eino | CloudWeGo Eino v0.9.x（Go） | `go get` + Handler | `TENCENTCLOUD_SECRET_ID/KEY` | `CLS_DEFAULT_REGION` |
 
 ## 2. LangChain / LangGraph
+
+完整配置、内容采集与排障见 [`langchain-sdk.md`](langchain-sdk.md)。
 
 ```bash
 pip install tencentcloud-agentobs-sdk-langchain
@@ -1760,6 +2018,8 @@ setup()
 
 ## 3. OpenAI Agents SDK
 
+完整配置与子 Agent 排障见 [`openai-agents-sdk.md`](openai-agents-sdk.md)。
+
 ```bash
 pip install tencentcloud-agentobs-sdk-openai-agent
 ```
@@ -1778,6 +2038,8 @@ setup()
 > 注意：不要调用 `set_tracing_disabled(True)`，否则 Span 依赖的 trace processor 会被关闭，上报 0 span。
 
 ## 4. AgentScope
+
+Python / Java 两套 SDK 的完整配置见 [`agentscope-sdk.md`](agentscope-sdk.md)。
 
 ### 4.1 Python
 
@@ -1810,6 +2072,8 @@ ClsObservability.install();
 再注册对应的 middleware。Java SDK 缺少 SecretId/SecretKey 时 `install()` 会抛 `IllegalStateException`，应用无法启动。
 
 ## 5. Spring AI
+
+完整注册、采样与流式调用见 [`spring-ai-sdk.md`](spring-ai-sdk.md)。
 
 引入 Maven/Gradle 依赖后，注册 `ObservationRegistry`：
 
@@ -1856,6 +2120,466 @@ os.Setenv("TENCENTCLOUD_SECRET_KEY", "<SecretKey>")
 | Eino 返回 region/credentials required | 变量名错误 | 改用 `CLS_DEFAULT_REGION`、`TENCENTCLOUD_SECRET_ID/KEY` |
 | Spring AI 调模型 404 | base URL 带 `/v1` | 去掉 `/v1` |
 | 脚本结束最后一批丢失 | 未 flush | 退出前调用 `shutdown()`/`flush()` |
+
+
+<!-- ===== docs/integrations/openai-agents-sdk.md ===== -->
+
+# OpenAI Agents SDK 接入
+
+> 安装 `tencentcloud-agentobs-sdk-openai-agent` 后，在首次 `Runner.run()` / `Runner.run_sync()` 前调用 `setup()`，即可自动采集 Agent、推理轮次、模型调用、工具调用和子 Agent。
+
+## 核心结论
+
+1. 一个 `setup()` 完成插桩，原有 Agent 代码不改。
+2. `setup()` 必须在首次运行 Agent 前调用，且建议只调用一次，避免重复 Trace。
+3. 支持显式传 `CLSConfig`，或全部从环境变量读取后 `setup()`。
+4. 观测链路不阻断业务：配置缺失时降级输出诊断，网络异常时缓冲重试。
+
+## 安装与配置
+
+```bash
+pip install tencentcloud-agentobs-sdk-openai-agent
+```
+
+```bash
+export CLS_ENDPOINT=ap-guangzhou.cls.tencentcs.com
+export CLS_TOPIC_ID=<TopicId>
+export CLS_SECRET_ID=<SecretId>
+export CLS_SECRET_KEY=<SecretKey>
+export OPENAI_API_KEY=<OpenAiApiKey>
+```
+
+| 环境变量 | 必填 | 说明 |
+|---|---|---|
+| `CLS_ENDPOINT` | 是 | 地域接入点域名，与 Trace 主题同地域，不含协议前缀和路径 |
+| `CLS_TOPIC_ID` | 是 | Trace 日志主题 ID，不填应用 ID |
+| `CLS_SECRET_ID` / `CLS_SECRET_KEY` | 是 | 具备目标主题写入权限的最小权限凭证 |
+| `OPENAI_API_KEY` | 是 | OpenAI 模型服务 API Key |
+
+## 初始化采集
+
+```python
+import os
+from tencentcloud_agentobs_sdk_openai_agent import CLSConfig, setup
+
+setup(
+    CLSConfig(
+        endpoint=os.environ["CLS_ENDPOINT"],
+        topic_id=os.environ["CLS_TOPIC_ID"],
+        secret_id=os.environ["CLS_SECRET_ID"],
+        secret_key=os.environ["CLS_SECRET_KEY"],
+    )
+)
+```
+
+```python
+from tencentcloud_agentobs_sdk_openai_agent import setup
+from agents import Agent, Runner
+
+setup()
+
+agent = Agent(
+    name="assistant",
+    instructions="You are a helpful assistant.",
+    model="gpt-4o",
+)
+
+result = Runner.run_sync(agent, "北京天气怎么样？")
+print(result.final_output)
+```
+
+## 验证
+
+1. 运行一次包含模型调用的任务，建议同时触发工具调用。
+2. 进入应用「调用链」，选择对应时间范围。
+3. 打开最新 Trace，检查 Agent、Step、Chat、Tool 或 Embedding 等 Span。
+4. 点开 Span 查看耗时、状态、输入输出、Token 用量和请求参数。
+
+## 常见问题
+
+| 现象 | 处理 |
+|---|---|
+| 控制台无 Trace | 确认 `setup()` 在首次运行前执行；地域、主题 ID、凭证和网络正确；等待一个刷新周期 |
+| 缺消息或工具内容 | 检查内容采集是否 `off`；关闭后调用树、Token、耗时和状态仍上报 |
+| 重复 Trace | 检查是否重复调用 `setup()`，或多组件写同一主题 |
+| 子 Agent 不在调用树 | 确认子 Agent 通过标准方式执行，且在 `Runner` 的 Trace 生命周期内 |
+| 上报异常是否影响业务 | 不阻断；配置缺失降级输出诊断，网络异常缓冲重试 |
+
+
+<!-- ===== docs/integrations/langchain-sdk.md ===== -->
+
+# LangChain / LangGraph SDK 接入
+
+> 安装 `tencentcloud-agentobs-sdk-langchain` 后调用一次 `setup()`，即可拦截 LangChain 回调和 LangGraph 节点事件，还原 `entry → agent → step → chain → chat / tool` 调用树。
+
+## 核心结论
+
+1. `setup()` 必须在首次 `invoke()` 前调用，建议只在启动入口调用一次。
+2. 支持 LangChain、LangGraph 和 Deep Agents（可选依赖 `[deepagents]`）。
+3. 内容采集用 `content_mode` 控制，取值 `full` / `truncate` / `off`。
+4. 并行工具调用、嵌套子 Agent 和 `RunnableParallel` 均按 `parent_run_id` 正确归属。
+
+## 安装
+
+```bash
+pip install tencentcloud-agentobs-sdk-langchain
+pip install langgraph langchain-openai
+```
+
+Deep Agents 可选：
+
+```bash
+pip install 'tencentcloud-agentobs-sdk-langchain[deepagents]'
+```
+
+## 配置与初始化
+
+```bash
+export CLS_ENDPOINT=ap-guangzhou.cls.tencentcs.com
+export CLS_TOPIC_ID=<TopicId>
+export CLS_SECRET_ID=<SecretId>
+export CLS_SECRET_KEY=<SecretKey>
+export OPENAI_API_KEY=<OpenAiApiKey>
+```
+
+```python
+from tencentcloud_agentobs_sdk_langchain import setup
+from langchain_core.tools import tool
+from langchain_openai import ChatOpenAI
+from langgraph.prebuilt import create_react_agent
+
+setup()
+
+@tool
+def get_weather(city: str) -> str:
+    """查询城市天气。"""
+    return {"北京": "晴 26℃"}.get(city, "晴 25℃")
+
+agent = create_react_agent(ChatOpenAI(model="gpt-4o-mini"), tools=[get_weather])
+result = agent.invoke({"messages": [("user", "北京天气怎么样？")]})
+print(result["messages"][-1].content)
+```
+
+显式传 `CLSConfig`（未填字段回退环境变量）：
+
+```python
+import os
+from tencentcloud_agentobs_sdk_langchain import setup, CLSConfig
+
+setup(CLSConfig(
+    endpoint=os.environ["CLS_ENDPOINT"],
+    topic_id=os.environ["CLS_TOPIC_ID"],
+    secret_id=os.environ["CLS_SECRET_ID"],
+    secret_key=os.environ["CLS_SECRET_KEY"],
+    service_name="my-langchain-app",
+    content_mode="truncate",
+))
+```
+
+| 参数 | 环境变量 | 默认 | 说明 |
+|---|---|---|---|
+| endpoint | `CLS_ENDPOINT` | 无 | 地域接入点域名，必填 |
+| topic_id | `CLS_TOPIC_ID` | 无 | Trace 主题 ID，必填 |
+| secret_id / secret_key | `CLS_SECRET_ID` / `CLS_SECRET_KEY` | 无 | 必填 |
+| service_name | `CLS_SERVICE_NAME` / `OTEL_SERVICE_NAME` | `langchain-app` | 服务名 |
+| content_mode | `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` | `full` | `full` / `truncate` / `off` |
+| batch_size | `CLS_BATCH_SIZE` | `32` | 每批 Span 数，1–1000 |
+| debug | `CLS_DEBUG` | `false` | 输出 SDK 日志 |
+| local_dump | `CLS_LOCAL_DUMP` | `false` | 每批同时写本地 JSONL |
+| local_dump_file | `CLS_LOCAL_DUMP_FILE` | `cls_spans.jsonl` | 本地 JSONL 路径 |
+| user_id | `CLS_USER_ID` | 无 | 写入 `gen_ai.user.id` |
+
+## 调用树示例
+
+```text
+entry  enter_application
+└ agent  invoke_agent
+  ├ step  react round_1
+  │ ├ chain  call_model
+  │ ├ chain  RunnableSequence
+  │ │ ├ chain  Prompt
+  │ │ └ chat   gpt-4o-mini
+  │ ├ chain  should_continue
+  │ └ tool   get_weather
+  └ step  react round_2
+    └ chat   gpt-4o-mini
+```
+
+## 常见问题
+
+| 现象 | 处理 |
+|---|---|
+| 控制台无 Trace | 检查 `setup()` 位置、Endpoint 格式与地域、主题 ID、凭证权限、网络；`CLS_LOCAL_DUMP=true` 区分采集/上报问题 |
+| 缺输入输出或工具参数 | 检查 `content_mode` 是否 `off` |
+| 缺 Token 或模型属性 | 来自模型服务返回；模型未返回时无法采集 |
+| 重复 Trace | 检查是否重复 `setup()`，或同时启用其他 Tracing 写同一主题 |
+| 并行/子 Agent 归属不准 | SDK 按 `parent_run_id` 推导；确认同一进程只初始化一次 |
+| SDK 异常影响业务 | 不阻断；配置缺失降级，5xx 重试，4xx 丢弃并背压 |
+
+
+<!-- ===== docs/integrations/agentscope-sdk.md ===== -->
+
+# AgentScope SDK 接入
+
+> AgentScope 提供 Python 和 Java 两套 SDK。Python 调用一次 `init()` 自动插桩；Java 调用 `ClsObservability.install()` 并为 Agent 挂载 Tracing 中间件。
+
+## 核心结论
+
+1. Python 支持 AgentScope v1 / v2，同一 `init()` 接入；Java 支持 AgentScope Java 2.x。
+2. Python 在创建 Agent、模型、工具前调用 `init()`；Java 在构建 `ReActAgent` 时挂载 `obs.newTracingMiddleware()`。
+3. Java 必填参数缺失时 `install()` 抛 `IllegalStateException` 并列出缺失项。
+4. Python 可用 `cls_config verify` 命令做连通性自检。
+
+## Python 接入
+
+```bash
+pip install tencentcloud-agentobs-sdk-agentscope
+```
+
+```python
+import asyncio
+from tencentcloud_agentobs_sdk_agentscope import init
+
+init()
+
+agent = Agent(
+    name="assistant",
+    system_prompt="...",
+    model=model,
+    toolkit=toolkit,
+)
+reply = asyncio.run(agent.reply(
+    UserMsg(name="user", content="北京天气怎么样？"),
+))
+```
+
+```bash
+export CLS_ENDPOINT=ap-guangzhou.cls.tencentcs.com
+export CLS_TOPIC_ID=<TopicId>
+export CLS_SECRET_ID=<SecretId>
+export CLS_SECRET_KEY=<SecretKey>
+```
+
+```bash
+python -m tencentcloud_agentobs_sdk_agentscope.cls_config verify
+```
+
+## Java 接入
+
+```xml
+<dependency>
+    <groupId>com.tencentcloudapi.observability</groupId>
+    <artifactId>tencentcloud-agentobs-sdk-agentscope-java</artifactId>
+    <version>0.0.4</version>
+</dependency>
+```
+
+```java
+import com.tencentcloudapi.observability.agentscope.ClsObservability;
+import io.agentscope.core.ReActAgent;
+import io.agentscope.core.agent.RuntimeContext;
+import io.agentscope.core.message.Msg;
+import io.agentscope.core.middleware.MiddlewareBase;
+
+ClsObservability obs = ClsObservability.install();
+
+ReActAgent agent = ReActAgent.builder()
+        .name("assistant")
+        .sysPrompt("You are a helpful assistant.")
+        .model(model)
+        .toolkit(toolkit)
+        .middleware((MiddlewareBase) obs.newTracingMiddleware())
+        .build();
+
+RuntimeContext ctx = RuntimeContext.builder()
+        .sessionId("session-1234")
+        .userId("user-5678")
+        .build();
+
+Msg reply = agent.call("北京天气怎么样？", ctx).block();
+```
+
+`RuntimeContext` 的 `sessionId` / `userId` 分别写入 `gen_ai.session.id` / `gen_ai.user.id`。短任务退出前调用 `obs.flush()`、`obs.shutdown()`。
+
+## 配置方式
+
+| 配置方式 | 适用 SDK | 说明 |
+|---|---|---|
+| 环境变量 | Python、Java | 通用方式 |
+| `.env` 文件 | Java | 工作目录 `./.env` 或 `~/.agentobs-agentscope/config.env` |
+| `ClsConfig.builder()` | Java | 显式指定参数 |
+
+Java 优先级：`ClsConfig.builder()` > 环境变量 > `.env`。
+
+| 环境变量 | Builder | 默认 | 说明 |
+|---|---|---|---|
+| `CLS_SERVICE_NAME` | `.serviceName(String)` | `agentscope-app` | 服务名 |
+| `CLS_SOURCE` | `.source(String)` | 本机 IP | 来源标识 |
+| `CLS_BATCH_SIZE` | `.batchSize(Integer)` | `32` | 每批 Span 数，1–1000 |
+| `CLS_DEBUG` | `.debug(Boolean)` | `false` | 详细日志 |
+
+## 常见问题
+
+| 现象 | 处理 |
+|---|---|
+| 本地无 Span | 确认 SDK 已装、Python `init()` 在创建 Agent 前执行、Java 已挂载中间件、请求确实触发调用 |
+| 连通性验证失败 | 检查 Endpoint 无协议/路径、地域一致、主题 ID 正确、凭证有效且有权、网络可达 |
+| 缺 Token 或模型属性 | 来自模型客户端返回；模型未返回时无法采集 |
+| 缺输入输出或工具参数 | 检查是否关闭内容采集 |
+| 重复 Trace | 检查是否同时启用官方 Tracing 或其他 OpenTelemetry 插桩 |
+| Java Agent 调用树断裂 | 升级到 0.0.4+；0.0.3 及更早版本与 `-javaagent` 冲突 |
+
+
+<!-- ===== docs/integrations/spring-ai-sdk.md ===== -->
+
+# Spring AI SDK 接入
+
+> 在 Spring AI 应用引入 `tencentcloud-agentobs-sdk-springai-java`，注册到 Spring AI 使用的 `ObservationRegistry`，即可自动采集 `ChatClient`、`ChatModel`、`@Tool`、Embedding 和向量检索。
+
+## 核心结论
+
+1. 支持 JDK 17+、Spring AI 1.0.x / 2.0.x、Spring Boot 3.x / 4.x。
+2. SDK 必须注册到 Spring AI 实际使用的同一个 `ObservationRegistry`。
+3. 必填配置缺失时初始化抛 `IllegalStateException` 并列出缺失项。
+4. 采样以单轮对话（一次顶层 `ChatClient` 调用）为单位，默认全量。
+
+## 依赖
+
+```xml
+<dependency>
+    <groupId>com.tencentcloudapi.observability</groupId>
+    <artifactId>tencentcloud-agentobs-sdk-springai-java</artifactId>
+    <version>1.0.1</version>
+</dependency>
+```
+
+## 配置
+
+```bash
+export CLS_ENDPOINT=ap-guangzhou.cls.tencentcs.com
+export CLS_TOPIC_ID=<TopicId>
+export CLS_SECRET_ID=<SecretId>
+export CLS_SECRET_KEY=<SecretKey>
+```
+
+也可写入 `./.env` 或 `~/.agentobs-springai/config.env`：
+
+```bash
+CLS_ENDPOINT=ap-guangzhou.cls.tencentcs.com
+CLS_TOPIC_ID=<TopicId>
+CLS_SECRET_ID=<SecretId>
+CLS_SECRET_KEY=<SecretKey>
+```
+
+## 初始化
+
+Spring Boot 应用声明 Bean：
+
+```java
+import com.tencentcloudapi.observability.springai.ClsObservability;
+import io.micrometer.observation.ObservationRegistry;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+public class ClsObservabilityConfig {
+
+    @Bean(destroyMethod = "shutdown")
+    public ClsObservability clsObservability(ObservationRegistry observationRegistry) {
+        ClsObservability obs = ClsObservability.install();
+        obs.registerOn(observationRegistry);
+        return obs;
+    }
+}
+```
+
+非 Spring Boot 应用：
+
+```java
+ClsObservability obs = ClsObservability.install();
+obs.registerOn(registry);
+// ... 原有 Spring AI 业务代码 ...
+obs.flush();
+obs.shutdown();
+```
+
+显式传配置：
+
+```java
+ClsObservability obs = ClsObservability.install(
+        ClsConfig.builder()
+                .serviceName("order-assistant")
+                .serviceVersion("2.3.0")
+                .deploymentEnvironment("prod")
+                .customAttribute("project_id", "proj_001")
+                .build());
+```
+
+| Builder 方法 | 环境变量 | 默认 | 说明 |
+|---|---|---|---|
+| `serviceName` | `CLS_SERVICE_NAME` | `springai-app` | 服务名 |
+| `serviceVersion` | `CLS_SERVICE_VERSION` | 无 | 服务版本 |
+| `serviceInstanceId` | `CLS_SERVICE_INSTANCE_ID` | `<host>@<pid>` | 实例 ID |
+| `deploymentEnvironment` | `CLS_DEPLOYMENT_ENVIRONMENT` | 无 | 部署环境 |
+| `source` | `CLS_SOURCE` | 本机 IP | 上报来源 |
+| `batchSize` | `CLS_BATCH_SIZE` | `32` | 每批 Span 数 |
+| `sampleRatio` | `CLS_SAMPLE_RATIO` | `1.0` | 采样率 |
+| `debug` | `CLS_DEBUG` | `false` | DEBUG 日志 |
+| `reactorContextPropagation` | `CLS_SPRINGAI_REACTOR_CONTEXT_PROPAGATION` | `true` | 自动 Reactor 上下文传播 |
+| `customAttribute(k,v)` | `CLS_CUSTOM_<KEY>` | 无 | 以 `agent.custom.<key>` 写入 |
+
+## 会话与用户
+
+```java
+import com.tencentcloudapi.observability.springai.ClsBaggage;
+
+@PostMapping("/chat")
+public String chat(@RequestHeader("X-Session-Id") String sessionId,
+                   @RequestHeader("X-User-Id") String userId,
+                   @RequestBody String prompt) {
+    ClsBaggage.set(sessionId, userId);
+    try {
+        return chatClient.prompt().user(prompt).call().content();
+    } finally {
+        ClsBaggage.clear();
+    }
+}
+```
+
+## 调用树
+
+```text
+enter_application
+└─ invoke_agent main
+   ├─ react round_1
+   │  ├─ chat <model>
+   │  ├─ execute_tool <tool>
+   │  │  └─ invoke_subagent <tool>
+   │  │     └─ react round_1 ─ chat / execute_tool ...
+   │  ├─ embedding
+   │  └─ retrieval <store>
+   └─ react round_2 .. N
+      └─ chat <model> / execute_tool <tool> ...
+```
+
+## 采样与流式调用
+
+- 采样率 `0.0–1.0`，`0.1` 约每 10 轮保留 1 轮；同一轮内所有 Span 要么全留要么全丢。
+- 采样按轮次而非会话；需要完整会话审计时保持 `1.0`。
+- `ChatClient.stream()` 会自动开启 Reactor 上下文传播；应用已自行开启时可关闭 SDK 的自动开启。
+
+## 常见问题
+
+| 现象 | 处理 |
+|---|---|
+| 启动报配置不完整 | 检查四项必填配置，报错会列出缺失项 |
+| 控制台无 Trace | 确认 `registerOn()` 传的是 Spring AI 实际使用的 Registry；查看启动日志 `installed(...)`；检查地域、主题、凭证、网络，等待刷新周期 |
+| 只有部分对话 | 检查 `sampleRatio`，全量设为 `1.0` |
+| 流式被拆成多条 Trace | 确认 Reactor 上下文传播为 `true` |
+| 会话 ID 显示 `sess-xxx` | 调用 `ClsBaggage.set(...)` 传入业务会话和用户 |
+| 原生 `gen_ai.prompt` 为空 | Spring AI `include-prompt` 默认关闭；SDK 读对话内容写入 `gen_ai.input/output.messages` |
+| 缺 Token 或模型属性 | 来自模型服务返回；未返回时无法采集 |
+| 与 APM javaagent 冲突 | 不冲突；SDK 依赖已重定位到独立包名，不注册全局实例 |
 
 
 <!-- ===== docs/integrations/eino-sdk.md ===== -->
@@ -3058,4 +3782,41 @@ Trace 耗时偏短、token 只算第一轮、最后输出不是最终答复。�
 | `TopicNotExist` | 地域写错 | 按主题实际地域填写 |
 | Langfuse 日志出现 403 | Langfuse 自带 exporter 用占位密钥，与本产品无关 | 以日志主题回查结果为准 |
 | AgentScope 1.x 插件被静默跳过 | 缺 `tqdm`；与 `mcp>=2` 不兼容 | 补装 `tqdm`，使用 `mcp<2` |
+
+## 4. 产品与接入 FAQ
+
+### 4.1 与 Langfuse / OpenTelemetry 的关系
+
+已使用 Langfuse SDK 埋点时，可将 OpenTelemetry Trace 直传到 Agent 可观测，无需部署 Langfuse Server，也不发送到 Langfuse Cloud。Langfuse SDK 接入保留自身字段语义，字段以 `data-specs/langfuse-field-spec.md` 为准；官方接入方式与自行埋点以 `data-specs/trace-span-spec.md` 为准。
+
+### 4.2 接入前需要满足哪些前提
+
+常见前提（以所选接入文档为准）：
+
+- 已开通平台并创建应用，取得 Trace 主题 ID。
+- 已准备具备目标主题写入权限的凭证（CAM 子账号、角色或临时密钥）。
+- 已获取应用所在地域的接入点；内网域名仅在内网环境可用。
+
+### 4.3 应用、日志主题与 Endpoint 的地域要求
+
+应用与 Trace 主题须位于同一地域；接入端配置的 Endpoint 也必须与该主题地域一致。例如广州外网为 `ap-guangzhou.cls.tencentcs.com`。跨地域混用会导致校验失败或写入失败。
+
+### 4.4 为什么暂时看不到 Trace
+
+- 未产生业务活动：空闲期不会产生新数据。
+- 攒批上报：采集器本地缓冲达到阈值后才上报。
+- 刷新周期：完成测试后等待至少一个刷新周期；短进程退出前执行 `flush()` / `shutdown()`。
+
+### 4.5 同一次任务为什么出现重复 Trace
+
+通常是同一进程启用了多条上报路径（如 Onesuite-Pilot 与 DeepSeek Harness 插件指向同一主题），或重复调用 SDK `setup()`，或同时启用官方 Tracing 与其他 OpenTelemetry 插桩。建议同一 Agent 实例只保留一条上报路径。
+
+### 4.6 为什么缺少消息、工具参数或 Token
+
+- 缺输入输出或工具参数：检查是否关闭内容采集；关闭后调用树、Token、耗时和状态仍上报。
+- 缺 Token 或模型属性：来自模型服务返回，模型未返回对应字段时无法推算。
+
+### 4.7 Onesuite-Pilot 改配置需要重装吗
+
+不需要。直接编辑配置文件（macOS/Linux 为 `~/.onesuite-pilot/config.json`，Windows 为 `%USERPROFILE%\.onesuite-pilot\config.json`）并 `onesuite-pilot restart`。重装会覆盖现有配置，仅全新部署时使用。
 

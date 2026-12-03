@@ -10,6 +10,8 @@
 4. 颜色规则贯穿全站：正向指标上涨显示绿色，反向指标（错误、耗时、超时率）上涨显示红色；成本&Token 页统一使用正向色。
 5. 本指南描述「已上线」能力，规划中的页面会明确标注。
 
+未接入时可先访问 [AgentObs Demo 环境](https://clsdemo.qcloud.com/cls/agent/observe) 预览页面（演示数据，不支持写入与配置修改）。
+
 ## 1. 应用管理
 
 ### 1.1 创建应用
@@ -69,6 +71,12 @@
 | 应用观测 | Agent 框架本身运行得怎么样 | Span 类型分布与平均耗时；LLM 组（调用/错误、耗时分位、TTFT 分位）；TOOL 组（调用/错误、平均耗时）；AGENT/STEP 耗时分位 |
 
 筛选器：支持服务（主维度，固定显示）、User ID、User Name、模型等；选中后立即刷新。不提供 Agent 筛选项，因为 `agent.name` 常缺失或固定为 `main`，不具备区分度。
+
+| 筛选项 | Agent 接入类型字段 | Langfuse 接入类型字段 |
+|---|---|---|
+| 用户 ID | `attribute.gen_ai.user.id` | `attribute.user.id` |
+| 用户名 | `attribute.gen_ai.user.name` | 暂不支持 |
+| 服务名 | `resource.service.name` | `service` |
 
 ## 4. 调用链
 

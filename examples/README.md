@@ -5,6 +5,15 @@
 - `traces/`：脱敏后的 Span 数据样例（解析后的语义结构），可直接用于理解字段结构、测试解析逻辑、校验集成产物。
 - `python/`：可运行的接入示例代码。
 
+## 接入示例
+
+| 示例 | 说明 |
+|---|---|
+| `python/langchain` | LangChain/LangGraph SDK 最小接入 |
+| `python/python-agent` | 无侵入探针（`agentobs-instrument`） |
+| `python/openai-agents` | OpenAI Agents SDK 接入 |
+| `python/langfuse` | Langfuse 埋点 + OTLP 直传 |
+
 ## 数据样例说明
 
 `traces/*.json` 是**解码后的语义结构**（`attribute` / `resource` 为对象）。原始日志中这两个字段是 JSON 字符串，读取时需先解码：

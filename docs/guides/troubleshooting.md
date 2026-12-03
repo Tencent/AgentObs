@@ -97,3 +97,40 @@ Trace 耗时偏短、token 只算第一轮、最后输出不是最终答复。�
 | `TopicNotExist` | 地域写错 | 按主题实际地域填写 |
 | Langfuse 日志出现 403 | Langfuse 自带 exporter 用占位密钥，与本产品无关 | 以日志主题回查结果为准 |
 | AgentScope 1.x 插件被静默跳过 | 缺 `tqdm`；与 `mcp>=2` 不兼容 | 补装 `tqdm`，使用 `mcp<2` |
+
+## 4. 产品与接入 FAQ
+
+### 4.1 与 Langfuse / OpenTelemetry 的关系
+
+已使用 Langfuse SDK 埋点时，可将 OpenTelemetry Trace 直传到 Agent 可观测，无需部署 Langfuse Server，也不发送到 Langfuse Cloud。Langfuse SDK 接入保留自身字段语义，字段以 `data-specs/langfuse-field-spec.md` 为准；官方接入方式与自行埋点以 `data-specs/trace-span-spec.md` 为准。
+
+### 4.2 接入前需要满足哪些前提
+
+常见前提（以所选接入文档为准）：
+
+- 已开通平台并创建应用，取得 Trace 主题 ID。
+- 已准备具备目标主题写入权限的凭证（CAM 子账号、角色或临时密钥）。
+- 已获取应用所在地域的接入点；内网域名仅在内网环境可用。
+
+### 4.3 应用、日志主题与 Endpoint 的地域要求
+
+应用与 Trace 主题须位于同一地域；接入端配置的 Endpoint 也必须与该主题地域一致。例如广州外网为 `ap-guangzhou.cls.tencentcs.com`。跨地域混用会导致校验失败或写入失败。
+
+### 4.4 为什么暂时看不到 Trace
+
+- 未产生业务活动：空闲期不会产生新数据。
+- 攒批上报：采集器本地缓冲达到阈值后才上报。
+- 刷新周期：完成测试后等待至少一个刷新周期；短进程退出前执行 `flush()` / `shutdown()`。
+
+### 4.5 同一次任务为什么出现重复 Trace
+
+通常是同一进程启用了多条上报路径（如 Onesuite-Pilot 与 DeepSeek Harness 插件指向同一主题），或重复调用 SDK `setup()`，或同时启用官方 Tracing 与其他 OpenTelemetry 插桩。建议同一 Agent 实例只保留一条上报路径。
+
+### 4.6 为什么缺少消息、工具参数或 Token
+
+- 缺输入输出或工具参数：检查是否关闭内容采集；关闭后调用树、Token、耗时和状态仍上报。
+- 缺 Token 或模型属性：来自模型服务返回，模型未返回对应字段时无法推算。
+
+### 4.7 Onesuite-Pilot 改配置需要重装吗
+
+不需要。直接编辑配置文件（macOS/Linux 为 `~/.onesuite-pilot/config.json`，Windows 为 `%USERPROFILE%\.onesuite-pilot\config.json`）并 `onesuite-pilot restart`。重装会覆盖现有配置，仅全新部署时使用。
