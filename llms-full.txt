@@ -4,6 +4,40 @@
 > 索引见 llms.txt，仓库说明见 README.md。
 
 
+<!-- ===== docs/announcements.md ===== -->
+
+# 动态与公告
+
+> 收录 Agent 可观测的产品动态、能力上线与版本公告。公告以线上发布为准，本页按时间补充。
+
+## 产品动态
+
+截至当前，已上线能力如下：
+
+| 模块 | 状态 | 说明 |
+|---|---|---|
+| 应用管理 | 已上线 | 创建应用、地域与日志集、快速接入、应用列表 |
+| 仪表盘 | 已上线 | 总览、性能、成本&Token、应用观测四个视图 |
+| 调用链 | 已上线 | Traces / Observations 视图、筛选与详情 |
+| 会话 | 已上线 | 按 Session 聚合多轮对话，会话级 Token 与成本 |
+| 数据集 | 已上线 | 从 Trace 导入、文件上传、手工录入、导出与状态管理 |
+| 接入能力 | 已上线 | 本机 Agent（主机/容器）、Python 探针、框架 SDK、Langfuse、云产品 |
+| 评估与实验 | 规划中 | 评测、Prompt/模型跑批与 A/B 对比 |
+
+## 公告
+
+当前无独立公告。采集器与 SDK 的版本更新分别见：
+
+- [`docs/integrations/onesuite-pilot-versions.md`](integrations/onesuite-pilot-versions.md) — Onesuite-Pilot 版本说明。
+- [`CHANGELOG.md`](../CHANGELOG.md) — 本文档仓库变更记录。
+
+## 更新约定
+
+- 公告以线上发布为准，本页补充时记录日期、影响范围与说明，不编造日期。
+- 产品能力变化同步更新上方「产品动态」表与 `docs/overview/what-is-agentobs.md`。
+
+
+
 <!-- ===== docs/overview/what-is-agentobs.md ===== -->
 
 # AgentObs 是什么
@@ -1291,6 +1325,8 @@ setup()
 
 详细说明见 [`docs/integrations/frameworks-sdk.md`](../integrations/frameworks-sdk.md)。
 
+可运行 ReAct 示例见 [`examples/python/langchain`](../../examples/python/langchain)。
+
 ## 5. Python 探针（无侵入）
 
 Python 应用优先使用探针，无需修改业务代码：
@@ -1305,6 +1341,8 @@ agentobs-instrument python app.py
 
 详细说明见 [`docs/integrations/python-agent.md`](../integrations/python-agent.md)。
 
+可运行 LangGraph ReAct 示例见 [`examples/python/python-agent`](../../examples/python/python-agent)。
+
 ## 6. Langfuse SDK（OTLP 直传）
 
 1. 新建 instrumentation 文件，在业务入口**第一行**引入。
@@ -1313,6 +1351,8 @@ agentobs-instrument python app.py
 4. 退出前调用 `langfuse.shutdown()`（Python）或 `await sdk.shutdown()`（Node）。
 
 详细说明见 [`docs/integrations/langfuse-sdk.md`](../integrations/langfuse-sdk.md)。
+
+可运行直传示例见 [`examples/python/langfuse`](../../examples/python/langfuse)。
 
 ## 7. DeepSeek Harness 插件
 
@@ -2197,6 +2237,8 @@ print(result.final_output)
 
 ## 常见问题
 
+完整可运行示例见 [`examples/python/openai-agents`](../../examples/python/openai-agents)。
+
 | 现象 | 处理 |
 |---|---|
 | 控制台无 Trace | 确认 `setup()` 在首次运行前执行；地域、主题 ID、凭证和网络正确；等待一个刷新周期 |
@@ -2306,6 +2348,8 @@ entry  enter_application
 ```
 
 ## 常见问题
+
+完整可运行示例见 [`examples/python/langchain`](../../examples/python/langchain)。
 
 | 现象 | 处理 |
 |---|---|
@@ -3118,6 +3162,8 @@ langfuse.shutdown()
 
 ## 6. 常见问题
 
+完整可运行示例见 [`examples/python/langfuse`](../../examples/python/langfuse)。
+
 | # | 现象 | 原因 | 处理 |
 |---|---|---|---|
 | 1 | 启动打印 `Failed to export span batch code: 401` | Langfuse 自带 exporter 用占位密钥向 Langfuse Cloud 发送 | 用 `Langfuse(tracer_provider=..., span_exporter=...)` 显式绑定 |
@@ -3678,6 +3724,108 @@ ORDER BY rounds DESC LIMIT 50
 ## 删除数据集
 
 在数据集列表或详情页删除前，系统会要求确认。删除操作同时删除全部数据记录，且不可恢复，可能影响依赖该数据集的评估流程；原始 Trace 数据不受影响。
+
+
+
+<!-- ===== docs/guides/ai-gateway-best-practice.md ===== -->
+
+# AI 网关可观测最佳实践
+
+> 面向通过 AI 网关统一管理大模型调用的团队：在网关侧开启可观测投递，即可零改造补齐成本、策略效果和异常定位三类能力。
+
+## 背景痛点
+
+| 痛点 | 表现 |
+|---|---|
+| 成本去向模糊 | 分不清输入/输出、哪个模型、哪类调用方消耗最大，存在重复请求 |
+| 策略效果难验证 | 配置了路由、Fallback、熔断后，仍难判断瓶颈在网关、模型还是上游等待 |
+| 异常排查缺乏证据 | 429 / 504 由谁触发、出在哪个 Provider 难以定位，缺留痕和追溯 |
+
+核心关系：AI 网关负责「把请求处理对」，Agent 可观测负责「把问题查得清」。
+
+## 接入方式
+
+1. 进入 AI 网关实例配置页。
+2. 开启可观测投递，选择投递到 Agent 可观测对应应用/主题。
+3. 无需安装采集器或修改业务代码；新请求的调用日志自动写入。
+4. 进入 Agent 可观测确认数据后使用监控面板和链路检索。
+
+## 监控能力
+
+| 面板 | 内容 |
+|---|---|
+| 全局概览 | 总请求、错误率、P50/P95/P99、Token 消耗 |
+| LLM 监控 | 输入/输出 Token、缓存命中率、TTFT、Top 消费者 |
+| MCP 监控 | 工具调用次数、成功率、耗时分布 |
+
+## 异常下钻
+
+- **链路追踪**：按 Trace ID 还原请求进入网关、命中路由、调用模型、每一跳耗时。
+- **会话管理**：按会话回放多轮交互，复现用户真实体验。
+- 两项配合，把「发现异常 → 定位节点」压缩到分钟级。
+
+## 实践结论示例
+
+某智能营销企业接入后得到三个可量化结论：
+
+- 成本结构：输入/输出 Token 比达 130:1，成本集中在重复发送的长指令；Prompt 缓存命中率 87.4%。
+- 延迟拆解：99% 请求 2 秒内应答，TTFT 中位数 0.44 秒；网关自身处理仅 9 毫秒，其余在上游模型。
+- 稳定性：基于每次调用日志持续观测，异常可追溯。
+
+## 建议
+
+- 先接通可观测，再用数据反推路由、缓存、限流策略的调整方向。
+- 对长指令场景优先做 Prompt 压缩或缓存，收益通常高于调网关参数。
+
+
+
+<!-- ===== docs/guides/clawpro-best-practice.md ===== -->
+
+# ClawPro 销售 Agent 可观测最佳实践
+
+> 面向在 ClawPro 上批量部署销售场景 Agent 的团队：用可观测把 Agent 从黑盒变成可度量、可分析的资产。
+
+## 常见痛点
+
+| 痛点 | 表现 |
+|---|---|
+| 性能不可见 | 响应变慢、偶发超长尖刺，分不清瓶颈在模型、工具还是客户端 |
+| 效果无法度量 | Skill 缺调用统计，分不清高频/低频、成功/失败 |
+| 执行过程黑盒 | 只看得到输入输出，看不到中间工具调用、输入输出和耗时 |
+
+## 核心能力
+
+### 响应性能观测
+
+- 展示响应耗时与 P50/P95/P99 分布趋势，超长尖刺可辨。
+- 拆分「Agent 内部处理」与「客户端」耗时，判断优化重点。
+- 提供错误率趋势与告警，异常抬头及时发现。
+
+### Skill 统计
+
+- 每个 Skill 的调用次数、成功率、平均耗时。
+- 横向对比识别主力 Skill 与常失败 Skill。
+- 反推优秀销售常用 Skill 与组合，沉淀可复用 SOP。
+
+### Trace 链路与会话还原
+
+- 全链路可视化：工具调用、模型响应串成完整 Trace，逐节点查看输入/输出、耗时、状态。
+- 会话回放：按 Session 还原整段多轮对话。
+- 问题会话定位：按 Session ID、时长、Trace 数筛选，圈出带「错误」「TOOL」标签的会话。
+
+典型调用视图：
+
+```text
+start → invoke_agent → step → chat / execute_tool → end
+```
+
+报错节点红色高亮，断点一目了然；右侧可在原始 JSON 与格式化视图间切换。
+
+## 建议
+
+- 先解决「看得见」，再谈「能分析」；中间过程看不到，优化只能靠猜。
+- 用统一字段串联上下文：例如用 `runid` 将同属一个上下文的多次调用串联，解决「回答乱序」类问题。
+- 良好的字段设计与埋点约定，能让一类棘手问题变得易于排查。
 
 
 

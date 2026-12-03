@@ -97,6 +97,8 @@ entry  enter_application
 
 ## 常见问题
 
+完整可运行示例见 [`examples/python/langchain`](../../examples/python/langchain)。
+
 | 现象 | 处理 |
 |---|---|
 | 控制台无 Trace | 检查 `setup()` 位置、Endpoint 格式与地域、主题 ID、凭证权限、网络；`CLS_LOCAL_DUMP=true` 区分采集/上报问题 |

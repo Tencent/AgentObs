@@ -100,6 +100,8 @@ setup()
 
 详细说明见 [`docs/integrations/frameworks-sdk.md`](../integrations/frameworks-sdk.md)。
 
+可运行 ReAct 示例见 [`examples/python/langchain`](../../examples/python/langchain)。
+
 ## 5. Python 探针（无侵入）
 
 Python 应用优先使用探针，无需修改业务代码：
@@ -114,6 +116,8 @@ agentobs-instrument python app.py
 
 详细说明见 [`docs/integrations/python-agent.md`](../integrations/python-agent.md)。
 
+可运行 LangGraph ReAct 示例见 [`examples/python/python-agent`](../../examples/python/python-agent)。
+
 ## 6. Langfuse SDK（OTLP 直传）
 
 1. 新建 instrumentation 文件，在业务入口**第一行**引入。
@@ -122,6 +126,8 @@ agentobs-instrument python app.py
 4. 退出前调用 `langfuse.shutdown()`（Python）或 `await sdk.shutdown()`（Node）。
 
 详细说明见 [`docs/integrations/langfuse-sdk.md`](../integrations/langfuse-sdk.md)。
+
+可运行直传示例见 [`examples/python/langfuse`](../../examples/python/langfuse)。
 
 ## 7. DeepSeek Harness 插件
 

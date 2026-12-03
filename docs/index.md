@@ -21,6 +21,10 @@
 
 控制台入口：[Agent 可观测控制台](https://console.cloud.tencent.com/cls/agent/observe)。
 
+### 动态与公告
+
+- [动态与公告](announcements.md) — 产品动态、能力上线状态与版本公告
+
 ### 数据规范（data-specs）
 
 - [Trace 与 Span 字段规范](data-specs/trace-span-spec.md) — 顶层/attribute/resource 字段、各 Span 类型
@@ -55,6 +59,8 @@
 
 - [查询分析与 SQL 实践](guides/query-and-analysis.md)
 - [数据集](guides/datasets.md) — 创建、管理和复用评估数据
+- [AI 网关可观测最佳实践](guides/ai-gateway-best-practice.md)
+- [ClawPro 销售 Agent 可观测最佳实践](guides/clawpro-best-practice.md)
 - [问题排查手册](guides/troubleshooting.md)
 
 ### 机器可读契约（schemas 与 examples）

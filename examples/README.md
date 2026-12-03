@@ -9,9 +9,9 @@
 
 | 示例 | 说明 |
 |---|---|
-| `python/langchain` | LangChain/LangGraph SDK 最小接入 |
-| `python/python-agent` | 无侵入探针（`agentobs-instrument`） |
-| `python/openai-agents` | OpenAI Agents SDK 接入 |
+| `python/langchain` | LangChain/LangGraph SDK，覆盖工具调用与 ReAct 轮次 |
+| `python/python-agent` | 无侵入探针（`agentobs-instrument`），覆盖 LangGraph Agent |
+| `python/openai-agents` | OpenAI Agents SDK，覆盖工具调用 |
 | `python/langfuse` | Langfuse 埋点 + OTLP 直传 |
 
 ## 数据样例说明
@@ -31,6 +31,18 @@
 pip install jsonschema
 python scripts/validate-samples.py
 ```
+
+## 避免重复上报
+
+Python 探针和框架 SDK 不要同时启用。例如运行 `python/langchain` 时，不要再用 `agentobs-instrument` 启动；运行 `python/python-agent` 时，也不要额外调用框架 SDK 的 `setup()`。两条路径写入同一主题会造成重复 Trace。
+
+## 推荐验证顺序
+
+1. 先运行 `python/langchain`，验证 SDK 能上报完整 Agent、Step、Chat 与 Tool Span。
+2. 运行 `python/python-agent`，验证 Python 探针在无侵入场景下同样能还原完整链路。
+3. 运行 `python/openai-agents`，验证 OpenAI Agents SDK 的专用插件。
+4. 运行 `python/langfuse`，验证已有 Langfuse 埋点通过 OTLP 直传。
+5. 最后用 `examples/traces/*.json` 对照 `schemas/trace-span.schema.json`，检查字段语义与机器可读契约。
 
 ## 数据样例清单
 

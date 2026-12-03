@@ -105,6 +105,8 @@ langfuse.shutdown()
 
 ## 6. 常见问题
 
+完整可运行示例见 [`examples/python/langfuse`](../../examples/python/langfuse)。
+
 | # | 现象 | 原因 | 处理 |
 |---|---|---|---|
 | 1 | 启动打印 `Failed to export span batch code: 401` | Langfuse 自带 exporter 用占位密钥向 Langfuse Cloud 发送 | 用 `Langfuse(tracer_provider=..., span_exporter=...)` 显式绑定 |

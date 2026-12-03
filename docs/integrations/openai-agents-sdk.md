@@ -71,6 +71,8 @@ print(result.final_output)
 
 ## 常见问题
 
+完整可运行示例见 [`examples/python/openai-agents`](../../examples/python/openai-agents)。
+
 | 现象 | 处理 |
 |---|---|
 | 控制台无 Trace | 确认 `setup()` 在首次运行前执行；地域、主题 ID、凭证和网络正确；等待一个刷新周期 |

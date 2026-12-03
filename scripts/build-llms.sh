@@ -13,6 +13,7 @@ out="llms-full.txt"
   echo
 
   for f in \
+    "docs/announcements.md" \
     "docs/overview/what-is-agentobs.md" \
     "docs/overview/core-concepts.md" \
     "docs/overview/benefits-and-scenarios.md" \
@@ -40,6 +41,8 @@ out="llms-full.txt"
     "docs/integrations/agentobs-skill.md" \
     "docs/guides/query-and-analysis.md" \
     "docs/guides/datasets.md" \
+    "docs/guides/ai-gateway-best-practice.md" \
+    "docs/guides/clawpro-best-practice.md" \
     "docs/guides/troubleshooting.md"; do
     echo
     echo "<!-- ===== $f ===== -->"

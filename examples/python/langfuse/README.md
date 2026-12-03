@@ -15,8 +15,12 @@ export TENCENTCLOUD_SECRET_KEY='<SecretKey>'
 export CLS_DEFAULT_REGION=ap-guangzhou
 export CLS_TOPIC_ID='<TopicId>'
 export SERVICE_NAME=langfuse-demo
+export LANGFUSE_SESSION_ID='langfuse-demo-session'
+export LANGFUSE_USER_ID='demo-user'
 
 python main.py
 ```
 
 `instrumentation.py` 必须在业务入口第一行引入，并把 Provider 与 Exporter 显式绑定到 Langfuse，避免其自带 Exporter 向 Langfuse Cloud 发送。
+
+运行后等待约 10 秒，到控制台「调用链」查看 Trace；再到「会话」按 `langfuse-demo-session` 查看会话归组。

@@ -5,6 +5,8 @@
 ## [Unreleased]
 
 ### Added
+- 新增 `docs/announcements.md`（动态与公告入口）与 AI 网关 / ClawPro 两篇最佳实践。
+- LangChain、OpenAI Agents 与 Python 探针示例升级为可触发工具调用的 ReAct 示例，并补充重复上报说明。
 - 新增 4 篇框架 SDK 独立指南：OpenAI Agents、LangChain/LangGraph、AgentScope、Spring AI。
 - 新增 `docs/integrations/onesuite-pilot-container.md`（TKE 容器接入）与 `onesuite-pilot-versions.md`（版本说明）。
 - `troubleshooting.md` 补充产品与接入 FAQ；`console-guide.md` 补充 Demo 环境与筛选字段映射。

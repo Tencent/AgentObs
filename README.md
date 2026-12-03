@@ -22,6 +22,7 @@ AgentObs 是腾讯云的 Agent 可观测产品。它面向 Agent 研发、运维
 | 我想…… | 阅读 |
 |---|---|
 | 了解产品定位与核心概念 | [`docs/overview/what-is-agentobs.md`](docs/overview/what-is-agentobs.md) |
+| 查看产品动态与公告 | [`docs/announcements.md`](docs/announcements.md) |
 | 了解产品优势与典型场景 | [`docs/overview/benefits-and-scenarios.md`](docs/overview/benefits-and-scenarios.md) |
 | 看懂对象模型与 Span 类型 | [`docs/overview/core-concepts.md`](docs/overview/core-concepts.md) |
 | 开始接入（选型 + 快速接入） | [`docs/getting-started/quickstart.md`](docs/getting-started/quickstart.md) |
