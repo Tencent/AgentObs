@@ -1,0 +1,110 @@
+# 快速接入
+
+> 说明如何根据自己的场景选择接入方式，并给出每种方式的最小接入步骤。适合第一次接入 AgentObs 的开发者。
+
+## 核心结论
+
+1. 接入方式按对象分四类：本机 Coding Agent 走 **onesuite-pilot**；DeepSeek Harness 走 **DSH 插件**；基于主流框架自研的 Agent 走 **框架 SDK**；已用 Langfuse 埋点的应用走 **Langfuse SDK + OTLP 直传**。
+2. 所有接入都需要先创建「应用」，取得 Trace 日志主题；上报所需最小权限为目标主题的 `cls:pushLog`。
+3. 接入完成的标准不是「安装成功」，而是**在控制台查到一条结构完整的 Trace**。
+4. 短生命周期进程退出前必须调用 `shutdown()` / `flush()`，否则最后一批数据会丢失。
+
+## 1. 怎么选
+
+按以下顺序判断，命中即停：
+
+1. 要观测的是 CodeBuddy、WorkBuddy、Claude Code、Codex、Cursor、OpenCode 等本机编码 Agent → onesuite-pilot。
+2. 是 DeepSeek Harness（DSH）→ DSH 插件（不要同时让 onesuite-pilot 采集 DSH，否则重复）。
+3. 自研 Agent，使用 AgentScope、OpenAI Agents SDK、LangChain/LangGraph、Spring AI、Eino 之一 → 对应框架 SDK。
+4. 代码中已有 Langfuse 埋点，或使用其他框架/自研应用 → Langfuse SDK 通过 OTLP 上报。
+
+### 总对照表
+
+| 接入方式 | 适用对象 | 安装方式 | 凭证 | 匿名写入 | STS | 地域/内网变量 |
+|---|---|---|---|---|---|---|
+| onesuite-pilot | 本机编码 Agent | `installer.sh` / `installer.ps1` | SecretId/SecretKey | ✅ `--cls-uin` | ❌ | `--cls-endpoint` |
+| DSH 插件 | DeepSeek Harness CLI | `dsh plugin add tencentcloud-agentobs-sdk-dsh` | SecretId/SecretKey | ✅ `CLS_UIN` | ❌ | `CLS_ENDPOINT` |
+| AgentScope Python | AgentScope v1/v2 | `pip install tencentcloud-agentobs-sdk-agentscope` | SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
+| AgentScope Java | AgentScope Java 2.x | Maven/Gradle 依赖 | SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
+| OpenAI Agents SDK | OpenAI Agents SDK（Python） | `pip install tencentcloud-agentobs-sdk-openai-agent` | SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
+| LangChain / LangGraph | LangChain、LangGraph | `pip install tencentcloud-agentobs-sdk-langchain` | SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
+| Spring AI | Spring AI 1.0.x/2.0.x | Maven/Gradle 依赖 | SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
+| Eino | CloudWeGo Eino v0.9.x（Go） | `go get` + Handler | SecretId/SecretKey（`TENCENTCLOUD_SECRET_ID/KEY`） | ❌ | ❌ | `CLS_DEFAULT_REGION` |
+| Langfuse SDK | 已用 Langfuse 埋点的应用 | OTel OTLP/HTTP Exporter | SecretId/SecretKey 或 STS | ❌ | ✅ | `CLS_DEFAULT_REGION` 拼 URL |
+
+## 2. 前置：创建应用
+
+1. 进入 CLS 控制台 → 应用中心 →「Agent 可观测」。
+2. 创建应用：填写应用名称、地域、日志集。
+3. 系统自动创建 Trace 日志主题并初始化索引，在「快速接入」中查看接入指引。
+
+## 3. onesuite-pilot（本机编码 Agent）
+
+1. 在控制台选择要接入的 Agent 工具，生成安装命令。
+2. 执行 `installer.sh`（macOS/Linux）或 `installer.ps1`（Windows），通过环境变量或参数传入凭证。
+3. **完全重启 IDE / CLI**（Claude Code 需新开终端），新建会话发两条消息。
+4. 等待约 1 分钟后执行 `onesuite-pilot status` 确认「上报正常」，异常时执行 `onesuite-pilot doctor`。
+
+> `--agents` 必须写 `agents.d` 中的 id（如 `codebuddy`、`claude-code`、`pi-coding-agent`），填错不报错但不会启用。
+
+## 4. 框架 SDK（以 LangChain 为例）
+
+```bash
+pip install tencentcloud-agentobs-sdk-langchain
+```
+
+```python
+import os
+os.environ["CLS_SECRET_ID"] = "<SecretId>"
+os.environ["CLS_SECRET_KEY"] = "<SecretKey>"
+os.environ["CLS_ENDPOINT"] = "ap-guangzhou.cls.tencentcs.com"
+os.environ["CLS_TOPIC_ID"] = "<TopicId>"
+
+from tencentcloud_agentobs_sdk_langchain import setup
+setup()
+# 之后正常使用 LangChain / LangGraph
+```
+
+详细说明见 [`docs/integrations/frameworks-sdk.md`](../integrations/frameworks-sdk.md)。
+
+## 5. Langfuse SDK（OTLP 直传）
+
+1. 新建 instrumentation 文件，在业务入口**第一行**引入。
+2. 配置 `.env`：`TENCENTCLOUD_SECRET_ID`、`TENCENTCLOUD_SECRET_KEY`、`CLS_DEFAULT_REGION`、Trace 主题。
+3. OTLP/HTTP Exporter 指向 `https://{region}.cls.tencentcs.com/v1/traces`。
+4. 退出前调用 `langfuse.shutdown()`（Python）或 `await sdk.shutdown()`（Node）。
+
+详细说明见 [`docs/integrations/langfuse-sdk.md`](../integrations/langfuse-sdk.md)。
+
+## 6. DeepSeek Harness 插件
+
+```bash
+dsh plugin --profile web add tencentcloud-agentobs-sdk-dsh
+```
+
+```bash
+export CLS_ENDPOINT='ap-guangzhou.cls.tencentcs.com'
+export CLS_TOPIC_ID='<TopicId>'
+export CLS_SECRET_ID='<SecretId>'
+export CLS_SECRET_KEY='<SecretKey>'
+```
+
+安装后重启 DSH，确认日志出现 `[cls-dsh] loaded`。详细说明见 [`docs/integrations/deepseek-harness.md`](../integrations/deepseek-harness.md)。
+
+## 7. 验证上报
+
+在应用内「调用链」查看最新 Trace，或在 Trace 主题检索分析中执行：
+
+```sql
+* | SELECT traceID, spanID, name, duration, statusCode ORDER BY __TIMESTAMP__ DESC LIMIT 10
+```
+
+按模型统计平均耗时：
+
+```sql
+* | SELECT json_extract_scalar(attribute, '$."gen_ai.request.model"') AS model, AVG(duration) / 1000000 AS avg_ms GROUP BY model
+```
+
+## 8. 凭证与权限
+
+所有接入方式写入日志主题都只需要 `cls:pushLog`，建议使用只授权目标主题的 CAM 子账号密钥。详见 [`docs/getting-started/auth-and-access.md`](auth-and-access.md)。

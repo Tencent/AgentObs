@@ -1,0 +1,56 @@
+# AgentObs · 腾讯云 CLS Agent 可观测
+
+> 基于腾讯云日志服务（CLS）的 Agent / LLM 应用可观测产品。统一采集每一次会话、每一轮推理、每一次模型与工具调用，回答「这次 AI 做没做对、慢在哪一步、Token 花在哪」。
+
+## 这是什么
+
+AgentObs 是在 CLS 日志底座之上构建的 Agent / LLM 应用可观测产品。它面向 Agent 研发、运维（SRE）、业务负责人、算法与 Prompt 工程师，提供：
+
+- **调用链**：还原「入口 → Agent → ReAct 轮次 → 模型/工具调用」的完整 Span 树。
+- **会话回放**：像聊天记录一样完整回放多轮对话，中间的工具调用可展开。
+- **指标与成本**：请求、Token、缓存命中、TTFT、工具调用、成本折算等口径统一。
+- **多源接入**：覆盖本机 Coding Agent、主流 Agent 框架 SDK、Langfuse、DeepSeek Harness。
+- **AI 友好**：字段规范、指标口径与查询语句全部沉淀为 Markdown，供 AI 工具直接读取与执行。
+
+产品主线是「**看得见 → 看得懂 → 能优化**」。当前「看得见」这一层（调用链、会话、仪表盘、快速接入）已上线，智能分析与评估实验正在推进。
+
+## 快速开始
+
+| 我想…… | 阅读 |
+|---|---|
+| 了解产品定位与核心概念 | [`docs/overview/what-is-agentobs.md`](docs/overview/what-is-agentobs.md) |
+| 看懂对象模型与 Span 类型 | [`docs/overview/core-concepts.md`](docs/overview/core-concepts.md) |
+| 开始接入（选型 + 快速接入） | [`docs/getting-started/quickstart.md`](docs/getting-started/quickstart.md) |
+| 配置凭证与权限 | [`docs/getting-started/auth-and-access.md`](docs/getting-started/auth-and-access.md) |
+| 查询字段 / 指标口径 | [`docs/data-specs/trace-span-spec.md`](docs/data-specs/trace-span-spec.md) · [`docs/data-specs/metrics.md`](docs/data-specs/metrics.md) |
+| 接入某个具体框架或工具 | [`docs/integrations/`](docs/integrations/) |
+| 排查问题 | [`docs/guides/troubleshooting.md`](docs/guides/troubleshooting.md) |
+
+完整导航见 [`docs/index.md`](docs/index.md)，AI 工具请从 [`llms.txt`](llms.txt) / [`AGENTS.md`](AGENTS.md) 开始读。
+
+## 仓库结构
+
+```
+.
+├── README.md            # 产品与仓库说明
+├── AGENTS.md            # 面向 AI 代理的仓库使用说明
+├── llms.txt             # LLM 文档索引（llmstxt.org 规范）
+├── llms-full.txt        # 全部文档全文
+├── CHANGELOG.md         # 文档变更记录
+├── docs/
+│   ├── overview/        # 产品总览、核心概念、控制台
+│   ├── getting-started/ # 快速接入、鉴权与权限
+│   ├── data-specs/      # Trace/Span 字段规范、指标口径
+│   ├── integrations/    # 各接入方式指南
+│   └── guides/          # 查询分析、问题排查
+```
+
+## 文档约定
+
+- 文档中的密钥、Token、UIN 等一律使用 `<SecretId>`、`<SecretKey>`、`<UIN>`、`<TopicId>` 占位，仓库中**不含任何真实凭证**。
+- 字段规范与指标口径以 CLS 实际存储格式为准，SQL 示例可直接在「检索分析」中运行。
+- 文档以中文为主，英文版本规划中。
+
+## License
+
+本文档仓库的许可证与是否开放源码尚在评审中。在正式对外发布前，请勿将本仓库内容用于对外传播。

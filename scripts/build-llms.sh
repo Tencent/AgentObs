@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# 生成 llms-full.txt：按固定顺序拼接所有文档正文。
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+out="llms-full.txt"
+
+{
+  echo "# AgentObs（腾讯云 CLS Agent 可观测）文档全文"
+  echo
+  echo "> 本文件由 scripts/build-llms.sh 自动生成，聚合了本仓库全部文档正文，供 LLM 一次性读取。"
+  echo "> 索引见 llms.txt，仓库说明见 README.md。"
+  echo
+
+  for f in \
+    "docs/overview/what-is-agentobs.md" \
+    "docs/overview/core-concepts.md" \
+    "docs/overview/console-guide.md" \
+    "docs/data-specs/trace-span-spec.md" \
+    "docs/data-specs/metrics.md" \
+    "docs/getting-started/quickstart.md" \
+    "docs/getting-started/auth-and-access.md" \
+    "docs/integrations/onesuite-pilot.md" \
+    "docs/integrations/frameworks-sdk.md" \
+    "docs/integrations/langfuse-sdk.md" \
+    "docs/integrations/deepseek-harness.md" \
+    "docs/integrations/agentobs-skill.md" \
+    "docs/guides/query-and-analysis.md" \
+    "docs/guides/troubleshooting.md"; do
+    echo
+    echo "<!-- ===== $f ===== -->"
+    echo
+    cat "$f"
+    echo
+  done
+} > "$out"
+
+echo "generated $out: $(wc -l < "$out") lines"

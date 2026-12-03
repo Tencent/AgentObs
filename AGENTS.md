@@ -1,0 +1,39 @@
+# AGENTS.md
+
+本文件面向在本仓库中工作的 AI 编码代理（Codex、Claude Code、CodeBuddy 等）以及任何通过 `llms.txt` 读取文档的 AI 工具。
+
+## 仓库是什么
+
+这是腾讯云 CLS「Agent 可观测」（AgentObs）的**官方文档仓库**，Markdown 为主，目标读者既有人类开发者，也有 AI 工具。产品让用户把 Agent / LLM 应用的会话、模型调用、工具调用采集到 CLS，再做检索、分析与可视化。
+
+## 阅读顺序
+
+1. `README.md` — 一句话定位与入口。
+2. `docs/overview/what-is-agentobs.md` — 产品定位、目标用户、与传统 APM 的区别。
+3. `docs/overview/core-concepts.md` — 对象模型（应用/会话/Turn/Trace/Span）与 Span 类型。
+4. `docs/data-specs/` — 字段规范与指标口径（写查询、做集成前必读）。
+5. `docs/getting-started/` + `docs/integrations/` — 接入方式。
+
+## 关键约定（务必遵守）
+
+- **字段是权威**：所有查询、统计、集成都以 `docs/data-specs/` 为准。不要凭直觉发明字段名；字段命名以 OTel GenAI SemConv 为基底，业务语义在 `attribute` 内，运行环境在 `resource` 内。
+- **一条日志 = 一个 Span**：`traceID/spanID/parentSpanID` 在顶层，`attribute`、`resource` 是 JSON 字符串。
+- **指标口径有坑**：请求数按 Root Span 去重；Token 只统计 `chat` Span 并按 `spanID` 去重；agent Span 上的 usage 是聚合值，不能与 chat 相加。
+- **凭证安全**：文档与代码示例一律使用 `<SecretId>`、`<SecretKey>`、`<UIN>`、`<TopicId>` 占位，绝不写入真实密钥、Token、客户 UIN 或内部域名/路径。
+- **不虚构**：文档只描述已上线/已验证的能力，规划中的能力要明确标注「规划中」。不要编造不存在的 API、字段或版本号。
+
+## 编辑规范
+
+- 文件名与目录用英文（小写 + 连字符），正文中文为主。
+- 结论先行：每篇以 3–6 条「核心结论」开头，再展开。
+- 多用表格对比；代码块标注语言。
+- 新增/移动文档后，同步更新 `docs/index.md` 与 `llms.txt`，并重新生成 `llms-full.txt`。
+- 修改文档后在 `CHANGELOG.md` 追加一条记录。
+
+## 如何重建 llms-full.txt
+
+```bash
+./scripts/build-llms.sh
+```
+
+或手动：按 `llms.txt` 中的顺序，把每个文档的正文（去掉一级标题重复）拼接为单个 Markdown 文件。

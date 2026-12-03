@@ -1,0 +1,42 @@
+# 文档导航
+
+> AgentObs（腾讯云 CLS Agent 可观测）文档总目录。按「了解产品 → 数据规范 → 接入 → 指南」组织。
+
+## 阅读路径
+
+| 角色 | 推荐阅读 |
+|---|---|
+| 新同学了解产品 | `overview/` → `data-specs/trace-span-spec.md` → `getting-started/quickstart.md` |
+| 支持客户接入 | `getting-started/` → `integrations/` → `guides/troubleshooting.md` |
+| 做数据分析/控制台开发 | `data-specs/` → `guides/query-and-analysis.md` |
+
+## 目录
+
+### 产品总览（overview）
+
+- [AgentObs 是什么](overview/what-is-agentobs.md) — 产品定位、目标用户、接入类型、数据流
+- [核心概念](overview/core-concepts.md) — 对象模型、Span 类型、关键字段、口径
+- [控制台功能地图](overview/console-guide.md) — 页面结构与各页面能力
+
+### 数据规范（data-specs）
+
+- [Trace 与 Span 字段规范](data-specs/trace-span-spec.md) — 顶层/attribute/resource 字段、各 Span 类型
+- [指标口径与计算规则](data-specs/metrics.md) — 请求/会话/Token/TTFT/错误/成本口径与 SQL
+
+### 快速接入（getting-started）
+
+- [快速接入](getting-started/quickstart.md) — 接入选型与最小步骤
+- [鉴权与权限](getting-started/auth-and-access.md) — 凭证矩阵、CAM 权限、Endpoint
+
+### 接入指南（integrations）
+
+- [Agent 工具接入（onesuite-pilot）](integrations/onesuite-pilot.md)
+- [框架 SDK 接入](integrations/frameworks-sdk.md)
+- [Langfuse SDK 接入](integrations/langfuse-sdk.md)
+- [DeepSeek Harness 接入](integrations/deepseek-harness.md)
+- [Agent 可观测 Skill](integrations/agentobs-skill.md)
+
+### 指南（guides）
+
+- [查询分析与 SQL 实践](guides/query-and-analysis.md)
+- [问题排查手册](guides/troubleshooting.md)

@@ -1,0 +1,111 @@
+# 鉴权与权限
+
+> 说明各接入方式的凭证选择（SecretId/SecretKey、匿名写入、STS 临时密钥）、所需 CAM 权限、网络 Endpoint 与常见配置错误。适合回答「这个场景该用什么凭证、权限怎么配」。
+
+## 核心结论
+
+1. 各接入方式默认鉴权为 **SecretId/SecretKey**；Agent 工具（onesuite-pilot）与 DeepSeek Harness 额外支持**匿名写入（UIN）**；Langfuse SDK 额外支持 **STS 临时密钥**。
+2. 上报所需最小权限为目标日志主题的 `cls:pushLog`；建议使用只授权该主题的 CAM 子账号密钥，不用主账号密钥。
+3. 匿名写入依赖日志主题开启「匿名上传」，开启后任何持有 UIN 的客户端都能写入该主题，只在可信网络使用。
+4. 各接入方式的地域/内网变量名不统一，照抄其他 SDK 的变量名是最常见的配置错误。
+
+## 1. 鉴权矩阵
+
+| 接入对象 | SecretId/SecretKey | 匿名写入（UIN） | STS 临时密钥 | 默认 |
+|---|---|---|---|---|
+| Agent 工具（onesuite-pilot） | ✅ | ✅ | ❌ | SecretId/SecretKey |
+| DeepSeek Harness | ✅ | ✅ | ❌ | SecretId/SecretKey |
+| AgentScope（Python/Java） | ✅ | ❌ | ❌ | SecretId/SecretKey |
+| OpenAI Agents SDK | ✅ | ❌ | ❌ | SecretId/SecretKey |
+| LangChain / LangGraph | ✅ | ❌ | ❌ | SecretId/SecretKey |
+| Spring AI | ✅ | ❌ | ❌ | SecretId/SecretKey |
+| Eino | ✅ | ❌ | ❌ | SecretId/SecretKey |
+| Langfuse SDK | ✅ | ❌ | ✅ | SecretId/SecretKey |
+
+## 2. 凭证变量名对照
+
+| 接入方式 | SecretId | SecretKey | UIN | Token |
+|---|---|---|---|---|
+| onesuite-pilot 安装参数 | `--cls-secret-id` / `-ClsSecretId` | `--cls-secret-key` / `-ClsSecretKey` | `--cls-uin` / `-ClsUin` | 无 |
+| DSH 插件 | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | `CLS_UIN` | 无 |
+| AgentScope / OpenAI / LangChain / Spring AI | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | 无 | 无 |
+| Eino | `TENCENTCLOUD_SECRET_ID` | `TENCENTCLOUD_SECRET_KEY` | 无 | 无 |
+| Langfuse SDK | `TENCENTCLOUD_SECRET_ID` | `TENCENTCLOUD_SECRET_KEY` | 无 | `TENCENTCLOUD_TOKEN` |
+
+## 3. CAM 权限
+
+所有接入方式写入日志主题都只需要 `cls:pushLog`。建议创建子账号，只授权目标主题：
+
+```json
+{
+  "version": "2.0",
+  "statement": [
+    {
+      "effect": "allow",
+      "action": ["cls:pushLog"],
+      "resource": ["qcs::cls:<Region>:uin/<UIN>:topic/<TopicId>"]
+    }
+  ]
+}
+```
+
+STS 临时密钥的策略同样需要允许目标主题的 `cls:pushLog`。
+
+> 权限判定原则：`UnauthorizedOperation` 表示身份有效但权限不足，应补授权而非重置密钥。
+
+## 4. 匿名上传（UIN 弱鉴权）
+
+### 4.1 机制
+
+- 客户端只带 UIN，不带 SecretId/SecretKey；CLS SDK 设置 `x-cls-auth-mode: weak` 请求头。
+- 目标日志主题必须开启「匿名上传」，否则写入被拒。
+- UIN 必须是主账号 UIN，纯数字字符串；YAML 中需加引号写成 `uin: "<UIN>"`。
+- 强鉴权与弱鉴权互斥：配置了 SecretId/SecretKey 就忽略 UIN。
+
+### 4.2 支持范围
+
+| 接入方式 | 是否支持 |
+|---|---|
+| onesuite-pilot | ✅ |
+| DSH 插件 | ✅ |
+| 5 个框架 SDK、Langfuse | ❌ |
+
+### 4.3 风险
+
+开启匿名上传后，任何持有 UIN 的人都能向该主题写数据，只在可信网络中使用。安装命令漏写 UIN 时，采集端会跳过校验、上报保持禁用，界面显示成功但永远没有数据。
+
+## 5. Endpoint 与网络
+
+| 网络 | 域名 |
+|---|---|
+| 外网（默认） | `{region}.cls.tencentcs.com` |
+| 内网 | `{region}.cls.tencentyun.com` |
+
+| 接入方式 | 写法 |
+|---|---|
+| onesuite-pilot | `--cls-endpoint 'ap-guangzhou.cls.tencentcs.com'`（只写域名，不带协议） |
+| DSH 插件、框架 SDK | `CLS_ENDPOINT=ap-guangzhou.cls.tencentcs.com` |
+| Eino | `CLS_DEFAULT_REGION=ap-guangzhou`，内网在代码中设 `Intranet: true` |
+| Langfuse SDK | URL 为 `https://{region}.cls.tencentcs.com/v1/traces`，内网只替换域名后缀 |
+
+Endpoint 地域必须与日志主题地域一致，否则报 `topic not found`。
+
+## 6. Basic 串格式
+
+走 OTLP/HTTP 的接入方式（Langfuse SDK、Pi SDK 的 OTLP 通道、Eino）在请求头中携带 HTTP Basic 鉴权，另加 `topic_id` 头：
+
+| 凭证类型 | Basic 明文 |
+|---|---|
+| 长期密钥 | `<SecretId>:<SecretKey>` |
+| STS 临时密钥 | `<TmpSecretId>#<Token>:<TmpSecretKey>` |
+
+Basic 串只做 Base64 编码，不加密，必须走 HTTPS。STS 临时密钥过期后上报会鉴权失败，业务侧需定期刷新并重启应用。
+
+## 7. 常见配置错误
+
+| 现象 | 原因 | 处理 |
+|---|---|---|
+| Eino `NewHandler` 返回 region/credentials required | 配了 `CLS_ENDPOINT`、`CLS_SECRET_ID` 等错误变量名 | 改用 `CLS_DEFAULT_REGION`、`CLS_TOPIC_ID`、`TENCENTCLOUD_SECRET_ID/KEY` |
+| `topic not found` | Endpoint 地域与主题地域不一致 | 按主题实际地域填写 |
+| 匿名写入安装成功但无数据 | 命令缺 UIN，或主题未开启匿名上传 | 重新生成命令；开启匿名上传 |
+| Java 应用启动异常 | Java SDK 缺凭证直接抛异常 | 配置 SecretId/SecretKey（JDK 17+） |
