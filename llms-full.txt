@@ -992,6 +992,7 @@ cost = (input − cache_read − cache_creation) × 输入单价
 | 接入方式 | 适用对象 | 安装方式 | 凭证 | 匿名写入 | STS | 地域/内网变量 |
 |---|---|---|---|---|---|---|
 | onesuite-pilot | 本机编码 Agent | `installer.sh` / `installer.ps1` | SecretId/SecretKey | ✅ `--cls-uin` | ❌ | `--cls-endpoint` |
+| onesuite-pilot（容器） | TKE 容器环境的编码 Agent | 控制台生成容器安装配置 | SecretId/SecretKey | ❌ | ❌ | `--cls-endpoint` |
 | DSH 插件 | DeepSeek Harness CLI | `dsh plugin add tencentcloud-agentobs-sdk-dsh` | SecretId/SecretKey | ✅ `CLS_UIN` | ❌ | `CLS_ENDPOINT` |
 | Python 探针 | Python 框架与模型 SDK | `pip install tencentcloud-agentobs-python-agent` | API Key 或 SecretId/SecretKey | ❌ | ❌ | `CLS_REGION` / `CLS_NETWORK` |
 | AgentScope Python | AgentScope v1/v2 | `pip install tencentcloud-agentobs-sdk-agentscope` | SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
@@ -1000,7 +1001,32 @@ cost = (input − cache_read − cache_creation) × 输入单价
 | LangChain / LangGraph | LangChain、LangGraph | `pip install tencentcloud-agentobs-sdk-langchain` | SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
 | Spring AI | Spring AI 1.0.x/2.0.x | Maven/Gradle 依赖 | SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
 | Eino | CloudWeGo Eino v0.9.x（Go） | `go get` + Handler | SecretId/SecretKey（`TENCENTCLOUD_SECRET_ID/KEY`） | ❌ | ❌ | `CLS_DEFAULT_REGION` |
+| trpc-agent-go | trpc-agent-go（Go） | `go get` + Exporter | SecretId/SecretKey（`TENCENTCLOUD_SECRET_ID/KEY`） | ❌ | ❌ | `CLS_REGION` |
 | Langfuse SDK | 已用 Langfuse 埋点的应用 | OTel OTLP/HTTP Exporter | SecretId/SecretKey 或 STS | ❌ | ✅ | `CLS_DEFAULT_REGION` 拼 URL |
+| 云产品投递 | AI 网关 / ClawPro / 模型路由 CMR / TokenHub | 云产品控制台开启 | 云产品侧授权 | — | — | 云产品控制台配置 |
+
+### 场景 → 接入方式
+
+先在表中找到接入对象，再选择对应方式。同一框架若同时支持 Python 探针（无侵入）和 SDK，优先使用 Python 探针。
+
+| 场景 | 接入对象 | 接入方式与文档 |
+|---|---|---|
+| AI Agent | CodeBuddy、WorkBuddy、Claude Code、Codex、Cursor、OpenCode、MiMo Code、OpenClaw、Pi Coding Agent、Hermes Agent 等 | 主机环境或容器环境：`../integrations/onesuite-pilot.md` |
+| AI Agent | DeepSeek Harness | DSH 插件 `../integrations/deepseek-harness.md`；或 onesuite-pilot `../integrations/onesuite-pilot.md` |
+| Python | OpenAI Agents SDK、LangChain/LangGraph、AgentScope、Google ADK、Claude Agent SDK；OpenAI SDK、Anthropic SDK、LiteLLM；MCP | 优先 Python 探针 `../integrations/python-agent.md`；SDK 见 `../integrations/frameworks-sdk.md` |
+| Java | Spring AI、AgentScope | 框架 SDK `../integrations/frameworks-sdk.md` |
+| Go | Eino、trpc-agent-go | 框架 SDK / `../integrations/trpc-agent-go.md` |
+| 其他 | 其他框架、自研应用，或已有 Langfuse 埋点 | Langfuse SDK `../integrations/langfuse-sdk.md` |
+| 云产品 | AI 网关、ClawPro、模型路由 CMR、TokenHub | `../integrations/cloud-gateways.md` |
+
+### 接入方式对比
+
+| 能力或环境 | onesuite-pilot | Python 探针 | SDK 与插件 | Langfuse SDK |
+|---|---|---|---|---|
+| 接入操作 | 执行一条安装命令，不改应用代码 | 安装探针并配置环境变量，不改业务代码 | 安装依赖并新增初始化代码 | 复用 Langfuse 埋点，把 Exporter 指向 AgentObs |
+| 支持环境 | macOS、Linux、Windows 主机；TKE 容器 | Linux、macOS | 取决于应用运行环境 | 取决于应用运行环境 |
+| Skill 自动接入 | 支持（主机环境） | 支持 | 支持 | 支持 |
+| 升级影响 | 主机环境可按需自动升级；容器需重启或重建镜像 | 更新探针后重启应用 | 更新依赖包后重启应用 | 更新依赖包后重启应用 |
 
 ## 2. 前置：创建应用
 
@@ -1016,6 +1042,8 @@ cost = (input − cache_read − cache_creation) × 输入单价
 4. 等待约 1 分钟后执行 `onesuite-pilot status` 确认「上报正常」，异常时执行 `onesuite-pilot doctor`。
 
 > `--agents` 必须写 `agents.d` 中的 id（如 `codebuddy`、`claude-code`、`pi-coding-agent`），填错不报错但不会启用。
+
+容器（TKE）环境请在控制台生成对应的容器安装配置，按提示部署到集群；升级需重启容器或重建镜像。详细说明见 [`docs/integrations/onesuite-pilot.md`](../integrations/onesuite-pilot.md)。
 
 ## 4. 框架 SDK（以 LangChain 为例）
 
@@ -1062,6 +1090,13 @@ agentobs-instrument python app.py
 
 ## 7. DeepSeek Harness 插件
 
+DSH 有两条路径，二选一，不要同时启用，否则同一次任务会产生重复 Trace：
+
+1. **DSH 插件（推荐）**：直接在 DSH CLI 安装插件。
+2. **onesuite-pilot**：若已用 onesuite-pilot 采集本机 Agent，可让采集器顺带采集 DSH，无需单独装插件。
+
+DSH 插件最小接入：
+
 ```bash
 dsh plugin --profile web add tencentcloud-agentobs-sdk-dsh
 ```
@@ -1092,6 +1127,24 @@ export CLS_SECRET_KEY='<SecretKey>'
 ## 9. 凭证与权限
 
 所有接入方式写入日志主题都只需要 `cls:pushLog`，建议使用只授权目标主题的 CAM 子账号密钥。详见 [`docs/getting-started/auth-and-access.md`](auth-and-access.md)。
+
+## 10. 云产品接入
+
+AI 网关、ClawPro、模型路由 CMR、TokenHub 在各自控制台开启投递或可观测，无需安装 SDK 或修改业务代码：
+
+- AI 网关：实例详情 → 数据观测 → 调用链与会话。
+- ClawPro：管控端 → 运维观测 / 会话管理 / Tokens 监控。
+- 模型路由 CMR：实例详情 → 可观测。
+- TokenHub：平台管理 → 平台配置 → 系统配置 → 日志采集。
+
+详细步骤与排查口径见 [`docs/integrations/cloud-gateways.md`](../integrations/cloud-gateways.md)。
+
+## 注意事项
+
+- 已有 Langfuse 埋点可直接把 OTLP Exporter 指向 AgentObs，无需部署 Langfuse Server，也不要发往 Langfuse Cloud。
+- 可组合接入：本机 Agent 与自研应用可分别通过采集器、Python 探针或 SDK 接入，数据汇总到同一应用统一查看。
+- 同一实例不要启用多条上报路径：onesuite-pilot 与 DSH 插件、Python 探针与 SDK 同时启用并写同一主题，会造成重复 Trace。
+- 除 Langfuse SDK 外，其余方式上报的 Trace 数据遵循同一套语义规范。
 
 
 <!-- ===== docs/getting-started/auth-and-access.md ===== -->
