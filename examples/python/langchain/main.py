@@ -35,7 +35,7 @@ def run_demo() -> str:
         raise SystemExit("未安装 langchain-openai，请先执行 pip install -r requirements.txt") from exc
 
     llm = ChatOpenAI(model="gpt-4o", temperature=0)
-    return llm.invoke("用一句话介绍腾讯云日志服务").content
+    return llm.invoke("用一句话介绍你自己").content
 
 
 if __name__ == "__main__":

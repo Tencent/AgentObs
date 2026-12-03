@@ -1,6 +1,6 @@
 # DeepSeek Harness 接入（DSH 插件）
 
-> 说明如何通过 DSH 原生插件 `tencentcloud-agentobs-sdk-dsh` 把 DeepSeek Harness 的会话、模型调用和工具调用直接上报到日志服务。
+> 说明如何通过 DSH 原生插件 `tencentcloud-agentobs-sdk-dsh` 把 DeepSeek Harness 的会话、模型调用和工具调用直接上报到日志主题。
 
 ## 核心结论
 
