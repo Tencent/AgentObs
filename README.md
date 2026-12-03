@@ -2,6 +2,8 @@
 
 > 腾讯云 Agent 可观测产品。统一采集每一次会话、每一轮推理、每一次模型与工具调用，回答「这次 AI 做没做对、慢在哪一步、Token 花在哪」。
 
+[English](README.en.md) | [简体中文](README.md)
+
 控制台入口：[Agent 可观测控制台](https://console.cloud.tencent.com/cls/agent/observe)。
 
 ## 这是什么
@@ -40,6 +42,7 @@ AgentObs 是腾讯云的 Agent 可观测产品。它面向 Agent 研发、运维
 ```
 .
 ├── README.md            # 产品与仓库说明
+├── README.en.md         # 产品与仓库说明（英文版）
 ├── AGENTS.md            # 面向 AI 代理的仓库使用说明
 ├── llms.txt             # LLM 文档索引（llmstxt.org 规范）
 ├── llms-full.txt        # 全部文档全文
@@ -66,7 +69,7 @@ AgentObs 是腾讯云的 Agent 可观测产品。它面向 Agent 研发、运维
 
 - 文档中的密钥、Token、UIN 等一律使用 `<SecretId>`、`<SecretKey>`、`<UIN>`、`<TopicId>` 占位，仓库中**不含任何真实凭证**。
 - 字段规范与指标口径以线上实际存储格式为准，SQL 示例可直接在「检索分析」中运行。
-- 文档以中文为主，英文版本规划中。
+- 文档以中文为主，英文版入口见 `README.en.md`，完整英文文档规划中。
 
 ## 校验与 CI
 
