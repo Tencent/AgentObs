@@ -18,6 +18,7 @@
 - [Core concepts](overview/core-concepts.md) — object model, Span types, key fields, conventions
 - [Benefits and use cases](overview/benefits-and-scenarios.md) — benefits, typical scenarios, adoption path
 - [Console guide](overview/console-guide.md) — page structure and capabilities
+- [Limits and quotas](overview/limits-and-quotas.md) — API rate, pagination, payload size, retention, and what is still unverified
 
 Console: [Agent Observability console](https://console.cloud.tencent.com/cls/agent/observe).
 
@@ -77,3 +78,5 @@ Console: [Agent Observability console](https://console.cloud.tencent.com/cls/age
 - [Trace Span JSON Schema](../../schemas/trace-span.schema.json) — machine-readable contract for the field spec
 - [Sample data](../../examples/traces/) — sanitized entry/agent/step/chat/tool spans plus a full chain in `full-trace.json`
 - [Runnable examples](../../examples/) — Python, Go, and Java integration examples
+- [Examples index (English)](../../examples/README.en.md) — status table and expected output for every example
+- [SQL templates](../../queries/README.md) — one question per file, ready to paste into the query console

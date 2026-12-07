@@ -13,6 +13,7 @@
 - **常见必填变量**：SDK 路径用 `CLS_TOPIC_ID` / `CLS_ENDPOINT` / `CLS_SECRET_ID` / `CLS_SECRET_KEY`；Go 路径用 `TENCENTCLOUD_SECRET_ID` / `TENCENTCLOUD_SECRET_KEY` / `CLS_DEFAULT_REGION`；匿名写入用 `--cls-uin` / `CLS_UIN`。
 - **成功标准**：控制台查到 Trace，且 `python scripts/validate-trace.py <导出的 JSON>` 返回 PASS。
 - **常见错误**：同一实例同时启用 Python 探针与框架 SDK、onesuite-pilot 与 DSH 插件，会造成重复 Trace。
+- **已知限制**：管理 API 默认 20 次/秒，`DescribeAgentApplications` 的 `Limit` 最大 100、过滤项与取值各上限 10；单条日志大小、写入 QPS、保留天数等数值尚未核实，不要向用户编造，详见 `docs/overview/limits-and-quotas.md`。
 
 ## 产品总览
 
@@ -22,6 +23,7 @@
 - [核心概念](docs/overview/core-concepts.md): 对象模型、Span 类型、关键字段、口径约定
 - [产品优势与应用场景](docs/overview/benefits-and-scenarios.md): 产品优势、典型场景、落地路径
 - [控制台功能地图](docs/overview/console-guide.md): 应用管理、概览仪表盘、调用链、会话、系统设置
+- [使用限制与配额](docs/overview/limits-and-quotas.md): 接口频率、分页边界、客户端体积默认值、保留期，以及明确标注为待核实的项
 
 ## 数据规范
 
@@ -75,3 +77,4 @@
 - [Trace Span JSON Schema](schemas/trace-span.schema.json): 字段规范的 JSON Schema，用于校验上报数据
 - [数据样例](examples/traces/): 脱敏后的 entry/agent/step/chat/tool Span 样例
 - [可运行示例](examples/): Python 接入示例
+- [SQL 模板](queries/README.md): 一个问题一个 `.sql` 文件，按「问题 → 文件」索引，可直接粘贴执行

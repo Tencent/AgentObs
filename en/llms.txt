@@ -13,6 +13,7 @@
 - **Common env vars**: SDK paths use `CLS_TOPIC_ID` / `CLS_ENDPOINT` / `CLS_SECRET_ID` / `CLS_SECRET_KEY`; Go paths use `TENCENTCLOUD_SECRET_ID` / `TENCENTCLOUD_SECRET_KEY` / `CLS_DEFAULT_REGION`; anonymous upload uses `--cls-uin` / `CLS_UIN`.
 - **Success criterion**: the Trace is visible in the console and `python scripts/validate-trace.py <exported JSON>` returns PASS.
 - **Common mistake**: enabling the Python agent and a framework SDK, or onesuite-pilot and the DSH plugin, on the same instance causes duplicate Traces.
+- **Known limits**: management APIs default to 20 requests/second; `DescribeAgentApplications` caps `Limit` at 100 and allows 10 filters with 10 values each. Per-record size, write QPS, and retention days are not verified in this repository — do not invent numbers. See `docs/overview/limits-and-quotas.md`.
 
 ## Overview
 
@@ -22,6 +23,7 @@
 - [Core concepts](docs/overview/core-concepts.md): object model, Span types, key fields, conventions
 - [Benefits and use cases](docs/overview/benefits-and-scenarios.md): benefits, typical scenarios, adoption path
 - [Console guide](docs/overview/console-guide.md): application management, overview dashboard, traces, sessions, system settings
+- [Limits and quotas](docs/overview/limits-and-quotas.md): API rate, pagination bounds, client-side size defaults, retention, and items explicitly marked unverified
 
 ## Data specs
 
@@ -74,4 +76,5 @@
 
 - [Trace Span JSON Schema](../schemas/trace-span.schema.json): JSON Schema for the field spec, used to validate reported data
 - [Sample data](../examples/traces/): sanitized entry/agent/step/chat/tool Span samples
-- [Runnable examples](../examples/): Python and Go integration examples
+- [Runnable examples](../examples/README.en.md): status table for every Python, Go, and Java example
+- [SQL templates](../queries/README.md): one question per `.sql` file, indexed by question, ready to paste

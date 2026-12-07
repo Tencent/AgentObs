@@ -36,6 +36,9 @@ The product journey is "**see it → understand it → improve it**". Today the 
 | Manage applications via API | [`en/docs/api/README.md`](en/docs/api/README.md) |
 | Troubleshoot problems | [`en/docs/guides/troubleshooting.md`](en/docs/guides/troubleshooting.md) |
 | Validate payloads / browse sample data | [`scripts/validate-trace.py`](scripts/validate-trace.py) · [`schemas/trace-span.schema.json`](schemas/trace-span.schema.json) · [`examples/traces/`](examples/traces/) |
+| Check rate, pagination, size and retention limits | [`docs/overview/limits-and-quotas.md`](docs/overview/limits-and-quotas.md) |
+| Grab a ready-made SQL query | [`queries/README.md`](queries/README.md) |
+| Browse examples (English index) | [`examples/README.en.md`](examples/README.en.md) |
 
 See the full navigation in [`en/docs/index.md`](en/docs/index.md). AI tools should start with [`llms.txt`](llms.txt) / [`AGENTS.md`](AGENTS.md) (Chinese) or [`en/llms.txt`](en/llms.txt) (English).
 
@@ -55,6 +58,7 @@ See the full navigation in [`en/docs/index.md`](en/docs/index.md). AI tools shou
 ├── CODE_OF_CONDUCT.md   # Code of conduct
 ├── SECURITY.md          # Security and reporting notes
 ├── schemas/             # JSON Schema (machine-readable field contracts)
+├── queries/             # Ready-to-run SQL templates, one question per file
 ├── examples/
 │   ├── traces/          # Sanitized sample data (entry/agent/step/chat/tool)
 │   ├── python/          # Runnable Python integration examples

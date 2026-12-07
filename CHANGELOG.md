@@ -5,6 +5,9 @@
 ## [Unreleased]
 
 - 新增 `scripts/validate-trace.py`：校验导出 Trace 的父子关系、时间包含与 Span 类型必填属性。
+- 新增 `docs/overview/limits-and-quotas.md`（使用限制与配额，中英）：接口频率、分页边界、客户端体积默认值，并单列「待核实」项避免编造数值。
+- 新增 `queries/`：14 个可直接执行的 SQL 模板，按「问题 → 文件」索引，正文改为链接到该目录。
+- 新增 `examples/README.en.md`，英文读者不再掉回中文示例表。
 - 新增完整链路样例 `examples/traces/full-trace.json`（entry → agent → step → chat / tool），并纳入 CI。
 - `examples/README.md` 增加示例状态表（可运行 / 需内部制品库 / 骨架 / 片段）与预期结果。
 - `llms.txt` 与 `en/llms.txt` 增加事实速查块（控制台、API、字段、口径、成功标准）。

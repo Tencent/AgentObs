@@ -18,6 +18,7 @@ out="en/llms-full.txt"
     "en/docs/overview/core-concepts.md" \
     "en/docs/overview/benefits-and-scenarios.md" \
     "en/docs/overview/console-guide.md" \
+    "en/docs/overview/limits-and-quotas.md" \
     "en/docs/data-specs/trace-span-spec.md" \
     "en/docs/data-specs/trace-normalization.md" \
     "en/docs/data-specs/langfuse-field-spec.md" \
@@ -49,7 +50,8 @@ out="en/llms-full.txt"
     "en/docs/api/create-agent-application.md" \
     "en/docs/api/describe-agent-applications.md" \
     "en/docs/api/modify-agent-application.md" \
-    "en/docs/api/delete-agent-application.md"; do
+    "en/docs/api/delete-agent-application.md" \
+    "queries/README.md"; do
     echo
     echo "<!-- ===== $f ===== -->"
     echo

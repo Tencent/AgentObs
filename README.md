@@ -35,6 +35,8 @@ AgentObs 是腾讯云的 Agent 可观测产品。它面向 Agent 研发、运维
 | 用数据集沉淀评估样本 | [`docs/guides/datasets.md`](docs/guides/datasets.md) |
 | 管理应用的 API | [`docs/api/README.md`](docs/api/README.md) |
 | 排查问题 | [`docs/guides/troubleshooting.md`](docs/guides/troubleshooting.md) |
+| 确认频率、分页、体积与保留期限制 | [`docs/overview/limits-and-quotas.md`](docs/overview/limits-and-quotas.md) |
+| 直接取一条现成的 SQL | [`queries/README.md`](queries/README.md) |
 | 校验上报数据 / 参考数据样例 | [`scripts/validate-trace.py`](scripts/validate-trace.py) · [`schemas/trace-span.schema.json`](schemas/trace-span.schema.json) · [`examples/traces/`](examples/traces/) |
 
 完整导航见 [`docs/index.md`](docs/index.md)，AI 工具请从 [`llms.txt`](llms.txt) / [`AGENTS.md`](AGENTS.md) 开始读。
@@ -53,6 +55,7 @@ AgentObs 是腾讯云的 Agent 可观测产品。它面向 Agent 研发、运维
 ├── CODE_OF_CONDUCT.md   # 行为准则
 ├── SECURITY.md          # 安全与上报说明
 ├── schemas/             # JSON Schema（机器可读字段契约）
+├── queries/             # 可直接执行的 SQL 模板（一个问题一个文件）
 ├── examples/
 │   ├── traces/          # 脱敏数据样例（entry/agent/step/chat/tool）
 │   ├── python/          # 可运行 Python 接入示例

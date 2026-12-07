@@ -18,6 +18,7 @@
 - [核心概念](overview/core-concepts.md) — 对象模型、Span 类型、关键字段、口径
 - [产品优势与应用场景](overview/benefits-and-scenarios.md) — 产品优势、典型场景、落地路径
 - [控制台功能地图](overview/console-guide.md) — 页面结构与各页面能力
+- [使用限制与配额](overview/limits-and-quotas.md) — 接口频率、分页、体积、保留期，以及尚未核实的项
 
 控制台入口：[Agent 可观测控制台](https://console.cloud.tencent.com/cls/agent/observe)。
 
@@ -77,3 +78,4 @@
 - [Trace Span JSON Schema](../schemas/trace-span.schema.json) — 字段规范的机器可读契约
 - [数据样例](../examples/traces/) — 脱敏的 entry/agent/step/chat/tool 单 Span 样例，以及可直接校验的完整链路 `full-trace.json`
 - [可运行示例](../examples/) — Python / Go / Java 接入示例
+- [SQL 模板](../queries/README.md) — 一个问题一个文件，可直接粘到检索分析里执行

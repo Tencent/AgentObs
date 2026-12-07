@@ -34,6 +34,8 @@
 - 新增/移动文档后，同步更新 `docs/index.md` 与 `llms.txt`，并重新生成 `llms-full.txt`。
 - 英文文档位于 `en/docs/`，与 `docs/` 一一对应；改英文文档后同步更新 `en/docs/index.md`、`en/llms.txt`，并重新生成 `en/llms-full.txt`。
 - 修改文档后在 `CHANGELOG.md` 追加一条记录。
+- **SQL 一律双写**：新增或修改查询语句时，正文（`metrics.md` / `query-and-analysis.md`）保留讲解，同时在 `queries/` 放一份可直接执行的 `.sql` 文件，并更新 `queries/README.md` 的「问题 → 文件」表。文件头注释写清用途、口径和依赖字段。
+- **限制类数字必须有出处**：写频率、上限、保留期之前先在仓库里找到出处。找不到就写进 `docs/overview/limits-and-quotas.md` 的「待核实」一节，不要估一个数字；数值确认后同时更新该页与 `llms.txt` 速查块。
 
 ## 如何重建 llms-full.txt
 
