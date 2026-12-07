@@ -35,7 +35,7 @@ The product journey is "**see it → understand it → improve it**". Today the 
 | Curate evaluation samples with datasets | [`en/docs/guides/datasets.md`](en/docs/guides/datasets.md) |
 | Manage applications via API | [`en/docs/api/README.md`](en/docs/api/README.md) |
 | Troubleshoot problems | [`en/docs/guides/troubleshooting.md`](en/docs/guides/troubleshooting.md) |
-| Validate payloads / browse sample data | [`schemas/trace-span.schema.json`](schemas/trace-span.schema.json) · [`examples/traces/`](examples/traces/) |
+| Validate payloads / browse sample data | [`scripts/validate-trace.py`](scripts/validate-trace.py) · [`schemas/trace-span.schema.json`](schemas/trace-span.schema.json) · [`examples/traces/`](examples/traces/) |
 
 See the full navigation in [`en/docs/index.md`](en/docs/index.md). AI tools should start with [`llms.txt`](llms.txt) / [`AGENTS.md`](AGENTS.md) (Chinese) or [`en/llms.txt`](en/llms.txt) (English).
 

@@ -1,5 +1,7 @@
 # Agent 应用 API 示例（Python）
 
+> 状态：可运行，但依赖当前 `tencentcloud-sdk-python` 是否已包含 Agent 应用接口；缺方法时按下方说明升级 SDK 或改用 API Explorer 生成代码。
+
 演示通过云 API 3.0 完成 Agent 可观测应用的完整生命周期：创建 → 查询 → 修改名称 → 删除。
 
 ## 依赖

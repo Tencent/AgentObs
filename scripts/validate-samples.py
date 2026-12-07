@@ -33,8 +33,11 @@ def main() -> int:
     for path in files:
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
-            jsonschema.validate(data, schema)
-            print(f"PASS  {path.name}")
+            spans = data if isinstance(data, list) else [data]
+            for index, span in enumerate(spans, 1):
+                jsonschema.validate(span, schema)
+            suffix = f"（{len(spans)} 个 Span）" if len(spans) > 1 else ""
+            print(f"PASS  {path.name}{suffix}")
         except Exception as exc:  # noqa: BLE001
             failed += 1
             print(f"FAIL  {path.name}: {exc}")

@@ -165,6 +165,17 @@ export CLS_SECRET_KEY='<SecretKey>'
 * | SELECT json_extract_scalar(attribute, '$."gen_ai.request.model"') AS model, AVG(duration) / 1000000 AS avg_ms GROUP BY model
 ```
 
+### 8.1 本地校验结构（推荐）
+
+如果已经从控制台或 SearchLog 导出 Span JSON，可直接校验父子关系与类型必填属性：
+
+```bash
+pip install jsonschema
+python scripts/validate-trace.py trace-export.json
+```
+
+输出 `PASS` 才说明这条 Trace 结构完整；`ERROR` 会指出具体 `spanID` 和字段。完整链路样例见 [`examples/traces/full-trace.json`](../../examples/traces/full-trace.json)。
+
 ## 9. 凭证与权限
 
 所有接入方式写入日志主题都只需要 `cls:pushLog`，建议使用只授权目标主题的 CAM 子账号密钥。详见 [`docs/getting-started/auth-and-access.md`](auth-and-access.md)。

@@ -1,5 +1,7 @@
 # trpc-agent-go 接入示例（方案一：OTLP/HTTP 直传）
 
+> 状态：片段。本目录不提供独立 `go.mod`，代码需粘贴进已有 trpc-agent-go 工程。
+
 演示把 trpc-agent-go 的原生 OpenTelemetry `gen_ai.*` 属性经 OTLP/HTTP 直传到 Agent 可观测。适用于创建 Agent 类型应用、保留 `gen_ai.*` 语义的场景。
 
 ## 说明

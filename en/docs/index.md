@@ -75,5 +75,5 @@ Console: [Agent Observability console](https://console.cloud.tencent.com/cls/age
 ### Machine-readable contracts (schemas and examples)
 
 - [Trace Span JSON Schema](../../schemas/trace-span.schema.json) — machine-readable contract for the field spec
-- [Sample data](../../examples/traces/) — sanitized entry/agent/step/chat/tool Span samples
+- [Sample data](../../examples/traces/) — sanitized entry/agent/step/chat/tool spans plus a full chain in `full-trace.json`
 - [Runnable examples](../../examples/) — Python, Go, and Java integration examples

@@ -253,7 +253,7 @@ Different channels differ in `kind` casing, success status value (`OK` / `UNSET`
 This spec ships with:
 
 - JSON Schema: [`schemas/trace-span.schema.json`](../../../schemas/trace-span.schema.json) (machine-readable contract for the field spec; can be used with validators).
-- Sample data: [`examples/traces/`](../../../examples/traces/) (sanitized entry/agent/step/chat/tool Span samples, decoded semantic structure).
+- Sample data: [`examples/traces/`](../../../examples/traces/) (sanitized entry/agent/step/chat/tool spans in decoded form; `full-trace.json` is a complete chain).
 
 Validate samples from the repository root:
 

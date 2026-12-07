@@ -1,0 +1,174 @@
+[
+  {
+    "traceID": "4bf92f3577b34da6a3ce929d0e0e4736",
+    "spanID": "4bf92f3577b34da6",
+    "parentSpanID": "",
+    "name": "enter_application",
+    "kind": "server",
+    "start": "1764000000000000000",
+    "end": "1764000001500000000",
+    "duration": "1500000000",
+    "statusCode": "OK",
+    "resource": {
+      "service.name": "codebuddy",
+      "service.version": "1.0.7",
+      "host.name": "dev-host",
+      "deployment.environment.name": "prod"
+    },
+    "attribute": {
+      "gen_ai.span.kind": "entry",
+      "gen_ai.operation.name": "enter_application",
+      "gen_ai.session.id": "sess_a8f2e91b",
+      "gen_ai.turn.id": "sess_a8f2e91b:t1",
+      "gen_ai.entry.type": "cli",
+      "gen_ai.entry.platform": "terminal",
+      "gen_ai.user.id": "u_1001",
+      "gen_ai.user.name": "alice",
+      "gen_ai.input.messages": [
+        {
+          "role": "user",
+          "parts": [
+            {"type": "text", "content": "帮我重构这个函数并说明改动"}
+          ]
+        }
+      ],
+      "gen_ai.output.messages": [
+        {
+          "role": "assistant",
+          "parts": [
+            {"type": "text", "content": "已完成重构：抽取公共逻辑并补充了注释。"}
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "traceID": "4bf92f3577b34da6a3ce929d0e0e4736",
+    "spanID": "00f067aa0ba902b7",
+    "parentSpanID": "4bf92f3577b34da6",
+    "name": "invoke_agent main",
+    "kind": "internal",
+    "start": "1764000000001000000",
+    "end": "1764000001490000000",
+    "duration": "1489000000",
+    "statusCode": "OK",
+    "resource": {
+      "service.name": "codebuddy",
+      "deployment.environment.name": "prod"
+    },
+    "attribute": {
+      "gen_ai.span.kind": "agent",
+      "gen_ai.operation.name": "invoke_agent",
+      "gen_ai.session.id": "sess_a8f2e91b",
+      "gen_ai.turn.id": "sess_a8f2e91b:t1",
+      "gen_ai.agent.type": "codebuddy",
+      "gen_ai.agent.name": "main",
+      "gen_ai.agent.message_count": 1,
+      "gen_ai.agent.tool_call_count": 1,
+      "gen_ai.usage.input_tokens": 1200,
+      "gen_ai.usage.output_tokens": 380,
+      "gen_ai.usage.total_tokens": 1580
+    }
+  },
+  {
+    "traceID": "4bf92f3577b34da6a3ce929d0e0e4736",
+    "spanID": "5b21d1e4ac8f2c31",
+    "parentSpanID": "00f067aa0ba902b7",
+    "name": "react round_1",
+    "kind": "internal",
+    "start": "1764000000002000000",
+    "end": "1764000001490000000",
+    "duration": "1488000000",
+    "statusCode": "OK",
+    "resource": {
+      "service.name": "codebuddy"
+    },
+    "attribute": {
+      "gen_ai.span.kind": "step",
+      "gen_ai.operation.name": "react",
+      "gen_ai.session.id": "sess_a8f2e91b",
+      "gen_ai.turn.id": "sess_a8f2e91b:t1",
+      "gen_ai.step.id": "sess_a8f2e91b:t1:s1",
+      "gen_ai.react.round": 1,
+      "gen_ai.react.finish_reason": "tool_calls"
+    }
+  },
+  {
+    "traceID": "4bf92f3577b34da6a3ce929d0e0e4736",
+    "spanID": "9c3ab77f0e2d5f11",
+    "parentSpanID": "5b21d1e4ac8f2c31",
+    "name": "chat gpt-4o",
+    "kind": "client",
+    "start": "1764000000003000000",
+    "end": "1764000000900000000",
+    "duration": "897000000",
+    "statusCode": "OK",
+    "resource": {
+      "service.name": "codebuddy"
+    },
+    "attribute": {
+      "gen_ai.span.kind": "chat",
+      "gen_ai.operation.name": "chat",
+      "gen_ai.session.id": "sess_a8f2e91b",
+      "gen_ai.turn.id": "sess_a8f2e91b:t1",
+      "gen_ai.step.id": "sess_a8f2e91b:t1:s1",
+      "gen_ai.request.model": "gpt-4o",
+      "gen_ai.response.model": "gpt-4o-2024-08-06",
+      "gen_ai.response.finish_reasons": ["tool_calls"],
+      "gen_ai.response.time_to_first_token_ms": 420,
+      "gen_ai.chat.duration_ms": 897,
+      "gen_ai.usage.input_tokens": 1100,
+      "gen_ai.usage.output_tokens": 60,
+      "gen_ai.usage.total_tokens": 1160,
+      "gen_ai.input.messages": [
+        {
+          "role": "user",
+          "parts": [
+            {"type": "text", "content": "帮我重构这个函数并说明改动"}
+          ]
+        }
+      ],
+      "gen_ai.output.messages": [
+        {
+          "role": "assistant",
+          "parts": [
+            {
+              "type": "tool_call",
+              "id": "call_001",
+              "name": "read_file",
+              "arguments": {"path": "src/utils.py"}
+            }
+          ],
+          "finish_reason": "tool_call"
+        }
+      ]
+    }
+  },
+  {
+    "traceID": "4bf92f3577b34da6a3ce929d0e0e4736",
+    "spanID": "d7e51c03ab9062f4",
+    "parentSpanID": "5b21d1e4ac8f2c31",
+    "name": "execute_tool read_file",
+    "kind": "client",
+    "start": "1764000000902000000",
+    "end": "1764000001480000000",
+    "duration": "578000000",
+    "statusCode": "OK",
+    "resource": {
+      "service.name": "codebuddy"
+    },
+    "attribute": {
+      "gen_ai.span.kind": "tool",
+      "gen_ai.operation.name": "execute_tool",
+      "gen_ai.session.id": "sess_a8f2e91b",
+      "gen_ai.turn.id": "sess_a8f2e91b:t1",
+      "gen_ai.step.id": "sess_a8f2e91b:t1:s1",
+      "gen_ai.tool.name": "read_file",
+      "gen_ai.tool.type": "function",
+      "gen_ai.tool.call.id": "call_001",
+      "gen_ai.tool.call.arguments": {"path": "src/utils.py"},
+      "gen_ai.tool.call.duration_ms": 578,
+      "gen_ai.tool.call.result": "def parse(x): return x.strip()"
+    }
+  }
+]

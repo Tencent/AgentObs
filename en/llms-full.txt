@@ -700,7 +700,7 @@ Different channels differ in `kind` casing, success status value (`OK` / `UNSET`
 This spec ships with:
 
 - JSON Schema: [`schemas/trace-span.schema.json`](../../../schemas/trace-span.schema.json) (machine-readable contract for the field spec; can be used with validators).
-- Sample data: [`examples/traces/`](../../../examples/traces/) (sanitized entry/agent/step/chat/tool Span samples, decoded semantic structure).
+- Sample data: [`examples/traces/`](../../../examples/traces/) (sanitized entry/agent/step/chat/tool spans in decoded form; `full-trace.json` is a complete chain).
 
 Validate samples from the repository root:
 
@@ -1406,6 +1406,17 @@ Average latency by model:
 ```sql
 * | SELECT json_extract_scalar(attribute, '$."gen_ai.request.model"') AS model, AVG(duration) / 1000000 AS avg_ms GROUP BY model
 ```
+
+### 8.1 Validate structure locally (recommended)
+
+If you have exported span JSON from the console or SearchLog, validate parent-child links and kind-specific attributes directly:
+
+```bash
+pip install jsonschema
+python scripts/validate-trace.py trace-export.json
+```
+
+`PASS` means the Trace structure is complete; `ERROR` points to the exact `spanID` and field. See [`examples/traces/full-trace.json`](../../../examples/traces/full-trace.json) for a full chain.
 
 ## 9. Credentials and permissions
 
@@ -3863,7 +3874,7 @@ Error nodes are highlighted in red, breakpoints are obvious; on the right you ca
 | Query traces, tokens, or cost | [`guides/query-and-analysis.md`](query-and-analysis.md) | Replace filters in the SQL templates |
 | Debug missing data | [`guides/troubleshooting.md`](troubleshooting.md) | Check credentials, region, topic ID, restart, and flush |
 | Build evaluation data | [`guides/datasets.md`](datasets.md) | Import from traces or upload files |
-| Validate reported data | [`schemas/trace-span.schema.json`](../../../schemas/trace-span.schema.json) · [`examples/traces/`](../../../examples/traces/) | Run `scripts/validate-samples.py` |
+| Validate reported data | [`schemas/trace-span.schema.json`](../../../schemas/trace-span.schema.json) · [`examples/traces/full-trace.json`](../../../examples/traces/full-trace.json) | Validate an export with `scripts/validate-trace.py`; validate samples with `scripts/validate-samples.py` |
 
 ## 2. Demo and console
 

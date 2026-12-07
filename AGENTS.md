@@ -52,4 +52,6 @@
 ## 机器可读契约
 
 - 字段规范的 JSON Schema 在 `schemas/trace-span.schema.json`；修改字段后同步更新它和 `examples/traces/` 数据样例。
+- `examples/traces/full-trace.json` 是一条完整链路（entry → agent → step → chat / tool），修改字段或父子关系后同步更新。
+- 接入验证可用 `python scripts/validate-trace.py <导出的 JSON>`；它比 Schema 校验多查父子关系、时间包含和类型必填属性。
 - 提交前运行 `python scripts/validate-samples.py`、`python scripts/check-links.py`、`bash scripts/build-llms.sh`。

@@ -19,7 +19,7 @@
 | 查询 Trace / Token / 成本 | [`guides/query-and-analysis.md`](query-and-analysis.md) | 用 SQL 模板替换筛选条件 |
 | 定位接入后无数据 | [`guides/troubleshooting.md`](troubleshooting.md) | 检查凭证、地域、主题 ID、是否重启、是否 flush |
 | 构建评估样本 | [`guides/datasets.md`](datasets.md) | 从 Trace 导入或按文件格式上传 |
-| 校验上报数据 | [`schemas/trace-span.schema.json`](../../schemas/trace-span.schema.json) · [`examples/traces/`](../../examples/traces/) | 调用 `scripts/validate-samples.py` |
+| 校验上报数据 | [`schemas/trace-span.schema.json`](../../schemas/trace-span.schema.json) · [`examples/traces/full-trace.json`](../../examples/traces/full-trace.json) | 用 `scripts/validate-trace.py` 校验导出文件；样例契约用 `scripts/validate-samples.py` |
 
 ## 2. Demo 与控制台
 

@@ -165,6 +165,17 @@ Average latency by model:
 * | SELECT json_extract_scalar(attribute, '$."gen_ai.request.model"') AS model, AVG(duration) / 1000000 AS avg_ms GROUP BY model
 ```
 
+### 8.1 Validate structure locally (recommended)
+
+If you have exported span JSON from the console or SearchLog, validate parent-child links and kind-specific attributes directly:
+
+```bash
+pip install jsonschema
+python scripts/validate-trace.py trace-export.json
+```
+
+`PASS` means the Trace structure is complete; `ERROR` points to the exact `spanID` and field. See [`examples/traces/full-trace.json`](../../../examples/traces/full-trace.json) for a full chain.
+
 ## 9. Credentials and permissions
 
 All methods need only `cls:pushLog` to write to the log topic; use a CAM sub-account key authorized only on the target topic. See [`docs/getting-started/auth-and-access.md`](auth-and-access.md).

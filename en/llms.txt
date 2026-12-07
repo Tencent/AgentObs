@@ -2,6 +2,18 @@
 
 > Tencent Cloud Agent Observability product documentation. Provides product concepts, data specs, integration guides, and query/troubleshooting manuals for LLMs and AI tools to read directly. Full text in en/llms-full.txt.
 
+## Quick facts
+
+- **Product name**: Agent Observability (AgentObs). Use this name only; do not add an "LLM application" prefix.
+- **Console**: <https://console.cloud.tencent.com/cls/agent/observe>; read-only demo: <https://clsdemo.qcloud.com/cls/agent/observe>.
+- **API**: domain `cls.tencentcloudapi.com`, version `2020-10-16`; Agent application APIs default to 20 requests/second.
+- **Data model**: one log record = one Span; `traceID` / `spanID` / `parentSpanID` are top-level, while `attribute` / `resource` are JSON strings in raw logs and must be decoded first.
+- **Span kinds**: `entry` / `session` / `agent` / `step` / `chat` / `tool` / `chain` / `retriever` / `rerank`.
+- **Three metric rules**: requests are de-duplicated by Root Span (`parentSpanID` empty); tokens count only `chat` Spans and de-duplicate by `spanID`; session attribution uses the Root Span's `gen_ai.session.id`.
+- **Common env vars**: SDK paths use `CLS_TOPIC_ID` / `CLS_ENDPOINT` / `CLS_SECRET_ID` / `CLS_SECRET_KEY`; Go paths use `TENCENTCLOUD_SECRET_ID` / `TENCENTCLOUD_SECRET_KEY` / `CLS_DEFAULT_REGION`; anonymous upload uses `--cls-uin` / `CLS_UIN`.
+- **Success criterion**: the Trace is visible in the console and `python scripts/validate-trace.py <exported JSON>` returns PASS.
+- **Common mistake**: enabling the Python agent and a framework SDK, or onesuite-pilot and the DSH plugin, on the same instance causes duplicate Traces.
+
 ## Overview
 
 - [Agent Observability console](https://console.cloud.tencent.com/cls/agent/observe): product console entry

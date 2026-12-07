@@ -1,5 +1,7 @@
 # AgentScope Java 接入示例（骨架）
 
+> 状态：骨架。`model` / `toolkit` 目前为占位，需按实际 AgentScope 版本补全后才能产生数据。
+
 演示 AgentScope Java 2.x 应用通过 `tencentcloud-agentobs-sdk-agentscope-java` 挂载 Tracing 中间件，自动采集 Agent 执行链路。
 
 ## 依赖

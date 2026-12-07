@@ -702,7 +702,7 @@ attribute.gen_ai.span.kind:"chat" | SELECT "attribute.gen_ai.request.model" AS m
 本规范配套提供：
 
 - JSON Schema：[`schemas/trace-span.schema.json`](../../schemas/trace-span.schema.json)（字段规范的机器可读契约，可配合校验器使用）。
-- 数据样例：[`examples/traces/`](../../examples/traces/)（脱敏后的 entry/agent/step/chat/tool Span 样例，解析后的语义结构）。
+- 数据样例：[`examples/traces/`](../../examples/traces/)（脱敏后的 entry/agent/step/chat/tool Span 样例，解析后的语义结构；`full-trace.json` 是一条完整链路）。
 
 在仓库根目录校验样例：
 
@@ -1410,6 +1410,17 @@ export CLS_SECRET_KEY='<SecretKey>'
 ```sql
 * | SELECT json_extract_scalar(attribute, '$."gen_ai.request.model"') AS model, AVG(duration) / 1000000 AS avg_ms GROUP BY model
 ```
+
+### 8.1 本地校验结构（推荐）
+
+如果已经从控制台或 SearchLog 导出 Span JSON，可直接校验父子关系与类型必填属性：
+
+```bash
+pip install jsonschema
+python scripts/validate-trace.py trace-export.json
+```
+
+输出 `PASS` 才说明这条 Trace 结构完整；`ERROR` 会指出具体 `spanID` 和字段。完整链路样例见 [`examples/traces/full-trace.json`](../../examples/traces/full-trace.json)。
 
 ## 9. 凭证与权限
 
@@ -3875,7 +3886,7 @@ start → invoke_agent → step → chat / execute_tool → end
 | 查询 Trace / Token / 成本 | [`guides/query-and-analysis.md`](query-and-analysis.md) | 用 SQL 模板替换筛选条件 |
 | 定位接入后无数据 | [`guides/troubleshooting.md`](troubleshooting.md) | 检查凭证、地域、主题 ID、是否重启、是否 flush |
 | 构建评估样本 | [`guides/datasets.md`](datasets.md) | 从 Trace 导入或按文件格式上传 |
-| 校验上报数据 | [`schemas/trace-span.schema.json`](../../schemas/trace-span.schema.json) · [`examples/traces/`](../../examples/traces/) | 调用 `scripts/validate-samples.py` |
+| 校验上报数据 | [`schemas/trace-span.schema.json`](../../schemas/trace-span.schema.json) · [`examples/traces/full-trace.json`](../../examples/traces/full-trace.json) | 用 `scripts/validate-trace.py` 校验导出文件；样例契约用 `scripts/validate-samples.py` |
 
 ## 2. Demo 与控制台
 

@@ -2,26 +2,45 @@
 
 本目录提供两类内容：
 
-- `traces/`：脱敏后的 Span 数据样例（解析后的语义结构），可直接用于理解字段结构、测试解析逻辑、校验集成产物。
-- `python/`、`go/`、`java/`：可运行的接入示例代码。
+- `traces/`：脱敏后的 Span 数据样例（单 Span 与完整链路），可直接用于理解字段结构、测试解析逻辑、校验集成产物。
+- `python/`、`go/`、`java/`：接入示例代码，可运行性见下表。
 - `agent-tools/`：本机编码 Agent（OpenCode、OpenClaw 等）的安装与验证命令。
 
 ## 接入示例
 
-| 示例 | 说明 |
-|---|---|
-| `python/langchain` | LangChain/LangGraph SDK，覆盖工具调用与 ReAct 轮次 |
-| `python/python-agent` | 无侵入探针（`agentobs-instrument`），覆盖 LangGraph Agent |
-| `python/openai-agents` | OpenAI Agents SDK，覆盖工具调用 |
-| `python/langfuse` | Langfuse 埋点 + OTLP 直传 |
-| `python/openai-sdk` | 原生 OpenAI SDK + Python 探针（无侵入） |
-| `python/agent-application` | Agent 应用管理 API 生命周期（创建/查询/修改/删除） |
-| `python/agentscope` | AgentScope Python SDK 接入骨架 |
-| `go/eino` | Eino SDK（ADK Agent），内置桩模型，离线可跑 |
-| `go/trpc-agent-go` | trpc-agent-go OTLP/HTTP 直传辅助片段 |
-| `java/spring-ai` | Spring AI SDK，Spring Boot 应用 |
-| `java/agentscope` | AgentScope Java SDK 接入骨架 |
-| `agent-tools` | OpenCode / OpenClaw 等本机 Agent 的安装与验证 |
+`状态` 一列决定 AI 能否直接把代码当模板复制：
+
+- **可运行**：依赖齐全，填凭证即可跑出数据。
+- **需内部制品库**：代码完整，但依赖不在公网仓库，需替换仓库地址后才能构建。
+- **骨架**：只演示初始化与埋点位置，业务构造需按实际框架版本补全。
+- **片段**：需粘贴进已有工程，不能单独编译。
+
+| 示例 | 状态 | 说明 | 跑完应看到 |
+|---|---|---|---|
+| `python/langchain` | 可运行 | LangChain/LangGraph SDK，覆盖工具调用与 ReAct 轮次 | entry + agent + step + chat + tool |
+| `python/python-agent` | 可运行 | 无侵入探针（`agentobs-instrument`），覆盖 LangGraph Agent | entry + agent + step + chat + tool |
+| `python/openai-agents` | 可运行 | OpenAI Agents SDK，覆盖工具调用 | entry + agent + chat + tool |
+| `python/langfuse` | 可运行 | Langfuse 埋点 + OTLP 直传 | entry + agent + chat |
+| `python/openai-sdk` | 可运行 | 原生 OpenAI SDK + Python 探针（无侵入） | entry + chat |
+| `python/agent-application` | 可运行 | Agent 应用管理 API 生命周期（创建/查询/修改/删除） | 控制台出现并删除一个应用 |
+| `python/agentscope` | 骨架 | AgentScope Python SDK 接入位置 | 补全 Agent 构造后才有数据 |
+| `go/eino` | 可运行 | Eino SDK（ADK Agent），内置桩模型，离线可跑 | entry + agent + step + chat |
+| `go/trpc-agent-go` | 片段 | trpc-agent-go OTLP/HTTP 直传辅助代码 | 粘贴进工程后才有数据 |
+| `java/spring-ai` | 需内部制品库 | Spring AI SDK，Spring Boot 应用 | entry + chat |
+| `java/agentscope` | 骨架 | AgentScope Java SDK 接入位置 | 补全 model/toolkit 后才有数据 |
+| `agent-tools` | 命令片段 | OpenCode / OpenClaw 等本机 Agent 的安装与验证 | 本机 Agent 产生真实会话 |
+
+跑完任一样例后，把导出的 Span 交给校验器确认结构：
+
+```bash
+python scripts/validate-trace.py trace-export.json
+```
+
+没有真实数据时，可先用 [`traces/full-trace.json`](traces/full-trace.json) 验证工具链：
+
+```bash
+python scripts/validate-trace.py examples/traces/full-trace.json
+```
 
 ## 数据样例说明
 
@@ -66,3 +85,4 @@ Python 探针和框架 SDK 不要同时启用。例如运行 `python/langchain` 
 | `step-span.json` | STEP | 一次 ReAct 循环 |
 | `chat-span.json` | CHAT | 一次模型调用（含工具调用意图） |
 | `tool-span.json` | TOOL | 一次工具调用 |
+| `full-trace.json` | ENTRY / AGENT / STEP / CHAT / TOOL | 一条完整链路，可直接用 `validate-trace.py` 校验 |

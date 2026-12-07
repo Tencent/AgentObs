@@ -19,7 +19,7 @@
 | Query traces, tokens, or cost | [`guides/query-and-analysis.md`](query-and-analysis.md) | Replace filters in the SQL templates |
 | Debug missing data | [`guides/troubleshooting.md`](troubleshooting.md) | Check credentials, region, topic ID, restart, and flush |
 | Build evaluation data | [`guides/datasets.md`](datasets.md) | Import from traces or upload files |
-| Validate reported data | [`schemas/trace-span.schema.json`](../../../schemas/trace-span.schema.json) · [`examples/traces/`](../../../examples/traces/) | Run `scripts/validate-samples.py` |
+| Validate reported data | [`schemas/trace-span.schema.json`](../../../schemas/trace-span.schema.json) · [`examples/traces/full-trace.json`](../../../examples/traces/full-trace.json) | Validate an export with `scripts/validate-trace.py`; validate samples with `scripts/validate-samples.py` |
 
 ## 2. Demo and console
 

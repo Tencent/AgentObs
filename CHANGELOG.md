@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+- 新增 `scripts/validate-trace.py`：校验导出 Trace 的父子关系、时间包含与 Span 类型必填属性。
+- 新增完整链路样例 `examples/traces/full-trace.json`（entry → agent → step → chat / tool），并纳入 CI。
+- `examples/README.md` 增加示例状态表（可运行 / 需内部制品库 / 骨架 / 片段）与预期结果。
+- `llms.txt` 与 `en/llms.txt` 增加事实速查块（控制台、API、字段、口径、成功标准）。
+- 快速接入文档增加本地结构校验步骤。
 - 新增官网动态与公告中的 2026-10 / 2026-09 功能更新条目。
 - 新增 AI 使用地图，集中展示任务路径、Demo 环境与可运行示例。
 - 新增 Agent 应用 API 参考（创建/查询/修改/删除）及 Python 生命周期示例。

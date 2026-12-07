@@ -75,5 +75,5 @@
 ### 机器可读契约（schemas 与 examples）
 
 - [Trace Span JSON Schema](../schemas/trace-span.schema.json) — 字段规范的机器可读契约
-- [数据样例](../examples/traces/) — 脱敏后的 entry/agent/step/chat/tool Span 样例
+- [数据样例](../examples/traces/) — 脱敏的 entry/agent/step/chat/tool 单 Span 样例，以及可直接校验的完整链路 `full-trace.json`
 - [可运行示例](../examples/) — Python / Go / Java 接入示例

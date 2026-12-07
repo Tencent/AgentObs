@@ -2,6 +2,18 @@
 
 > 腾讯云 Agent 可观测产品文档。提供产品概念、数据规范、接入指南与查询/排查手册，供 LLM 与 AI 工具直接读取。全文见 llms-full.txt。
 
+## 速查
+
+- **产品名**：Agent 可观测（AgentObs）。对外只使用这个名称，不要添加「LLM 应用」等前缀。
+- **控制台**：<https://console.cloud.tencent.com/cls/agent/observe>；只读 Demo：<https://clsdemo.qcloud.com/cls/agent/observe>。
+- **API**：域名 `cls.tencentcloudapi.com`，版本 `2020-10-16`；Agent 应用管理接口默认 20 次/秒。
+- **数据模型**：一条日志 = 一个 Span；`traceID` / `spanID` / `parentSpanID` 在顶层，`attribute` / `resource` 在原始日志中是 JSON 字符串，读取前先解码。
+- **Span 类型**：`entry` / `session` / `agent` / `step` / `chat` / `tool` / `chain` / `retriever` / `rerank`。
+- **三条口径**：请求数按 Root Span（`parentSpanID` 为空）去重；Token 只统计 `chat` Span 并按 `spanID` 去重；Session 归属取 Root Span 的 `gen_ai.session.id`。
+- **常见必填变量**：SDK 路径用 `CLS_TOPIC_ID` / `CLS_ENDPOINT` / `CLS_SECRET_ID` / `CLS_SECRET_KEY`；Go 路径用 `TENCENTCLOUD_SECRET_ID` / `TENCENTCLOUD_SECRET_KEY` / `CLS_DEFAULT_REGION`；匿名写入用 `--cls-uin` / `CLS_UIN`。
+- **成功标准**：控制台查到 Trace，且 `python scripts/validate-trace.py <导出的 JSON>` 返回 PASS。
+- **常见错误**：同一实例同时启用 Python 探针与框架 SDK、onesuite-pilot 与 DSH 插件，会造成重复 Trace。
+
 ## 产品总览
 
 - [Agent 可观测控制台](https://console.cloud.tencent.com/cls/agent/observe): 产品控制台入口

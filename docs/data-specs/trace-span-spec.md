@@ -253,7 +253,7 @@ attribute.gen_ai.span.kind:"chat" | SELECT "attribute.gen_ai.request.model" AS m
 本规范配套提供：
 
 - JSON Schema：[`schemas/trace-span.schema.json`](../../schemas/trace-span.schema.json)（字段规范的机器可读契约，可配合校验器使用）。
-- 数据样例：[`examples/traces/`](../../examples/traces/)（脱敏后的 entry/agent/step/chat/tool Span 样例，解析后的语义结构）。
+- 数据样例：[`examples/traces/`](../../examples/traces/)（脱敏后的 entry/agent/step/chat/tool Span 样例，解析后的语义结构；`full-trace.json` 是一条完整链路）。
 
 在仓库根目录校验样例：
 

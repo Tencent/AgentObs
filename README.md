@@ -35,7 +35,7 @@ AgentObs 是腾讯云的 Agent 可观测产品。它面向 Agent 研发、运维
 | 用数据集沉淀评估样本 | [`docs/guides/datasets.md`](docs/guides/datasets.md) |
 | 管理应用的 API | [`docs/api/README.md`](docs/api/README.md) |
 | 排查问题 | [`docs/guides/troubleshooting.md`](docs/guides/troubleshooting.md) |
-| 校验上报数据 / 参考数据样例 | [`schemas/trace-span.schema.json`](schemas/trace-span.schema.json) · [`examples/traces/`](examples/traces/) |
+| 校验上报数据 / 参考数据样例 | [`scripts/validate-trace.py`](scripts/validate-trace.py) · [`schemas/trace-span.schema.json`](schemas/trace-span.schema.json) · [`examples/traces/`](examples/traces/) |
 
 完整导航见 [`docs/index.md`](docs/index.md)，AI 工具请从 [`llms.txt`](llms.txt) / [`AGENTS.md`](AGENTS.md) 开始读。
 
