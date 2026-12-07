@@ -83,4 +83,4 @@ python scripts/validate-samples.py  # 校验数据样例（需 pip install jsons
 
 ## License
 
-本文档仓库的许可证与是否开放源码尚在评审中。在正式对外发布前，请勿将本仓库内容用于对外传播。
+本仓库采用 [Apache License 2.0](LICENSE) 许可。

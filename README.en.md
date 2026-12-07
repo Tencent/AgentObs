@@ -86,4 +86,4 @@ python scripts/validate-samples.py  # validate sample data (requires pip install
 
 ## License
 
-The license for this documentation repository, and whether the source will be open, is still under review. Do not distribute the contents of this repository publicly before formal release.
+This repository is licensed under the [Apache License 2.0](LICENSE).
