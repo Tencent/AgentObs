@@ -31,7 +31,9 @@ The product journey is "**see it → understand it → improve it**". Today the 
 | Configure credentials and permissions | [`en/docs/getting-started/auth-and-access.md`](en/docs/getting-started/auth-and-access.md) |
 | Look up fields / metric definitions | [`en/docs/data-specs/trace-span-spec.md`](en/docs/data-specs/trace-span-spec.md) · [`en/docs/data-specs/metrics.md`](en/docs/data-specs/metrics.md) |
 | Integrate a specific framework or tool | [`en/docs/integrations/`](en/docs/integrations/) |
+| Use AI for onboarding or querying | [`en/docs/guides/ai-usage-map.md`](en/docs/guides/ai-usage-map.md) |
 | Curate evaluation samples with datasets | [`en/docs/guides/datasets.md`](en/docs/guides/datasets.md) |
+| Manage applications via API | [`en/docs/api/README.md`](en/docs/api/README.md) |
 | Troubleshoot problems | [`en/docs/guides/troubleshooting.md`](en/docs/guides/troubleshooting.md) |
 | Validate payloads / browse sample data | [`schemas/trace-span.schema.json`](schemas/trace-span.schema.json) · [`examples/traces/`](examples/traces/) |
 
@@ -56,7 +58,9 @@ See the full navigation in [`en/docs/index.md`](en/docs/index.md). AI tools shou
 ├── examples/
 │   ├── traces/          # Sanitized sample data (entry/agent/step/chat/tool)
 │   ├── python/          # Runnable Python integration examples
-│   └── go/              # Runnable Go integration examples
+│   ├── go/              # Runnable Go integration examples
+│   ├── java/            # Spring AI / AgentScope Java integration examples
+│   └── agent-tools/     # OpenCode / OpenClaw and other local-agent installs
 ├── scripts/             # Build and validation scripts
 ├── .github/             # CI and issue templates
 └── docs/
@@ -64,7 +68,8 @@ See the full navigation in [`en/docs/index.md`](en/docs/index.md). AI tools shou
     ├── getting-started/ # Quickstart, authentication and permissions
     ├── data-specs/      # Trace/Span field specs, metric definitions
     ├── integrations/    # Per-integration guides
-    └── guides/          # Query analysis, troubleshooting
+    ├── guides/          # Query analysis, troubleshooting
+    └── api/             # Agent application management API reference
 └── en/                  # English mirror of the docs/ set (en/docs, en/llms.txt)
 ```
 

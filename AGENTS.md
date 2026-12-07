@@ -15,6 +15,7 @@
 5. `docs/data-specs/trace-normalization.md` — 多来源字段归一化规则。
 6. `docs/getting-started/` + `docs/integrations/` — 接入方式（含 Python 探针与云产品）。
 7. `docs/guides/` — 查询、数据集与问题排查。
+8. `docs/api/` — Agent 应用管理 API 参考。
 
 ## 关键约定（务必遵守）
 

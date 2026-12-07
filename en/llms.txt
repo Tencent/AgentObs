@@ -47,7 +47,16 @@
 - [Datasets](docs/guides/datasets.md): create, manage, and reuse evaluation data
 - [AI gateway observability best practice](docs/guides/ai-gateway-best-practice.md): zero-change cost, policy, and anomaly location on the gateway side
 - [ClawPro sales agent observability best practice](docs/guides/clawpro-best-practice.md): performance, Skill statistics, and chain reconstruction
+- [AI usage map](docs/guides/ai-usage-map.md): AI task paths, demo, and runnable examples
 - [Troubleshooting guide](docs/guides/troubleshooting.md): symptom → investigation → root cause → fix
+
+## API reference
+
+- [Agent application API overview](docs/api/README.md): endpoint, common parameters, API list, and SDK usage
+- [Create Agent application](docs/api/create-agent-application.md): CreateAgentApplication
+- [Describe Agent applications](docs/api/describe-agent-applications.md): DescribeAgentApplications
+- [Modify Agent application](docs/api/modify-agent-application.md): ModifyAgentApplication
+- [Delete Agent application](docs/api/delete-agent-application.md): DeleteAgentApplication
 
 ## Machine-readable contracts
 

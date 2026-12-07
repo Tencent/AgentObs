@@ -61,10 +61,19 @@ Console: [Agent Observability console](https://console.cloud.tencent.com/cls/age
 - [Datasets](guides/datasets.md) — create, manage, and reuse evaluation data
 - [AI gateway observability best practice](guides/ai-gateway-best-practice.md)
 - [ClawPro sales agent observability best practice](guides/clawpro-best-practice.md)
+- [AI usage map](guides/ai-usage-map.md) — AI task paths, demo, and runnable examples
 - [Troubleshooting guide](guides/troubleshooting.md)
+
+### API reference
+
+- [Agent application API overview](api/README.md) — endpoint, common parameters, API list, and SDK usage
+- [Create Agent application](api/create-agent-application.md)
+- [Describe Agent applications](api/describe-agent-applications.md)
+- [Modify Agent application](api/modify-agent-application.md)
+- [Delete Agent application](api/delete-agent-application.md)
 
 ### Machine-readable contracts (schemas and examples)
 
 - [Trace Span JSON Schema](../../schemas/trace-span.schema.json) — machine-readable contract for the field spec
 - [Sample data](../../examples/traces/) — sanitized entry/agent/step/chat/tool Span samples
-- [Runnable examples](../../examples/) — Python and Go integration examples
+- [Runnable examples](../../examples/) — Python, Go, and Java integration examples

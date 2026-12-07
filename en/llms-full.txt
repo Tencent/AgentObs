@@ -24,6 +24,27 @@ As of now, the following capabilities are available:
 | Integration | Live | Local agents (host/container), Python agent, framework SDKs, Langfuse, cloud products |
 | Evaluation & Experiments | Planned | Evaluations, prompt/model batch runs, and A/B comparison |
 
+## Feature updates
+
+The following entries mirror the public website release notes, newest first:
+
+| Update | Description | Date | Related docs |
+|---|---|---|---|
+| Expanded ecosystem | Added Eino, Spring AI, OpenClaw 2.0, and OpenCode V2 integrations. | 2026-10 | [`integrations/eino-sdk.md`](integrations/eino-sdk.md) · [`integrations/spring-ai-sdk.md`](integrations/spring-ai-sdk.md) · [`integrations/onesuite-pilot.md`](integrations/onesuite-pilot.md) |
+| Resource tags | Supported resource tags when creating applications, with tag-based permission policies. | 2026-10 | [`overview/console-guide.md`](overview/console-guide.md) |
+| Share filters | Filter conditions can be shared through links; users with access can reproduce the same filtered result. | 2026-10 | [`overview/console-guide.md`](overview/console-guide.md) |
+| Fuzzy username search | Added fuzzy username search in the traces view. | 2026-10 | [`overview/console-guide.md`](overview/console-guide.md) |
+| Expanded ecosystem | Added OpenAI SDK, AgentScope Java, AgentScope Python, LangChain, LangGraph, and Deepagents integrations. | 2026-09 | [`getting-started/quickstart.md`](getting-started/quickstart.md) · [`integrations/frameworks-sdk.md`](integrations/frameworks-sdk.md) |
+| Observability data masking | Added masking for sensitive data such as secrets and ID numbers. | 2026-09 | [`overview/what-is-agentobs.md`](overview/what-is-agentobs.md) |
+| Custom identifiers | Supported custom Service Name and Agent name. | 2026-09 | [`overview/core-concepts.md`](overview/core-concepts.md) |
+| Data normalization | Added server-side normalization for Langfuse and OTLP data. | 2026-09 | [`data-specs/trace-normalization.md`](data-specs/trace-normalization.md) |
+| No-login demo | Added a no-login demo for previewing the product before onboarding. | 2026-09 | [AgentObs demo environment](https://clsdemo.qcloud.com/cls/agent/observe) |
+| Trace favorites | Added Trace favorites for later lookup and review. | 2026-09 | [`overview/console-guide.md`](overview/console-guide.md) |
+| Trace and session filters | Added filters by User ID, name, input, output, and more. | 2026-09 | [`overview/console-guide.md`](overview/console-guide.md) |
+| Dataset basics | Added basic dataset capabilities for centralized evaluation-data management. | 2026-09 | [`guides/datasets.md`](guides/datasets.md) |
+
+Public release notes: [Updates and announcements](https://cloud.tencent.com/document/product/614/140981).
+
 ## Announcements
 
 There are currently no standalone announcements. Version updates for collectors and SDKs are available in:
@@ -3819,6 +3840,62 @@ Error nodes are highlighted in red, breakpoints are obvious; on the right you ca
 - Good field design and instrumentation conventions make a class of hard problems easy to troubleshoot.
 
 
+<!-- ===== en/docs/guides/ai-usage-map.md ===== -->
+
+# AI Usage Map
+
+> Entry point for AI tools and automation agents: find product context, usage paths, runnable examples, and the demo environment in one page.
+
+## Key conclusions
+
+1. **Read the contract first.** Before writing integration or query code, read [`en/llms.txt`](../../../en/llms.txt), [`AGENTS.md`](../../../AGENTS.md), field specs, and metric definitions.
+2. **Prefer runnable examples.** Choose the closest sample in [`examples/`](../../../examples/) before writing new code.
+3. **Check the console map.** For UI capabilities, filters, and settings, read [`overview/console-guide.md`](../overview/console-guide.md).
+4. **Demo is read-only.** Use the [AgentObs demo environment](https://clsdemo.qcloud.com/cls/agent/observe) to preview UI workflows; do not use it as an integration test environment.
+5. **Use canonical fields.** Do not infer field names; follow [`data-specs/trace-span-spec.md`](../data-specs/trace-span-spec.md) and [`data-specs/metrics.md`](../data-specs/metrics.md).
+
+## 1. Choose docs by task
+
+| AI task | Read first | Then do |
+|---|---|---|
+| Define product capabilities | [`overview/what-is-agentobs.md`](../overview/what-is-agentobs.md) · [`overview/benefits-and-scenarios.md`](../overview/benefits-and-scenarios.md) | Produce a capability summary |
+| Integrate a framework | [`getting-started/quickstart.md`](../getting-started/quickstart.md) · matching `integrations/*.md` | Adapt the closest example |
+| Query traces, tokens, or cost | [`guides/query-and-analysis.md`](query-and-analysis.md) | Replace filters in the SQL templates |
+| Debug missing data | [`guides/troubleshooting.md`](troubleshooting.md) | Check credentials, region, topic ID, restart, and flush |
+| Build evaluation data | [`guides/datasets.md`](datasets.md) | Import from traces or upload files |
+| Validate reported data | [`schemas/trace-span.schema.json`](../../../schemas/trace-span.schema.json) · [`examples/traces/`](../../../examples/traces/) | Run `scripts/validate-samples.py` |
+
+## 2. Demo and console
+
+| Entry point | Purpose |
+|---|---|
+| [AgentObs demo environment](https://clsdemo.qcloud.com/cls/agent/observe) | Read-only demo data for dashboards, traces, sessions, and filters |
+| [Agent Observability console](https://console.cloud.tencent.com/cls/agent/observe) | Create applications, onboard data, and inspect metrics and traces |
+
+The demo environment does not support writes or configuration changes. Generated onboarding steps should point users to their own console, not the demo environment.
+
+## 3. Runnable examples
+
+| Example | Stack | Demonstrates |
+|---|---|---|
+| [`examples/python/langchain`](../../../examples/python/langchain) | LangChain / LangGraph | SDK integration, tool calls, ReAct turns |
+| [`examples/python/python-agent`](../../../examples/python/python-agent) | Python agent | Zero-code LangGraph Agent integration |
+| [`examples/python/openai-agents`](../../../examples/python/openai-agents) | OpenAI Agents SDK | Agent and tool-call capture |
+| [`examples/python/langfuse`](../../../examples/python/langfuse) | Langfuse + OTLP | Direct export of existing Langfuse instrumentation |
+| [`examples/go/eino`](../../../examples/go/eino) | Eino (Go) | ADK Agent and Graph / Chain / Workflow callback capture |
+
+Credentials, regions, and topic IDs are placeholders. Configure real values securely in the local environment; never put secrets in the repository, conversation, logs, or screenshots.
+
+## 4. Recommended AI workflow
+
+1. Use [`en/llms.txt`](../../../en/llms.txt) to locate documentation.
+2. Read [`AGENTS.md`](../../../AGENTS.md) for repository conventions and security rules.
+3. Read the target integration guide and field spec.
+4. Adapt the nearest sample in `examples/`.
+5. Wait for batching to complete before validating in the console or SQL.
+6. If data is missing, follow [`guides/troubleshooting.md`](troubleshooting.md).
+
+
 <!-- ===== en/docs/guides/troubleshooting.md ===== -->
 
 # Troubleshooting guide
@@ -3957,4 +4034,261 @@ Usually multiple reporting paths are enabled in one process (e.g. Onesuite-Pilot
 ### 4.7 Does Onesuite-Pilot need reinstalling to change config
 
 No. Edit the config file directly (macOS/Linux `~/.onesuite-pilot/config.json`, Windows `%USERPROFILE%\.onesuite-pilot\config.json`) and run `onesuite-pilot restart`. Reinstalling overwrites existing config; use it only for fresh deployments.
+
+
+<!-- ===== en/docs/api/README.md ===== -->
+
+# Agent Application API
+
+> Cloud API for managing Agent observability applications. Endpoint `cls.tencentcloudapi.com`, version `2020-10-16`, default rate limit 20 requests/second.
+
+## Key conclusions
+
+1. An application is the only explicitly created resource; `AccessType` distinguishes `Agent` and `Langfuse` integration types.
+2. Four APIs cover the full lifecycle: create → list → rename → delete.
+3. All APIs use Cloud API 3.0 common parameters and signing; use API Explorer to generate SDK examples per language.
+4. Credentials, regions, logset IDs, and application IDs in examples are placeholders.
+5. Deletion keeps associated topics by default; pass `DeleteTopics: true` to delete them.
+
+## API list
+
+| API | Action | Description | Doc |
+|---|---|---|---|
+| Create Agent application | `CreateAgentApplication` | Create an Agent/Langfuse application and return the application ID and topic list | [`create-agent-application.md`](create-agent-application.md) |
+| Describe Agent applications | `DescribeAgentApplications` | Filter by name/ID/access type and paginate | [`describe-agent-applications.md`](describe-agent-applications.md) |
+| Modify Agent application | `ModifyAgentApplication` | Rename an application | [`modify-agent-application.md`](modify-agent-application.md) |
+| Delete Agent application | `DeleteAgentApplication` | Delete an application, optionally delete associated topics | [`delete-agent-application.md`](delete-agent-application.md) |
+
+## Common request parameters
+
+| Parameter | Description |
+|---|---|
+| `Action` | API action name |
+| `Version` | Fixed `2020-10-16` |
+| `Region` | Region, e.g. `ap-guangzhou` |
+| Auth | Signed in the request headers (TC3-HMAC-SHA256), handled by SDKs |
+
+## Python SDK pattern
+
+```bash
+pip install tencentcloud-sdk-python
+```
+
+```python
+import os
+from tencentcloud.common import credential
+from tencentcloud.common.profile.client_profile import ClientProfile
+from tencentcloud.common.profile.http_profile import HttpProfile
+from tencentcloud.cls.v20201016 import cls_client
+
+cred = credential.Credential(
+    os.environ["TENCENTCLOUD_SECRET_ID"],
+    os.environ["TENCENTCLOUD_SECRET_KEY"],
+)
+http_profile = HttpProfile()
+http_profile.endpoint = "cls.tencentcloudapi.com"
+client_profile = ClientProfile()
+client_profile.httpProfile = http_profile
+
+client = cls_client.ClsClient(cred, "ap-guangzhou", client_profile)
+```
+
+> SDK method and field names follow the API Explorer generated code; upgrade the SDK if a new API is missing.
+
+Runnable lifecycle example: [`examples/python/agent-application`](../../../examples/python/agent-application).
+
+
+<!-- ===== en/docs/api/create-agent-application.md ===== -->
+
+# Create Agent Application (CreateAgentApplication)
+
+> Creates an Agent observability application. With `AccessType=Agent`, the system creates the associated data topic with unified tags; with `Langfuse`, it creates a Langfuse-type application.
+
+## Input parameters
+
+| Parameter | Required | Type | Description |
+|---|---|---|---|
+| `Action` | Yes | String | Fixed `CreateAgentApplication` |
+| `Version` | Yes | String | Fixed `2020-10-16` |
+| `Region` | Yes | String | Region, e.g. `ap-guangzhou` |
+| `ApplicationName` | Yes | String | Application name. Non-empty, no `|`, max 64 chars |
+| `AccessType` | Yes | String | `Agent` or `Langfuse` |
+| `LogsetId` | No | String | Logset ID |
+| `Tags.N` | No | Array of Tag | Tags bound to the created topics and logset |
+
+## Output parameters
+
+| Parameter | Type | Description |
+|---|---|---|
+| `ApplicationId` | String | Application ID |
+| `LogTopics` | Array of AgentTopicInfo | Data topics |
+| `MetricsTopics` | Array of AgentTopicInfo | Metric topics |
+| `RequestId` | String | Unique request ID |
+
+## Request example
+
+```json
+{
+    "ApplicationName": "<ApplicationName>",
+    "AccessType": "Agent",
+    "LogsetId": "<LogsetId>"
+}
+```
+
+## Python SDK example
+
+```python
+from tencentcloud.cls.v20201016 import models
+
+req = models.CreateAgentApplicationRequest()
+req.ApplicationName = "<ApplicationName>"
+req.AccessType = "Agent"
+req.LogsetId = "<LogsetId>"
+
+resp = client.CreateAgentApplication(req)
+print(resp.ApplicationId)
+```
+
+Official reference: [Create Agent application](https://cloud.tencent.com/document/product/614/134210).
+
+
+<!-- ===== en/docs/api/describe-agent-applications.md ===== -->
+
+# Describe Agent Applications (DescribeAgentApplications)
+
+> Filters and paginates Agent observability applications by name, ID, or access type.
+
+## Input parameters
+
+| Parameter | Required | Type | Description |
+|---|---|---|---|
+| `Action` | Yes | String | Fixed `DescribeAgentApplications` |
+| `Version` | Yes | String | Fixed `2020-10-16` |
+| `Region` | Yes | String | Region, e.g. `ap-guangzhou` |
+| `Filters.N` | No | Array of Filter | Max 10 filters, max 10 values each |
+| `Offset` | No | Integer | Offset, default 0 |
+| `Limit` | No | Integer | Page size, default 20, max 100 |
+
+Supported filter keys: `applicationName` (fuzzy), `applicationId` (exact), `accessType`.
+
+## Output parameters
+
+| Parameter | Type | Description |
+|---|---|---|
+| `Infos` | Array of AgentApplicationInfo | Applications |
+| `Total` | Integer | Total count |
+| `RequestId` | String | Unique request ID |
+
+## Request example
+
+```json
+{
+    "Filters": [
+        {
+            "Key": "accessType",
+            "Values": ["Langfuse"]
+        }
+    ],
+    "Offset": 0,
+    "Limit": 5
+}
+```
+
+## Python SDK example
+
+```python
+from tencentcloud.cls.v20201016 import models
+
+req = models.DescribeAgentApplicationsRequest()
+req.Offset = 0
+req.Limit = 20
+
+resp = client.DescribeAgentApplications(req)
+for info in resp.Infos:
+    print(info.ApplicationId, info.ApplicationName, info.AccessType)
+```
+
+Official reference: [Describe Agent applications](https://cloud.tencent.com/document/product/614/134208).
+
+
+<!-- ===== en/docs/api/modify-agent-application.md ===== -->
+
+# Modify Agent Application (ModifyAgentApplication)
+
+> Renames an Agent observability application.
+
+## Input parameters
+
+| Parameter | Required | Type | Description |
+|---|---|---|---|
+| `Action` | Yes | String | Fixed `ModifyAgentApplication` |
+| `Version` | Yes | String | Fixed `2020-10-16` |
+| `Region` | Yes | String | Region, e.g. `ap-guangzhou` |
+| `ApplicationId` | Yes | String | Application ID |
+| `ApplicationName` | Yes | String | New name. Non-empty, no `|`, max 64 chars |
+
+## Request example
+
+```json
+{
+    "ApplicationId": "<ApplicationId>",
+    "ApplicationName": "<NewApplicationName>"
+}
+```
+
+## Python SDK example
+
+```python
+from tencentcloud.cls.v20201016 import models
+
+req = models.ModifyAgentApplicationRequest()
+req.ApplicationId = "<ApplicationId>"
+req.ApplicationName = "<NewApplicationName>"
+
+resp = client.ModifyAgentApplication(req)
+print(resp.RequestId)
+```
+
+Official reference: [Modify Agent application](https://cloud.tencent.com/document/product/614/134207).
+
+
+<!-- ===== en/docs/api/delete-agent-application.md ===== -->
+
+# Delete Agent Application (DeleteAgentApplication)
+
+> Deletes an Agent observability application and optionally its associated topics.
+
+## Input parameters
+
+| Parameter | Required | Type | Description |
+|---|---|---|---|
+| `Action` | Yes | String | Fixed `DeleteAgentApplication` |
+| `Version` | Yes | String | Fixed `2020-10-16` |
+| `Region` | Yes | String | Region, e.g. `ap-guangzhou` |
+| `ApplicationId` | Yes | String | Application ID |
+| `DeleteTopics` | No | Boolean | Delete associated topics; default `false` |
+
+## Request example
+
+```json
+{
+    "ApplicationId": "<ApplicationId>",
+    "DeleteTopics": false
+}
+```
+
+## Python SDK example
+
+```python
+from tencentcloud.cls.v20201016 import models
+
+req = models.DeleteAgentApplicationRequest()
+req.ApplicationId = "<ApplicationId>"
+req.DeleteTopics = False
+
+resp = client.DeleteAgentApplication(req)
+print(resp.RequestId)
+```
+
+Official reference: [Delete Agent application](https://cloud.tencent.com/document/product/614/134209).
 

@@ -47,7 +47,16 @@
 - [数据集](docs/guides/datasets.md): 创建、管理和复用评估数据
 - [AI 网关可观测最佳实践](docs/guides/ai-gateway-best-practice.md): 网关侧零改造补齐成本、策略与异常定位
 - [ClawPro 销售 Agent 可观测最佳实践](docs/guides/clawpro-best-practice.md): 性能、Skill 统计与链路还原
+- [AI 使用地图](docs/guides/ai-usage-map.md): AI 任务路径、Demo、可运行示例
 - [问题排查手册](docs/guides/troubleshooting.md): 典型问题现象→排查→根因→处理
+
+## API 参考
+
+- [Agent 应用 API 总览](docs/api/README.md): 域名、公共参数、接口清单与 SDK 通用写法
+- [创建 Agent 应用](docs/api/create-agent-application.md): CreateAgentApplication
+- [获取 Agent 应用列表](docs/api/describe-agent-applications.md): DescribeAgentApplications
+- [修改 Agent 应用](docs/api/modify-agent-application.md): ModifyAgentApplication
+- [删除 Agent 应用](docs/api/delete-agent-application.md): DeleteAgentApplication
 
 ## 机器可读契约
 

@@ -24,6 +24,27 @@
 | 接入能力 | 已上线 | 本机 Agent（主机/容器）、Python 探针、框架 SDK、Langfuse、云产品 |
 | 评估与实验 | 规划中 | 评测、Prompt/模型跑批与 A/B 对比 |
 
+## 功能更新
+
+以下条目同步自官网「动态与公告」，按发布时间倒序整理：
+
+| 动态 | 说明 | 时间 | 相关文档 |
+|---|---|---|---|
+| 扩展生态接入 | 新增 Eino、Spring AI、OpenClaw 2.0、OpenCode V2 接入。 | 2026-10 | [`integrations/eino-sdk.md`](integrations/eino-sdk.md) · [`integrations/spring-ai-sdk.md`](integrations/spring-ai-sdk.md) · [`integrations/onesuite-pilot.md`](integrations/onesuite-pilot.md) |
+| 资源标签 | 创建应用时可为资源设置标签，结合权限策略按部门管理访问。 | 2026-10 | [`overview/console-guide.md`](overview/console-guide.md) |
+| 分享筛选条件 | 筛选条件可随链接分享；有访问权限的同事打开链接可复现同一筛选结果。 | 2026-10 | [`overview/console-guide.md`](overview/console-guide.md) |
+| 用户名模糊搜索 | 调用链视图支持按用户名模糊搜索。 | 2026-10 | [`overview/console-guide.md`](overview/console-guide.md) |
+| 扩展生态接入 | 新增 OpenAI SDK、AgentScope Java、AgentScope Python、LangChain、LangGraph、Deepagents 接入。 | 2026-09 | [`getting-started/quickstart.md`](getting-started/quickstart.md) · [`integrations/frameworks-sdk.md`](integrations/frameworks-sdk.md) |
+| 可观测内容脱敏 | 支持对密钥、身份证号等敏感信息脱敏，降低敏感信息暴露风险。 | 2026-09 | [`overview/what-is-agentobs.md`](overview/what-is-agentobs.md) |
+| 自定义标识 | 支持自定义 Service Name 和 Agent 名称。 | 2026-09 | [`overview/core-concepts.md`](overview/core-concepts.md) |
+| 数据归一化 | 服务端支持对 Langfuse、OTLP 数据做归一化，便于统一查看与分析。 | 2026-09 | [`data-specs/trace-normalization.md`](data-specs/trace-normalization.md) |
+| 免登录 Demo | 支持免登录预览 Demo，无需先接入数据。 | 2026-09 | [AgentObs Demo 环境](https://clsdemo.qcloud.com/cls/agent/observe) |
+| Trace 收藏 | 支持收藏 Trace，便于后续查找和复盘重点调用链。 | 2026-09 | [`overview/console-guide.md`](overview/console-guide.md) |
+| 调用链和会话筛选 | 支持按 User ID、名称、输入、输出等条件筛选。 | 2026-09 | [`overview/console-guide.md`](overview/console-guide.md) |
+| 数据集基础能力 | 数据集基础能力上线，支持集中管理评估数据。 | 2026-09 | [`guides/datasets.md`](guides/datasets.md) |
+
+官网动态入口：[动态与公告](https://cloud.tencent.com/document/product/614/140981)。
+
 ## 公告
 
 当前无独立公告。采集器与 SDK 的版本更新分别见：
@@ -3831,6 +3852,62 @@ start → invoke_agent → step → chat / execute_tool → end
 
 
 
+<!-- ===== docs/guides/ai-usage-map.md ===== -->
+
+# AI 使用地图
+
+> 面向 AI 工具和自动化代理的入口页：用最短路径找到产品说明、使用方法、可运行示例和 Demo。
+
+## 核心结论
+
+1. **先读契约**：AI 写接入或查询代码前，先读 [`llms.txt`](../../llms.txt)、[`AGENTS.md`](../../AGENTS.md)、字段规范和指标口径。
+2. **先跑示例**：示例代码比长文档更适合作为接入起点。优先从 [`examples/`](../../examples/) 选择与目标框架匹配的示例。
+3. **再看控制台**：分析界面、筛选器和系统设置见 [`overview/console-guide.md`](../overview/console-guide.md)。
+4. **Demo 只读**：未接入时可用 [AgentObs Demo 环境](https://clsdemo.qcloud.com/cls/agent/observe) 预览界面，不要在 Demo 中做接入验证。
+5. **数据口径优先**：不要凭直觉推断字段名；以 [`data-specs/trace-span-spec.md`](../data-specs/trace-span-spec.md) 和 [`data-specs/metrics.md`](../data-specs/metrics.md) 为准。
+
+## 1. 按任务选文档
+
+| AI 要做的事 | 先读 | 再执行 |
+|---|---|---|
+| 判断产品能力边界 | [`overview/what-is-agentobs.md`](../overview/what-is-agentobs.md) · [`overview/benefits-and-scenarios.md`](../overview/benefits-and-scenarios.md) | 输出能力清单 |
+| 给用户接入某个框架 | [`getting-started/quickstart.md`](../getting-started/quickstart.md) · 对应 `integrations/*.md` | 复制并修改示例 |
+| 查询 Trace / Token / 成本 | [`guides/query-and-analysis.md`](query-and-analysis.md) | 用 SQL 模板替换筛选条件 |
+| 定位接入后无数据 | [`guides/troubleshooting.md`](troubleshooting.md) | 检查凭证、地域、主题 ID、是否重启、是否 flush |
+| 构建评估样本 | [`guides/datasets.md`](datasets.md) | 从 Trace 导入或按文件格式上传 |
+| 校验上报数据 | [`schemas/trace-span.schema.json`](../../schemas/trace-span.schema.json) · [`examples/traces/`](../../examples/traces/) | 调用 `scripts/validate-samples.py` |
+
+## 2. Demo 与控制台
+
+| 入口 | 用途 |
+|---|---|
+| [AgentObs Demo 环境](https://clsdemo.qcloud.com/cls/agent/observe) | 只读演示数据，用于了解仪表盘、调用链、会话和筛选体验 |
+| [Agent 可观测控制台](https://console.cloud.tencent.com/cls/agent/observe) | 创建应用、接入数据、查看指标与调用链 |
+
+Demo 环境不支持写入与配置修改。AI 在给用户生成接入步骤时，应引导用户在自己的控制台内创建应用，不要把 Demo 当作验证环境。
+
+## 3. 可运行示例
+
+| 示例 | 技术栈 | 演示内容 |
+|---|---|---|
+| [`examples/python/langchain`](../../examples/python/langchain) | LangChain / LangGraph | SDK 接入、工具调用、ReAct 轮次 |
+| [`examples/python/python-agent`](../../examples/python/python-agent) | Python 探针 | 零改造接入 LangGraph Agent |
+| [`examples/python/openai-agents`](../../examples/python/openai-agents) | OpenAI Agents SDK | Agent 与工具调用采集 |
+| [`examples/python/langfuse`](../../examples/python/langfuse) | Langfuse + OTLP | 既有 Langfuse 埋点直传 |
+| [`examples/go/eino`](../../examples/go/eino) | Eino（Go） | ADK Agent、Graph / Chain / Workflow 回调采集 |
+
+示例中的凭证、地域和主题 ID 都是占位符。运行前必须在本地安全配置真实值；不要把密钥写入仓库、对话、日志或截图。
+
+## 4. AI 推荐流程
+
+1. 用 [`llms.txt`](../../llms.txt) 确定文档入口。
+2. 读 [`AGENTS.md`](../../AGENTS.md) 了解仓库约定和安全要求。
+3. 读目标接入文档和字段规范。
+4. 修改最接近的 `examples/` 示例。
+5. 启动后等待数据攒批完成，再在控制台或 SQL 中验证。
+6. 出现问题时按 [`guides/troubleshooting.md`](troubleshooting.md) 排查。
+
+
 <!-- ===== docs/guides/troubleshooting.md ===== -->
 
 # 问题排查手册
@@ -3969,4 +4046,413 @@ Trace 耗时偏短、token 只算第一轮、最后输出不是最终答复。�
 ### 4.7 Onesuite-Pilot 改配置需要重装吗
 
 不需要。直接编辑配置文件（macOS/Linux 为 `~/.onesuite-pilot/config.json`，Windows 为 `%USERPROFILE%\.onesuite-pilot\config.json`）并 `onesuite-pilot restart`。重装会覆盖现有配置，仅全新部署时使用。
+
+
+<!-- ===== docs/api/README.md ===== -->
+
+# Agent 应用 API
+
+> Agent 应用管理相关云 API：创建、查询、修改、删除 Agent 可观测应用。域名 `cls.tencentcloudapi.com`，版本 `2020-10-16`，默认接口请求频率限制 20 次/秒。
+
+## 核心结论
+
+1. 应用是 Agent 可观测里唯一需要显式创建的资源；创建时通过 `AccessType` 区分 `Agent` 与 `Langfuse` 两种接入类型。
+2. 四个接口覆盖完整生命周期：创建 → 查询列表 → 修改名称 → 删除。
+3. 所有接口都使用云 API 3.0 公共参数与签名；推荐用 API Explorer 生成各语言 SDK 调用示例。
+4. 示例中的凭证、地域、日志集 ID、应用 ID 均为占位符，请替换为真实值。
+5. 删除应用时默认保留关联的数据主题，只有显式传 `DeleteTopics: true` 才删除关联主题。
+
+## 接口清单
+
+| 接口 | Action | 说明 | 文档 |
+|---|---|---|---|
+| 创建 Agent 应用 | `CreateAgentApplication` | 创建 Agent/Langfuse 应用并返回应用 ID 与主题列表 | [`create-agent-application.md`](create-agent-application.md) |
+| 获取 Agent 应用列表 | `DescribeAgentApplications` | 按名称/ID/接入类型过滤并分页查询 | [`describe-agent-applications.md`](describe-agent-applications.md) |
+| 修改 Agent 应用 | `ModifyAgentApplication` | 修改应用名称 | [`modify-agent-application.md`](modify-agent-application.md) |
+| 删除 Agent 应用 | `DeleteAgentApplication` | 删除应用，可选删除关联主题 | [`delete-agent-application.md`](delete-agent-application.md) |
+
+## 通用请求说明
+
+所有接口都需要以下公共参数：
+
+| 参数 | 说明 |
+|---|---|
+| `Action` | 接口动作名，见上表 |
+| `Version` | 固定 `2020-10-16` |
+| `Region` | 地域，如 `ap-guangzhou` |
+| 鉴权 | 请求头携带腾讯云 API 密钥签名（TC3-HMAC-SHA256），由 SDK 自动完成 |
+
+## Python SDK 通用写法
+
+```bash
+pip install tencentcloud-sdk-python
+```
+
+```python
+import os
+from tencentcloud.common import credential
+from tencentcloud.common.profile.client_profile import ClientProfile
+from tencentcloud.common.profile.http_profile import HttpProfile
+from tencentcloud.cls.v20201016 import cls_client
+
+cred = credential.Credential(
+    os.environ["TENCENTCLOUD_SECRET_ID"],
+    os.environ["TENCENTCLOUD_SECRET_KEY"],
+)
+http_profile = HttpProfile()
+http_profile.endpoint = "cls.tencentcloudapi.com"
+client_profile = ClientProfile()
+client_profile.httpProfile = http_profile
+
+client = cls_client.ClsClient(cred, "ap-guangzhou", client_profile)
+```
+
+> SDK 方法名与字段名以线上 API Explorer 生成代码为准；本页示例基于当前接口定义，若 SDK 版本未包含新接口，请升级 SDK 或改用通用签名调用。
+
+## 可运行示例
+
+完整生命周期示例见 [`examples/python/agent-application`](../../examples/python/agent-application)。
+
+
+<!-- ===== docs/api/create-agent-application.md ===== -->
+
+# 创建 Agent 应用（CreateAgentApplication）
+
+> 创建 Agent 可观测应用。接入类型为 `Agent` 时，系统按统一规范自动创建对应数据主题并打标；为 `Langfuse` 时创建 Langfuse 类型应用。
+
+## 输入参数
+
+| 参数 | 必选 | 类型 | 说明 |
+|---|---|---|---|
+| `Action` | 是 | String | 固定 `CreateAgentApplication` |
+| `Version` | 是 | String | 固定 `2020-10-16` |
+| `Region` | 是 | String | 地域，如 `ap-guangzhou` |
+| `ApplicationName` | 是 | String | 应用名称。不能为空、不能包含 `|`、不超过 64 字符 |
+| `AccessType` | 是 | String | 接入类型：`Agent` 或 `Langfuse` |
+| `LogsetId` | 否 | String | 日志集 ID，可先通过日志集列表接口获取 |
+| `Tags.N` | 否 | Array of Tag | 同时绑定到应用创建的主题与日志集的标签 |
+
+## 输出参数
+
+| 参数 | 类型 | 说明 |
+|---|---|---|
+| `ApplicationId` | String | 应用 ID |
+| `LogTopics` | Array of AgentTopicInfo | 数据主题列表 |
+| `MetricsTopics` | Array of AgentTopicInfo | 指标主题列表 |
+| `RequestId` | String | 唯一请求 ID |
+
+## 请求示例
+
+```json
+{
+    "ApplicationName": "<ApplicationName>",
+    "AccessType": "Agent",
+    "LogsetId": "<LogsetId>"
+}
+```
+
+## 响应示例
+
+```json
+{
+    "Response": {
+        "ApplicationId": "<ApplicationId>",
+        "LogTopics": [
+            {
+                "Flag": "trace",
+                "TopicId": "<TopicId>"
+            }
+        ],
+        "MetricsTopics": [],
+        "RequestId": "<RequestId>"
+    }
+}
+```
+
+## Python SDK 示例
+
+```python
+from tencentcloud.cls.v20201016 import models
+
+req = models.CreateAgentApplicationRequest()
+req.ApplicationName = "<ApplicationName>"
+req.AccessType = "Agent"
+req.LogsetId = "<LogsetId>"
+
+resp = client.CreateAgentApplication(req)
+print(resp.ApplicationId)
+for topic in resp.LogTopics:
+    print(topic.Flag, topic.TopicId)
+```
+
+## 错误码
+
+| 错误码 | 描述 |
+|---|---|
+| `FailedOperation` | 操作失败 |
+| `FailedOperation.Timeout` | 操作超时 |
+| `InternalError` | 内部错误 |
+| `InvalidParameter` | 参数错误 |
+| `LimitExceeded` | 超过配额限制 |
+| `MissingParameter` | 缺少参数错误 |
+| `OperationDenied` | 操作被拒绝 |
+| `OperationDenied.AccountDestroy` | 账户已销毁 |
+| `OperationDenied.AccountIsolate` | 账户欠费 |
+| `OperationDenied.AccountNotExists` | 账户不存在 |
+| `UnsupportedOperation` | 操作不支持 |
+
+官网参考：[创建 Agent 应用](https://cloud.tencent.com/document/product/614/134210)。
+
+
+<!-- ===== docs/api/describe-agent-applications.md ===== -->
+
+# 获取 Agent 应用列表（DescribeAgentApplications）
+
+> 按名称、应用 ID、接入类型过滤并分页查询 Agent 可观测应用列表。
+
+## 输入参数
+
+| 参数 | 必选 | 类型 | 说明 |
+|---|---|---|---|
+| `Action` | 是 | String | 固定 `DescribeAgentApplications` |
+| `Version` | 是 | String | 固定 `2020-10-16` |
+| `Region` | 是 | String | 地域，如 `ap-guangzhou` |
+| `Filters.N` | 否 | Array of Filter | 过滤项，上限 10 个；`Values` 上限 10 个 |
+| `Offset` | 否 | Integer | 分页偏移量，默认 0 |
+| `Limit` | 否 | Integer | 单页条数，默认 20，最大 100 |
+
+`Filters` 支持的 `Key`：
+
+| Key | 类型 | 说明 |
+|---|---|---|
+| `applicationName` | String | 按应用名称模糊匹配 |
+| `applicationId` | String | 按应用 ID 精确过滤 |
+| `accessType` | String | 按接入类型过滤，如 `Langfuse` |
+
+## 输出参数
+
+| 参数 | 类型 | 说明 |
+|---|---|---|
+| `Infos` | Array of AgentApplicationInfo | 应用列表 |
+| `Total` | Integer | 符合条件的总数 |
+| `RequestId` | String | 唯一请求 ID |
+
+## 请求示例
+
+```json
+{
+    "Filters": [
+        {
+            "Key": "accessType",
+            "Values": ["Langfuse"]
+        }
+    ],
+    "Offset": 0,
+    "Limit": 5
+}
+```
+
+## 响应示例
+
+```json
+{
+    "Response": {
+        "Infos": [
+            {
+                "AccessType": "Langfuse",
+                "ApplicationId": "<ApplicationId>",
+                "ApplicationName": "<ApplicationName>",
+                "CreateTime": 1782740118,
+                "LogTopics": [
+                    {
+                        "Flag": "trace",
+                        "TopicId": "<TopicId>"
+                    }
+                ],
+                "MetricsTopics": [],
+                "Region": "<Region>",
+                "UpdateTime": 1783309827
+            }
+        ],
+        "Total": 3,
+        "RequestId": "<RequestId>"
+    }
+}
+```
+
+## Python SDK 示例
+
+```python
+from tencentcloud.cls.v20201016 import models
+
+req = models.DescribeAgentApplicationsRequest()
+req.Offset = 0
+req.Limit = 20
+
+resp = client.DescribeAgentApplications(req)
+for info in resp.Infos:
+    print(info.ApplicationId, info.ApplicationName, info.AccessType)
+```
+
+## 错误码
+
+| 错误码 | 描述 |
+|---|---|
+| `FailedOperation.TagQpsLimit` | 请求标签服务限频 |
+| `InternalError` | 内部错误 |
+| `InvalidParameter` | 参数错误 |
+| `MissingParameter` | 缺少参数错误 |
+| `OperationDenied` | 操作被拒绝 |
+| `OperationDenied.ACLFailed` | ACL 校验失败 |
+| `OperationDenied.AccountDestroy` | 账户已销毁 |
+| `OperationDenied.AccountIsolate` | 账户欠费 |
+| `OperationDenied.AccountNotExists` | 账户不存在 |
+| `ResourceNotFound.ClusterNotFound` | 集群 ID 不存在 |
+
+官网参考：[获取 Agent 应用列表](https://cloud.tencent.com/document/product/614/134208)。
+
+
+<!-- ===== docs/api/modify-agent-application.md ===== -->
+
+# 修改 Agent 应用（ModifyAgentApplication）
+
+> 修改 Agent 可观测应用名称。
+
+## 输入参数
+
+| 参数 | 必选 | 类型 | 说明 |
+|---|---|---|---|
+| `Action` | 是 | String | 固定 `ModifyAgentApplication` |
+| `Version` | 是 | String | 固定 `2020-10-16` |
+| `Region` | 是 | String | 地域，如 `ap-guangzhou` |
+| `ApplicationId` | 是 | String | 应用 ID |
+| `ApplicationName` | 是 | String | 新应用名称。不能为空、不能包含 `|`、不超过 64 字符 |
+
+## 输出参数
+
+| 参数 | 类型 | 说明 |
+|---|---|---|
+| `RequestId` | String | 唯一请求 ID |
+
+## 请求示例
+
+```json
+{
+    "ApplicationId": "<ApplicationId>",
+    "ApplicationName": "<NewApplicationName>"
+}
+```
+
+## 响应示例
+
+```json
+{
+    "Response": {
+        "RequestId": "<RequestId>"
+    }
+}
+```
+
+## Python SDK 示例
+
+```python
+from tencentcloud.cls.v20201016 import models
+
+req = models.ModifyAgentApplicationRequest()
+req.ApplicationId = "<ApplicationId>"
+req.ApplicationName = "<NewApplicationName>"
+
+resp = client.ModifyAgentApplication(req)
+print(resp.RequestId)
+```
+
+## 错误码
+
+| 错误码 | 描述 |
+|---|---|
+| `FailedOperation` | 操作失败 |
+| `FailedOperation.Timeout` | 操作超时 |
+| `InternalError` | 内部错误 |
+| `InvalidParameter` | 参数错误 |
+| `LimitExceeded` | 超过配额限制 |
+| `MissingParameter` | 缺少参数错误 |
+| `OperationDenied` | 操作被拒绝 |
+| `OperationDenied.AccountDestroy` | 账户已销毁 |
+| `OperationDenied.AccountIsolate` | 账户欠费 |
+| `OperationDenied.AccountNotExists` | 账户不存在 |
+| `UnsupportedOperation` | 操作不支持 |
+
+官网参考：[修改 Agent 应用](https://cloud.tencent.com/document/product/614/134207)。
+
+
+<!-- ===== docs/api/delete-agent-application.md ===== -->
+
+# 删除 Agent 应用（DeleteAgentApplication）
+
+> 删除 Agent 可观测应用，可选择是否删除应用关联的数据主题。
+
+## 输入参数
+
+| 参数 | 必选 | 类型 | 说明 |
+|---|---|---|---|
+| `Action` | 是 | String | 固定 `DeleteAgentApplication` |
+| `Version` | 是 | String | 固定 `2020-10-16` |
+| `Region` | 是 | String | 地域，如 `ap-guangzhou` |
+| `ApplicationId` | 是 | String | 应用 ID |
+| `DeleteTopics` | 否 | Boolean | 是否删除关联主题；默认 `false`（不删除），`true` 删除 |
+
+## 输出参数
+
+| 参数 | 类型 | 说明 |
+|---|---|---|
+| `RequestId` | String | 唯一请求 ID |
+
+## 请求示例
+
+```json
+{
+    "ApplicationId": "<ApplicationId>",
+    "DeleteTopics": false
+}
+```
+
+## 响应示例
+
+```json
+{
+    "Response": {
+        "RequestId": "<RequestId>"
+    }
+}
+```
+
+## Python SDK 示例
+
+```python
+from tencentcloud.cls.v20201016 import models
+
+req = models.DeleteAgentApplicationRequest()
+req.ApplicationId = "<ApplicationId>"
+req.DeleteTopics = False
+
+resp = client.DeleteAgentApplication(req)
+print(resp.RequestId)
+```
+
+## 错误码
+
+| 错误码 | 描述 |
+|---|---|
+| `FailedOperation` | 操作失败 |
+| `FailedOperation.Timeout` | 操作超时 |
+| `InternalError` | 内部错误 |
+| `InvalidParameter` | 参数错误 |
+| `MissingParameter` | 缺少参数错误 |
+| `OperationDenied` | 操作被拒绝 |
+| `OperationDenied.AccountDestroy` | 账户已销毁 |
+| `OperationDenied.AccountIsolate` | 账户欠费 |
+| `OperationDenied.AccountNotExists` | 账户不存在 |
+| `UnsupportedOperation` | 操作不支持 |
+
+官网参考：[删除 Agent 应用](https://cloud.tencent.com/document/product/614/134209)。
 

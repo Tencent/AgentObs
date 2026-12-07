@@ -43,7 +43,13 @@ out="llms-full.txt"
     "docs/guides/datasets.md" \
     "docs/guides/ai-gateway-best-practice.md" \
     "docs/guides/clawpro-best-practice.md" \
-    "docs/guides/troubleshooting.md"; do
+    "docs/guides/ai-usage-map.md" \
+    "docs/guides/troubleshooting.md" \
+    "docs/api/README.md" \
+    "docs/api/create-agent-application.md" \
+    "docs/api/describe-agent-applications.md" \
+    "docs/api/modify-agent-application.md" \
+    "docs/api/delete-agent-application.md"; do
     echo
     echo "<!-- ===== $f ===== -->"
     echo

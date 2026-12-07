@@ -31,7 +31,9 @@ AgentObs 是腾讯云的 Agent 可观测产品。它面向 Agent 研发、运维
 | 配置凭证与权限 | [`docs/getting-started/auth-and-access.md`](docs/getting-started/auth-and-access.md) |
 | 查询字段 / 指标口径 | [`docs/data-specs/trace-span-spec.md`](docs/data-specs/trace-span-spec.md) · [`docs/data-specs/metrics.md`](docs/data-specs/metrics.md) |
 | 接入某个具体框架或工具 | [`docs/integrations/`](docs/integrations/) |
+| 用 AI 快速接入或查询 | [`docs/guides/ai-usage-map.md`](docs/guides/ai-usage-map.md) |
 | 用数据集沉淀评估样本 | [`docs/guides/datasets.md`](docs/guides/datasets.md) |
+| 管理应用的 API | [`docs/api/README.md`](docs/api/README.md) |
 | 排查问题 | [`docs/guides/troubleshooting.md`](docs/guides/troubleshooting.md) |
 | 校验上报数据 / 参考数据样例 | [`schemas/trace-span.schema.json`](schemas/trace-span.schema.json) · [`examples/traces/`](examples/traces/) |
 
@@ -54,7 +56,9 @@ AgentObs 是腾讯云的 Agent 可观测产品。它面向 Agent 研发、运维
 ├── examples/
 │   ├── traces/          # 脱敏数据样例（entry/agent/step/chat/tool）
 │   ├── python/          # 可运行 Python 接入示例
-│   └── go/              # 可运行 Go 接入示例
+│   ├── go/              # 可运行 Go 接入示例
+│   ├── java/            # Spring AI / AgentScope Java 接入示例
+│   └── agent-tools/     # OpenCode / OpenClaw 等本机 Agent 安装与验证
 ├── scripts/             # 构建与校验脚本
 ├── .github/             # CI 与 issue 模板
 └── docs/
@@ -62,7 +66,8 @@ AgentObs 是腾讯云的 Agent 可观测产品。它面向 Agent 研发、运维
     ├── getting-started/ # 快速接入、鉴权与权限
     ├── data-specs/      # Trace/Span 字段规范、指标口径
     ├── integrations/    # 各接入方式指南
-    └── guides/          # 查询分析、问题排查
+    ├── guides/          # 查询分析、问题排查
+    └── api/             # Agent 应用管理 API 参考
 ```
 
 ## 文档约定

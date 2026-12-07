@@ -3,7 +3,8 @@
 本目录提供两类内容：
 
 - `traces/`：脱敏后的 Span 数据样例（解析后的语义结构），可直接用于理解字段结构、测试解析逻辑、校验集成产物。
-- `python/` 与 `go/`：可运行的接入示例代码。
+- `python/`、`go/`、`java/`：可运行的接入示例代码。
+- `agent-tools/`：本机编码 Agent（OpenCode、OpenClaw 等）的安装与验证命令。
 
 ## 接入示例
 
@@ -13,7 +14,14 @@
 | `python/python-agent` | 无侵入探针（`agentobs-instrument`），覆盖 LangGraph Agent |
 | `python/openai-agents` | OpenAI Agents SDK，覆盖工具调用 |
 | `python/langfuse` | Langfuse 埋点 + OTLP 直传 |
+| `python/openai-sdk` | 原生 OpenAI SDK + Python 探针（无侵入） |
+| `python/agent-application` | Agent 应用管理 API 生命周期（创建/查询/修改/删除） |
+| `python/agentscope` | AgentScope Python SDK 接入骨架 |
 | `go/eino` | Eino SDK（ADK Agent），内置桩模型，离线可跑 |
+| `go/trpc-agent-go` | trpc-agent-go OTLP/HTTP 直传辅助片段 |
+| `java/spring-ai` | Spring AI SDK，Spring Boot 应用 |
+| `java/agentscope` | AgentScope Java SDK 接入骨架 |
+| `agent-tools` | OpenCode / OpenClaw 等本机 Agent 的安装与验证 |
 
 ## 数据样例说明
 
@@ -44,7 +52,10 @@ Python 探针和框架 SDK 不要同时启用。例如运行 `python/langchain` 
 3. 运行 `python/openai-agents`，验证 OpenAI Agents SDK 的专用插件。
 4. 运行 `python/langfuse`，验证已有 Langfuse 埋点通过 OTLP 直传。
 5. 运行 `go/eino`，验证 Go 语言 Eino SDK 的 ADK 链路（内置桩模型，无需模型 Key）。
-6. 最后用 `examples/traces/*.json` 对照 `schemas/trace-span.schema.json`，检查字段语义与机器可读契约。
+6. 运行 `python/openai-sdk`，验证原生 OpenAI SDK 通过 Python 探针采集。
+7. 运行 `python/agent-application`，验证 Agent 应用管理 API。
+8. 运行 `java/spring-ai`，验证 Spring AI SDK。
+9. 最后用 `examples/traces/*.json` 对照 `schemas/trace-span.schema.json`，检查字段语义与机器可读契约。
 
 ## 数据样例清单
 

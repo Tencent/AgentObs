@@ -61,10 +61,19 @@
 - [数据集](guides/datasets.md) — 创建、管理和复用评估数据
 - [AI 网关可观测最佳实践](guides/ai-gateway-best-practice.md)
 - [ClawPro 销售 Agent 可观测最佳实践](guides/clawpro-best-practice.md)
+- [AI 使用地图](guides/ai-usage-map.md) — AI 工具的任务路径、Demo、可运行示例
 - [问题排查手册](guides/troubleshooting.md)
+
+### API 参考（api）
+
+- [Agent 应用 API 总览](api/README.md) — 域名、公共参数、接口清单与 SDK 通用写法
+- [创建 Agent 应用](api/create-agent-application.md)
+- [获取 Agent 应用列表](api/describe-agent-applications.md)
+- [修改 Agent 应用](api/modify-agent-application.md)
+- [删除 Agent 应用](api/delete-agent-application.md)
 
 ### 机器可读契约（schemas 与 examples）
 
 - [Trace Span JSON Schema](../schemas/trace-span.schema.json) — 字段规范的机器可读契约
 - [数据样例](../examples/traces/) — 脱敏后的 entry/agent/step/chat/tool Span 样例
-- [可运行示例](../examples/) — Python 接入示例
+- [可运行示例](../examples/) — Python / Go / Java 接入示例

@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+- 新增官网动态与公告中的 2026-10 / 2026-09 功能更新条目。
+- 新增 AI 使用地图，集中展示任务路径、Demo 环境与可运行示例。
+- 新增 Agent 应用 API 参考（创建/查询/修改/删除）及 Python 生命周期示例。
+- 新增 OpenAI SDK、Spring AI、AgentScope Java 与 OpenCode/OpenClaw 接入示例。
+- 新增 AgentScope Python 接入骨架、trpc-agent-go 直传示例，并补充 DeepSeek Harness 安装验证命令。
+- 在 AGENTS.md 阅读顺序中补充 API 参考入口。
+
 ### Added
 - 新增 `docs/announcements.md`（动态与公告入口）与 AI 网关 / ClawPro 两篇最佳实践。
 - LangChain、OpenAI Agents 与 Python 探针示例升级为可触发工具调用的 ReAct 示例，并补充重复上报说明。
