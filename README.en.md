@@ -4,7 +4,7 @@
 
 [English](README.en.md) | [简体中文](README.md)
 
-Console: [Agent Observability console](https://console.cloud.tencent.com/cls/agent/observe).
+Entry points: [Agent Observability console](https://console.cloud.tencent.com/cls/agent/observe) | [Demo environment](https://clsdemo.qcloud.com/cls/agent/observe) (read-only demo data; no writes or configuration changes).
 
 ## What is this
 

@@ -11,6 +11,7 @@
 - 新增完整链路样例 `examples/traces/full-trace.json`（entry → agent → step → chat / tool），并纳入 CI。
 - `examples/README.md` 增加示例状态表（可运行 / 骨架 / 片段）与预期结果。
 - `java/spring-ai` 示例改为「可运行」：SDK 已发布到 Maven Central，补充模型 API Key 配置。
+- README 中英文版在控制台入口旁补充 Demo 环境链接。
 - `llms.txt` 与 `en/llms.txt` 增加事实速查块（控制台、API、字段、口径、成功标准）。
 - 快速接入文档增加本地结构校验步骤。
 - 新增官网动态与公告中的 2026-10 / 2026-09 功能更新条目。

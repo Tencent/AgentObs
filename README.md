@@ -4,7 +4,7 @@
 
 [English](README.en.md) | [简体中文](README.md)
 
-控制台入口：[Agent 可观测控制台](https://console.cloud.tencent.com/cls/agent/observe)。
+入口：[Agent 可观测控制台](https://console.cloud.tencent.com/cls/agent/observe) ｜ [Demo 环境](https://clsdemo.qcloud.com/cls/agent/observe)（只读演示数据，不能写入或改配置）。
 
 ## 这是什么
 
