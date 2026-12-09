@@ -8,7 +8,7 @@
 2. Create a Handler via `NewHandler`, then register it to ADK, Graph / Chain / Workflow, or global callbacks.
 3. With ADK, you must consume the event iterator fully for the Agent Span to end.
 4. Call `Shutdown` before process exit, with enough timeout for streaming callbacks.
-5. The built-in exporter uses OTLP/HTTP (protobuf, gzip) with HTTP Basic auth and a `topic_id` request header.
+5. The built-in exporter uses OTLP/HTTP (protobuf, gzip); API Key uses the `x-cls-apikey` header and SecretId/SecretKey uses HTTP Basic, both with a `topic_id` request header.
 
 ## Install and import
 
@@ -23,8 +23,9 @@ import agentobs "github.com/TencentCloud/tencentcloud-agentobs-sdk-eino-go"
 ## Environment variables
 
 ```bash
-export TENCENTCLOUD_SECRET_ID=<SecretId>
-export TENCENTCLOUD_SECRET_KEY=<SecretKey>
+export CLS_API_KEY=<ApiKey>            # recommended; or use SecretId/SecretKey below
+# export TENCENTCLOUD_SECRET_ID=<SecretId>
+# export TENCENTCLOUD_SECRET_KEY=<SecretKey>
 export CLS_DEFAULT_REGION=ap-guangzhou
 export CLS_TOPIC_ID=<TopicId>
 ```
@@ -33,7 +34,8 @@ export CLS_TOPIC_ID=<TopicId>
 |---|---|---|---|
 | Region | `CLS_DEFAULT_REGION` | Required when no custom Endpoint | Region, e.g. `ap-guangzhou` |
 | TopicID | `CLS_TOPIC_ID` | yes | Trace log topic ID, not application ID |
-| SecretID / SecretKey | `TENCENTCLOUD_SECRET_ID` / `TENCENTCLOUD_SECRET_KEY` | yes | HTTP Basic auth |
+| APIKey | `CLS_API_KEY` | one of two | Recommended, `x-cls-apikey` auth; takes precedence over SecretID/SecretKey |
+| SecretID / SecretKey | `TENCENTCLOUD_SECRET_ID` / `TENCENTCLOUD_SECRET_KEY` | one of two | HTTP Basic auth |
 | Endpoint | none | no | Custom reporting address; appends `/v1/traces` when no path |
 | Intranet | none | no | `true` to use the private-network domain |
 | CrossRegion | none | no | Target region for cross-region reporting |
@@ -169,7 +171,7 @@ Runnable example: [`examples/go/eino`](../../../examples/go/eino) (built-in stub
 
 | Symptom | Fix |
 |---|---|
-| `NewHandler` returns topic ID / credentials / region required | Provide `CLS_TOPIC_ID`, `TENCENTCLOUD_SECRET_ID/KEY`; provide `CLS_DEFAULT_REGION` when no custom Endpoint |
+| `NewHandler` returns topic ID / credentials / region required | Provide `CLS_TOPIC_ID` and `CLS_API_KEY` (or `TENCENTCLOUD_SECRET_ID/KEY`); provide `CLS_DEFAULT_REGION` when no custom Endpoint |
 | No Trace in console | Confirm Handler registered, region matches, topic is a log topic not an app ID, credentials have write permission, network reachable, event iterator consumed, `EndTrace` called, `Shutdown`/`Flush` called |
 | Only some conversations have traces | Check `SampleRate` in `(0,1)`; observe `sampled_out_spans` or `queue_full_spans` |
 | Missing input/output or tool args | Check `DisableContentCapture` and `MaskFunc` |

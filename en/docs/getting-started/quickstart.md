@@ -5,7 +5,7 @@
 ## Key takeaways
 
 1. Integration methods fall into five groups by target: local coding agents use **onesuite-pilot**; DeepSeek Harness uses the **DSH plugin**; Python frameworks and model SDKs prefer the **Python agent**, others use **framework SDKs**; apps already instrumented with Langfuse use **Langfuse SDK + OTLP direct export**; cloud products use **cloud-product-side delivery**.
-2. All integrations require creating an "Application" first to obtain the Trace log topic; the minimum reporting permission is `cls:pushLog` on the target topic. Prefer an **API Key** (`CLS_API_KEY`): the Python agent and all six framework SDKs support it and it outranks SecretId/SecretKey; the local agent collector (onesuite-pilot) still uses SecretId/SecretKey.
+2. All integrations require creating an "Application" first to obtain the Trace log topic; the minimum reporting permission is `cls:pushLog` on the target topic. Prefer an **API Key** (`CLS_API_KEY`): onesuite-pilot, the Python agent, all six framework SDKs, DSH and Pi support it, and it outranks SecretId/SecretKey.
 3. Integration is complete not when "installation succeeds", but when **a structurally complete Trace appears in the console**.
 4. Short-lived processes must call `shutdown()` / `flush()` before exit, or the final batch is lost.
 
@@ -26,8 +26,8 @@ Check in order; stop at the first match:
 
 | Method | Target | Install | Credentials | Anonymous | STS | Region/private variable |
 |---|---|---|---|---|---|---|
-| onesuite-pilot | Local coding agents | `installer.sh` / `installer.ps1` (v1.2.12) | SecretId/SecretKey | ✅ `--cls-uin` | ❌ | `--cls-endpoint` |
-| onesuite-pilot (container) | Coding agents in TKE | console-generated container config | SecretId/SecretKey | ❌ | ❌ | `--cls-endpoint` |
+| onesuite-pilot | Local coding agents | `installer.sh` / `installer.ps1` (v1.2.12) | API Key or SecretId/SecretKey | ✅ `--cls-uin` | ❌ | `--cls-endpoint` |
+| onesuite-pilot (container) | Coding agents in TKE | console-generated container config | API Key or SecretId/SecretKey | ✅ `--cls-uin` | ❌ | `--cls-endpoint` |
 | DSH plugin | DeepSeek Harness CLI | `dsh plugin add tencentcloud-agentobs-sdk-dsh` (0.1.1) | API Key or SecretId/SecretKey | ✅ `CLS_UIN` | ❌ | `CLS_ENDPOINT` |
 | Python agent | Python frameworks & model SDKs | `pip install tencentcloud-agentobs-python-agent` | API Key or SecretId/SecretKey | ❌ | ❌ | `CLS_REGION` / `CLS_NETWORK` |
 | AgentScope Python | AgentScope v1/v2 | `pip install tencentcloud-agentobs-sdk-agentscope` (0.1.6) | API Key or SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
@@ -76,6 +76,15 @@ Find the integration target in the table, then choose the method. If a framework
 2. Run `installer.sh` (macOS/Linux) or `installer.ps1` (Windows), passing credentials via environment variables or arguments.
 3. **Fully restart the IDE / CLI** (Claude Code needs a new terminal), start a new session and send two messages.
 4. After about 1 minute, run `onesuite-pilot status` and confirm "reporting normal"; on failure, run `onesuite-pilot doctor`.
+
+```bash
+curl -fsSL https://onesuite-pilot-1254077820.cos.ap-shanghai.myqcloud.com/onesuite-pilot/installer.sh | bash -s -- install \
+  --cls-endpoint '<region>.cls.tencentcs.com' \
+  --cls-topic-id '<TopicId>' \
+  --cls-api-key  '<ApiKey>'
+```
+
+On Windows use `-ClsApiKey`; alternatively use `--cls-secret-id` / `--cls-secret-key`, or `--cls-uin` for anonymous writes. When several credentials are passed, precedence is `API Key > SecretId/SecretKey > UIN`.
 
 > `--agents` must use ids from `agents.d` (e.g. `codebuddy`, `claude-code`, `pi-coding-agent`); a wrong value does not error but nothing is enabled.
 
@@ -193,7 +202,7 @@ An API Key is the recommended long-lived credential: create it on the applicatio
 | DSH plugin | `tencentcloud-agentobs-sdk-dsh` 0.1.1 | `CLS_API_KEY` | `CLS_TOPIC_ID` / `CLS_ENDPOINT` |
 | Pi SDK | `tencentcloud-agentobs-sdk-pi` 0.1.1 | `CLS_API_KEY` | `CLS_TOPIC_ID` / `CLS_ENDPOINT` |
 
-> onesuite-pilot (the local coding-agent collector) still uses SecretId/SecretKey or UIN anonymous upload, and does not read `CLS_API_KEY`.
+> onesuite-pilot (v1.2.12) does not read the `CLS_API_KEY` environment variable; pass the key with the install argument `--cls-api-key` / `-ClsApiKey`, which is written to `flushers.cls.apiKey` in the config file (see section 3).
 
 ### 9.1 Python agent
 

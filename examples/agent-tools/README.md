@@ -20,6 +20,13 @@
 在控制台「快速接入」选择 Agent 工具，复制安装命令后执行：
 
 ```bash
+# API Key 方式（推荐）
+./installer.sh \
+  --agents 'opencode,openclaw' \
+  --cls-api-key '<ApiKey>' \
+  --cls-endpoint 'ap-guangzhou.cls.tencentcs.com' \
+  --cls-topic-id '<TopicId>'
+
 # SecretId/SecretKey 方式
 ./installer.sh \
   --agents 'opencode,openclaw' \

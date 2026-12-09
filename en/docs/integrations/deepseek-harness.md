@@ -102,7 +102,8 @@ Do not commit config files containing credentials to a code repository.
 |---|---|---|---|
 | `endpoint` | `CLS_ENDPOINT` | — | Public `{region}.cls.tencentcs.com`, private `{region}.cls.tencentyun.com` |
 | `topicId` | `CLS_TOPIC_ID` | — | Trace log topic ID |
-| `secretId` / `secretKey` | `CLS_SECRET_ID` / `CLS_SECRET_KEY` | — | Strong auth; both required together |
+| `apiKey` | `CLS_API_KEY` | — | Recommended; when set, SecretId/SecretKey are ignored |
+| `secretId` / `secretKey` | `CLS_SECRET_ID` / `CLS_SECRET_KEY` | — | Used when no API Key is set; both required together |
 | `uin` | `CLS_UIN` | — | Weak auth, digits-only, exclusive with strong auth |
 | `serviceName` | `CLS_SERVICE_NAME` | `deepseek-harness` | Writes `service.name` |
 | `captureContent` | `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` | `true` | When off, only structure, latency, tokens kept |

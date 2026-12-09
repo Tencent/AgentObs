@@ -5,7 +5,7 @@
 ## 核心结论
 
 1. 接入方式按对象分五类：本机 Coding Agent 走 **onesuite-pilot**；DeepSeek Harness 走 **DSH 插件**；Python 框架与模型 SDK 优先走 **Python 探针**，其余走 **框架 SDK**；已用 Langfuse 埋点的应用走 **Langfuse SDK + OTLP 直传**；云产品走 **云产品侧投递**。
-2. 所有接入都需要先创建「应用」，取得 Trace 日志主题；上报所需最小权限为目标主题的 `cls:pushLog`。凭证优先用 **API Key**（`CLS_API_KEY`）：Python 探针与 6 个框架 SDK 均支持，且优先级高于 SecretId/SecretKey；本机 Agent 采集器（onesuite-pilot）仍用 SecretId/SecretKey。
+2. 所有接入都需要先创建「应用」，取得 Trace 日志主题；上报所需最小权限为目标主题的 `cls:pushLog`。凭证优先用 **API Key**（`CLS_API_KEY`）：onesuite-pilot、Python 探针、6 个框架 SDK、DSH 与 Pi 均支持，且优先级高于 SecretId/SecretKey。
 3. 接入完成的标准不是「安装成功」，而是**在控制台查到一条结构完整的 Trace**。
 4. 短生命周期进程退出前必须调用 `shutdown()` / `flush()`，否则最后一批数据会丢失。
 
@@ -26,8 +26,8 @@
 
 | 接入方式 | 适用对象 | 安装方式 | 凭证 | 匿名写入 | STS | 地域/内网变量 |
 |---|---|---|---|---|---|---|
-| onesuite-pilot | 本机编码 Agent | `installer.sh` / `installer.ps1`（v1.2.12） | SecretId/SecretKey | ✅ `--cls-uin` | ❌ | `--cls-endpoint` |
-| onesuite-pilot（容器） | TKE 容器环境的编码 Agent | 控制台生成容器安装配置 | SecretId/SecretKey | ❌ | ❌ | `--cls-endpoint` |
+| onesuite-pilot | 本机编码 Agent | `installer.sh` / `installer.ps1`（v1.2.12） | API Key 或 SecretId/SecretKey | ✅ `--cls-uin` | ❌ | `--cls-endpoint` |
+| onesuite-pilot（容器） | TKE 容器环境的编码 Agent | 控制台生成容器安装配置 | API Key 或 SecretId/SecretKey | ✅ `--cls-uin` | ❌ | `--cls-endpoint` |
 | DSH 插件 | DeepSeek Harness CLI | `dsh plugin add tencentcloud-agentobs-sdk-dsh`（0.1.1） | API Key 或 SecretId/SecretKey | ✅ `CLS_UIN` | ❌ | `CLS_ENDPOINT` |
 | Python 探针 | Python 框架与模型 SDK | `pip install tencentcloud-agentobs-python-agent` | API Key 或 SecretId/SecretKey | ❌ | ❌ | `CLS_REGION` / `CLS_NETWORK` |
 | AgentScope Python | AgentScope v1/v2 | `pip install tencentcloud-agentobs-sdk-agentscope`（0.1.6） | API Key 或 SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
@@ -76,6 +76,15 @@
 2. 执行 `installer.sh`（macOS/Linux）或 `installer.ps1`（Windows），通过环境变量或参数传入凭证。
 3. **完全重启 IDE / CLI**（Claude Code 需新开终端），新建会话发两条消息。
 4. 等待约 1 分钟后执行 `onesuite-pilot status` 确认「上报正常」，异常时执行 `onesuite-pilot doctor`。
+
+```bash
+curl -fsSL https://onesuite-pilot-1254077820.cos.ap-shanghai.myqcloud.com/onesuite-pilot/installer.sh | bash -s -- install \
+  --cls-endpoint '<region>.cls.tencentcs.com' \
+  --cls-topic-id '<TopicId>' \
+  --cls-api-key  '<ApiKey>'
+```
+
+Windows 用 `-ClsApiKey`；也可改用 `--cls-secret-id` / `--cls-secret-key`，或 `--cls-uin` 匿名写入。多种凭证同时传入时按 `API Key > SecretId/SecretKey > UIN` 生效。
 
 > `--agents` 必须写 `agents.d` 中的 id（如 `codebuddy`、`claude-code`、`pi-coding-agent`），填错不报错但不会启用。
 
@@ -147,8 +156,7 @@ dsh plugin --profile web add tencentcloud-agentobs-sdk-dsh
 ```bash
 export CLS_ENDPOINT='ap-guangzhou.cls.tencentcs.com'
 export CLS_TOPIC_ID='<TopicId>'
-export CLS_SECRET_ID='<SecretId>'
-export CLS_SECRET_KEY='<SecretKey>'
+export CLS_API_KEY='<ApiKey>'   # 推荐；或改用 CLS_SECRET_ID / CLS_SECRET_KEY
 ```
 
 安装后重启 DSH，确认日志出现 `[cls-dsh] loaded`。详细说明见 [`docs/integrations/deepseek-harness.md`](../integrations/deepseek-harness.md)。
@@ -194,7 +202,7 @@ API Key 是推荐的长期凭证：在控制台的应用接入页创建，只能
 | DSH 插件 | `tencentcloud-agentobs-sdk-dsh` 0.1.1 | `CLS_API_KEY` | `CLS_TOPIC_ID` / `CLS_ENDPOINT` |
 | Pi SDK | `tencentcloud-agentobs-sdk-pi` 0.1.1 | `CLS_API_KEY` | `CLS_TOPIC_ID` / `CLS_ENDPOINT` |
 
-> onesuite-pilot（本机 Coding Agent 采集器）目前仍用 SecretId/SecretKey 或 UIN 匿名写入，不读 `CLS_API_KEY`。
+> onesuite-pilot（v1.2.12）不读 `CLS_API_KEY` 环境变量，而是用安装参数 `--cls-api-key` / `-ClsApiKey` 传入，写入配置文件 `flushers.cls.apiKey`，见第 3 节。
 
 ### 9.1 Python 探针
 

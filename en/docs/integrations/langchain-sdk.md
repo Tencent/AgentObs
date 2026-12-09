@@ -58,8 +58,9 @@ from tencentcloud_agentobs_sdk_langchain import setup, CLSConfig
 setup(CLSConfig(
     endpoint=os.environ["CLS_ENDPOINT"],
     topic_id=os.environ["CLS_TOPIC_ID"],
-    secret_id=os.environ["CLS_SECRET_ID"],
-    secret_key=os.environ["CLS_SECRET_KEY"],
+    api_key=os.environ.get("CLS_API_KEY"),      # falls back to SecretId/SecretKey when empty
+    secret_id=os.environ.get("CLS_SECRET_ID"),
+    secret_key=os.environ.get("CLS_SECRET_KEY"),
     service_name="my-langchain-app",
     content_mode="truncate",
 ))
@@ -69,7 +70,8 @@ setup(CLSConfig(
 |---|---|---|---|
 | endpoint | `CLS_ENDPOINT` | none | Region endpoint domain, required |
 | topic_id | `CLS_TOPIC_ID` | none | Trace topic ID, required |
-| secret_id / secret_key | `CLS_SECRET_ID` / `CLS_SECRET_KEY` | none | Required |
+| api_key | `CLS_API_KEY` | none | Recommended; when set, secret_id / secret_key are ignored |
+| secret_id / secret_key | `CLS_SECRET_ID` / `CLS_SECRET_KEY` | none | Used when api_key is empty |
 | service_name | `CLS_SERVICE_NAME` / `OTEL_SERVICE_NAME` | `langchain-app` | Service name |
 | content_mode | `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` | `full` | `full` / `truncate` / `off` |
 | batch_size | `CLS_BATCH_SIZE` | `32` | Spans per batch, 1–1000 |

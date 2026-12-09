@@ -33,8 +33,7 @@ pip install tencentcloud-agentobs-sdk-langchain
 
 ```python
 import os
-os.environ["CLS_SECRET_ID"] = "<SecretId>"
-os.environ["CLS_SECRET_KEY"] = "<SecretKey>"
+os.environ["CLS_API_KEY"] = "<ApiKey>"  # recommended; or CLS_SECRET_ID / CLS_SECRET_KEY
 os.environ["CLS_ENDPOINT"] = "ap-guangzhou.cls.tencentcs.com"
 os.environ["CLS_TOPIC_ID"] = "<TopicId>"
 
@@ -57,8 +56,7 @@ pip install tencentcloud-agentobs-sdk-openai-agent
 
 ```python
 import os
-os.environ["CLS_SECRET_ID"] = "<SecretId>"
-os.environ["CLS_SECRET_KEY"] = "<SecretKey>"
+os.environ["CLS_API_KEY"] = "<ApiKey>"  # recommended; or CLS_SECRET_ID / CLS_SECRET_KEY
 os.environ["CLS_ENDPOINT"] = "ap-guangzhou.cls.tencentcs.com"
 os.environ["CLS_TOPIC_ID"] = "<TopicId>"
 
@@ -80,8 +78,7 @@ pip install tencentcloud-agentobs-sdk-agentscope
 
 ```python
 import os
-os.environ["CLS_SECRET_ID"] = "<SecretId>"
-os.environ["CLS_SECRET_KEY"] = "<SecretKey>"
+os.environ["CLS_API_KEY"] = "<ApiKey>"  # recommended; or CLS_SECRET_ID / CLS_SECRET_KEY
 os.environ["CLS_ENDPOINT"] = "ap-guangzhou.cls.tencentcs.com"
 os.environ["CLS_TOPIC_ID"] = "<TopicId>"
 

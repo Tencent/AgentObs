@@ -12,8 +12,9 @@ pip install -r requirements.txt
 
 export CLS_ENDPOINT='ap-guangzhou.cls.tencentcs.com'
 export CLS_TOPIC_ID='<TopicId>'
-export CLS_SECRET_ID='<SecretId>'
-export CLS_SECRET_KEY='<SecretKey>'
+export CLS_API_KEY='<ApiKey>'           # 推荐；也可改用下面两行
+# export CLS_SECRET_ID='<SecretId>'
+# export CLS_SECRET_KEY='<SecretKey>'
 export OPENAI_API_KEY='<OpenAiApiKey>'
 export OPENAI_MODEL='gpt-4o-mini'
 

@@ -171,7 +171,7 @@ callbacks.AppendGlobalHandlers(handler)
 
 | 现象 | 处理 |
 |---|---|
-| `NewHandler` 返回 topic ID / credentials / region required | 补齐 `CLS_TOPIC_ID`、`TENCENTCLOUD_SECRET_ID/KEY`，未自定义 Endpoint 时补 `CLS_DEFAULT_REGION` |
+| `NewHandler` 返回 topic ID / credentials / region required | 补齐 `CLS_TOPIC_ID` 与 `CLS_API_KEY`（或 `TENCENTCLOUD_SECRET_ID/KEY`），未自定义 Endpoint 时补 `CLS_DEFAULT_REGION` |
 | 控制台无 Trace | 确认注册了 Handler、地域一致、主题是日志主题而非应用 ID、凭证有写权限、网络可访问接入点、事件迭代器消费完、已 `EndTrace`、已 `Shutdown`/`Flush` |
 | 只有部分对话的 Trace | 检查 `SampleRate` 是否在 `(0,1)`；观察 `sampled_out_spans` 或 `queue_full_spans` |
 | 缺输入输出或工具参数 | 检查 `DisableContentCapture` 和 `MaskFunc` |

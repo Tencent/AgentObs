@@ -21,8 +21,9 @@
 ```bash
 export CLS_ENDPOINT=ap-guangzhou.cls.tencentcs.com
 export CLS_TOPIC_ID=<TopicId>
-export CLS_SECRET_ID=<SecretId>
-export CLS_SECRET_KEY=<SecretKey>
+export CLS_API_KEY=<ApiKey>             # 推荐；设置后忽略 SecretId/SecretKey
+# export CLS_SECRET_ID=<SecretId>
+# export CLS_SECRET_KEY=<SecretKey>
 ```
 
 ## 接入代码

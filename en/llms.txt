@@ -10,7 +10,7 @@
 - **Data model**: one log record = one Span; `traceID` / `spanID` / `parentSpanID` are top-level, while `attribute` / `resource` are JSON strings in raw logs and must be decoded first.
 - **Span kinds**: `entry` / `session` / `agent` / `step` / `chat` / `tool` / `chain` / `retriever` / `rerank`.
 - **Three metric rules**: requests are de-duplicated by Root Span (`parentSpanID` empty); tokens count only `chat` Spans and de-duplicate by `spanID`; session attribution uses the Root Span's `gen_ai.session.id`.
-- **Credentials**: prefer the API Key `CLS_API_KEY` (supported by the Python agent, every framework SDK, DSH and Pi, and it outranks SecretId/SecretKey); onesuite-pilot uses `--cls-secret-id` / `--cls-secret-key`, or `--cls-uin` / `CLS_UIN` for anonymous writes.
+- **Credentials**: prefer the API Key `CLS_API_KEY` (supported by the Python agent, every framework SDK, DSH and Pi, and it outranks SecretId/SecretKey); onesuite-pilot takes the install argument `--cls-api-key` (recommended), or `--cls-secret-id` / `--cls-secret-key`, or `--cls-uin` for anonymous writes.
 - **Common env vars**: SDK paths use `CLS_TOPIC_ID` / `CLS_ENDPOINT`; the Python agent uses `CLS_TRACE_TOPIC_ID` / `CLS_REGION`; Go paths use `CLS_TOPIC_ID` / `CLS_DEFAULT_REGION`.
 - **Success criterion**: the Trace is visible in the console and `python scripts/validate-trace.py <exported JSON>` returns PASS.
 - **Common mistake**: enabling the Python agent and a framework SDK, or onesuite-pilot and the DSH plugin, on the same instance causes duplicate Traces.

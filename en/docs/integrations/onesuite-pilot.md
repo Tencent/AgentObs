@@ -34,12 +34,17 @@ Agent tools exposed on the page and `--agents` values:
 3. Pass credentials via args or environment variables:
 
 ```bash
+# API Key (recommended)
+--cls-api-key '<ApiKey>' --cls-endpoint 'ap-guangzhou.cls.tencentcs.com' --cls-topic-id '<TopicId>'
+
 # SecretId/SecretKey
 --cls-secret-id '<SecretId>' --cls-secret-key '<SecretKey>' --cls-endpoint 'ap-guangzhou.cls.tencentcs.com' --cls-topic-id '<TopicId>'
 
 # anonymous upload (topic needs anonymous upload enabled)
 --cls-uin '<UIN>' --cls-endpoint 'ap-guangzhou.cls.tencentcs.com' --cls-topic-id '<TopicId>'
 ```
+
+On Windows PowerShell the equivalents are `-ClsApiKey` / `-ClsSecretId` / `-ClsSecretKey` / `-ClsUin`. When several credentials are passed, precedence is `API Key > SecretId/SecretKey > UIN`. Existing installs need no reinstall: in `~/.onesuite-pilot/config.json`, replace `secretId` / `secretKey` (or `uin`) under `flushers.cls` with `"apiKey": "<ApiKey>"`, then run `onesuite-pilot restart`.
 
 4. Fully restart the IDE / CLI, start a new session and send two messages, then run `onesuite-pilot status` after about 1 minute.
 

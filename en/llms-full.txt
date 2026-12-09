@@ -1335,7 +1335,7 @@ Session level: first input = the input of the Trace with the earliest Root `star
 ## Key takeaways
 
 1. Integration methods fall into five groups by target: local coding agents use **onesuite-pilot**; DeepSeek Harness uses the **DSH plugin**; Python frameworks and model SDKs prefer the **Python agent**, others use **framework SDKs**; apps already instrumented with Langfuse use **Langfuse SDK + OTLP direct export**; cloud products use **cloud-product-side delivery**.
-2. All integrations require creating an "Application" first to obtain the Trace log topic; the minimum reporting permission is `cls:pushLog` on the target topic. Prefer an **API Key** (`CLS_API_KEY`): the Python agent and all six framework SDKs support it and it outranks SecretId/SecretKey; the local agent collector (onesuite-pilot) still uses SecretId/SecretKey.
+2. All integrations require creating an "Application" first to obtain the Trace log topic; the minimum reporting permission is `cls:pushLog` on the target topic. Prefer an **API Key** (`CLS_API_KEY`): onesuite-pilot, the Python agent, all six framework SDKs, DSH and Pi support it, and it outranks SecretId/SecretKey.
 3. Integration is complete not when "installation succeeds", but when **a structurally complete Trace appears in the console**.
 4. Short-lived processes must call `shutdown()` / `flush()` before exit, or the final batch is lost.
 
@@ -1356,8 +1356,8 @@ Check in order; stop at the first match:
 
 | Method | Target | Install | Credentials | Anonymous | STS | Region/private variable |
 |---|---|---|---|---|---|---|
-| onesuite-pilot | Local coding agents | `installer.sh` / `installer.ps1` (v1.2.12) | SecretId/SecretKey | ✅ `--cls-uin` | ❌ | `--cls-endpoint` |
-| onesuite-pilot (container) | Coding agents in TKE | console-generated container config | SecretId/SecretKey | ❌ | ❌ | `--cls-endpoint` |
+| onesuite-pilot | Local coding agents | `installer.sh` / `installer.ps1` (v1.2.12) | API Key or SecretId/SecretKey | ✅ `--cls-uin` | ❌ | `--cls-endpoint` |
+| onesuite-pilot (container) | Coding agents in TKE | console-generated container config | API Key or SecretId/SecretKey | ✅ `--cls-uin` | ❌ | `--cls-endpoint` |
 | DSH plugin | DeepSeek Harness CLI | `dsh plugin add tencentcloud-agentobs-sdk-dsh` (0.1.1) | API Key or SecretId/SecretKey | ✅ `CLS_UIN` | ❌ | `CLS_ENDPOINT` |
 | Python agent | Python frameworks & model SDKs | `pip install tencentcloud-agentobs-python-agent` | API Key or SecretId/SecretKey | ❌ | ❌ | `CLS_REGION` / `CLS_NETWORK` |
 | AgentScope Python | AgentScope v1/v2 | `pip install tencentcloud-agentobs-sdk-agentscope` (0.1.6) | API Key or SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
@@ -1406,6 +1406,15 @@ Find the integration target in the table, then choose the method. If a framework
 2. Run `installer.sh` (macOS/Linux) or `installer.ps1` (Windows), passing credentials via environment variables or arguments.
 3. **Fully restart the IDE / CLI** (Claude Code needs a new terminal), start a new session and send two messages.
 4. After about 1 minute, run `onesuite-pilot status` and confirm "reporting normal"; on failure, run `onesuite-pilot doctor`.
+
+```bash
+curl -fsSL https://onesuite-pilot-1254077820.cos.ap-shanghai.myqcloud.com/onesuite-pilot/installer.sh | bash -s -- install \
+  --cls-endpoint '<region>.cls.tencentcs.com' \
+  --cls-topic-id '<TopicId>' \
+  --cls-api-key  '<ApiKey>'
+```
+
+On Windows use `-ClsApiKey`; alternatively use `--cls-secret-id` / `--cls-secret-key`, or `--cls-uin` for anonymous writes. When several credentials are passed, precedence is `API Key > SecretId/SecretKey > UIN`.
 
 > `--agents` must use ids from `agents.d` (e.g. `codebuddy`, `claude-code`, `pi-coding-agent`); a wrong value does not error but nothing is enabled.
 
@@ -1523,7 +1532,7 @@ An API Key is the recommended long-lived credential: create it on the applicatio
 | DSH plugin | `tencentcloud-agentobs-sdk-dsh` 0.1.1 | `CLS_API_KEY` | `CLS_TOPIC_ID` / `CLS_ENDPOINT` |
 | Pi SDK | `tencentcloud-agentobs-sdk-pi` 0.1.1 | `CLS_API_KEY` | `CLS_TOPIC_ID` / `CLS_ENDPOINT` |
 
-> onesuite-pilot (the local coding-agent collector) still uses SecretId/SecretKey or UIN anonymous upload, and does not read `CLS_API_KEY`.
+> onesuite-pilot (v1.2.12) does not read the `CLS_API_KEY` environment variable; pass the key with the install argument `--cls-api-key` / `-ClsApiKey`, which is written to `flushers.cls.apiKey` in the config file (see section 3).
 
 ### 9.1 Python agent
 
@@ -1619,7 +1628,7 @@ See [`docs/integrations/cloud-gateways.md`](../integrations/cloud-gateways.md).
 
 ## Key takeaways
 
-1. **API Key (`CLS_API_KEY`) is the recommended credential**: the Python agent, every framework SDK, the DSH plugin and the Pi SDK all support it, and it takes precedence over SecretId/SecretKey. onesuite-pilot uses **SecretId/SecretKey** and can fall back to **anonymous upload (UIN)**; the Langfuse SDK supports **STS temporary credentials**.
+1. **API Key (`CLS_API_KEY`) is the recommended credential**: onesuite-pilot, the Python agent, every framework SDK, the DSH plugin and the Pi SDK all support it, and it takes precedence over SecretId/SecretKey. onesuite-pilot, DSH and Pi can also use **anonymous upload (UIN)**; the Langfuse SDK supports **STS temporary credentials**.
 2. The minimum permission required to report is `cls:pushLog` on the target log topic; use a CAM sub-account key authorized only on that topic, not a root-account key.
 3. Anonymous upload requires the log topic to have "anonymous upload" enabled; once enabled, any client holding the UIN can write to the topic. Use only on trusted networks.
 4. Region/private-network variable names are not unified across methods; copying another SDK's variable names is the most common configuration error.
@@ -1628,7 +1637,7 @@ See [`docs/integrations/cloud-gateways.md`](../integrations/cloud-gateways.md).
 
 | Integration target | SecretId/SecretKey | API Key | Anonymous upload (UIN) | STS temporary | Default |
 |---|---|---|---|---|---|
-| Agent tools (onesuite-pilot) | ✅ | ❌ | ✅ | ❌ | SecretId/SecretKey |
+| Agent tools (onesuite-pilot) | ✅ | ✅ | ✅ | ❌ | API Key |
 | DeepSeek Harness | ✅ | ✅ | ✅ | ❌ | API Key |
 | Python agent | ✅ | ✅ | ❌ | ❌ | API Key |
 | AgentScope (Python/Java) | ✅ | ✅ | ❌ | ❌ | API Key |
@@ -1643,7 +1652,7 @@ See [`docs/integrations/cloud-gateways.md`](../integrations/cloud-gateways.md).
 
 | Method | API Key | SecretId | SecretKey | UIN | Token |
 |---|---|---|---|---|---|
-| onesuite-pilot install args | none | `--cls-secret-id` / `-ClsSecretId` | `--cls-secret-key` / `-ClsSecretKey` | `--cls-uin` / `-ClsUin` | none |
+| onesuite-pilot install args | `--cls-api-key` / `-ClsApiKey` | `--cls-secret-id` / `-ClsSecretId` | `--cls-secret-key` / `-ClsSecretKey` | `--cls-uin` / `-ClsUin` | none |
 | DSH plugin | `CLS_API_KEY` | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | `CLS_UIN` | none |
 | Pi SDK | `CLS_API_KEY` | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | `CLS_UIN` | none |
 | Python agent | `CLS_API_KEY` | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | none | none |
@@ -1772,12 +1781,17 @@ Agent tools exposed on the page and `--agents` values:
 3. Pass credentials via args or environment variables:
 
 ```bash
+# API Key (recommended)
+--cls-api-key '<ApiKey>' --cls-endpoint 'ap-guangzhou.cls.tencentcs.com' --cls-topic-id '<TopicId>'
+
 # SecretId/SecretKey
 --cls-secret-id '<SecretId>' --cls-secret-key '<SecretKey>' --cls-endpoint 'ap-guangzhou.cls.tencentcs.com' --cls-topic-id '<TopicId>'
 
 # anonymous upload (topic needs anonymous upload enabled)
 --cls-uin '<UIN>' --cls-endpoint 'ap-guangzhou.cls.tencentcs.com' --cls-topic-id '<TopicId>'
 ```
+
+On Windows PowerShell the equivalents are `-ClsApiKey` / `-ClsSecretId` / `-ClsSecretKey` / `-ClsUin`. When several credentials are passed, precedence is `API Key > SecretId/SecretKey > UIN`. Existing installs need no reinstall: in `~/.onesuite-pilot/config.json`, replace `secretId` / `secretKey` (or `uin`) under `flushers.cls` with `"apiKey": "<ApiKey>"`, then run `onesuite-pilot restart`.
 
 4. Fully restart the IDE / CLI, start a new session and send two messages, then run `onesuite-pilot status` after about 1 minute.
 
@@ -1845,8 +1859,7 @@ Writing the target topic requires `cls:pushLog`. Use a CAM sub-account key autho
 curl -fsSL https://onesuite-pilot-1254077820.cos.ap-shanghai.myqcloud.com/onesuite-pilot/installer.sh | bash -s -- install \
   --cls-endpoint  "<region>.cls.tencentyun.com" \
   --cls-topic-id  "<TopicId>" \
-  --cls-secret-id "<SecretId>" \
-  --cls-secret-key "<SecretKey>" \
+  --cls-api-key   "<ApiKey>" \
   --user-id       "<UserId>" \
   --agents        opencode
 ```
@@ -1855,6 +1868,7 @@ curl -fsSL https://onesuite-pilot-1254077820.cos.ap-shanghai.myqcloud.com/onesui
 |---|---|---|
 | `--cls-endpoint` | yes | Region endpoint domain |
 | `--cls-topic-id` | yes | Log topic ID |
+| `--cls-api-key` | required for API Key auth | API Key auth (recommended, highest precedence) |
 | `--cls-secret-id` / `--cls-secret-key` | required for strong auth | Least-privilege key |
 | `--cls-uin` | required for weak auth | Account UIN; topic anonymous upload enabled |
 | `--user-id` | no | Writes `gen_ai.user.id`, primary user-aggregation dimension |
@@ -1891,7 +1905,9 @@ install_pilot() {
     --user-id      "${ONESUITE_PILOT_USER_ID}"
     --agents opencode --lang en
   )
-  if [ -n "${ONESUITE_PILOT_CLS_SECRET_ID:-}" ]; then
+  if [ -n "${ONESUITE_PILOT_CLS_API_KEY:-}" ]; then
+    args+=(--cls-api-key "${ONESUITE_PILOT_CLS_API_KEY}")
+  elif [ -n "${ONESUITE_PILOT_CLS_SECRET_ID:-}" ]; then
     args+=(--cls-secret-id "${ONESUITE_PILOT_CLS_SECRET_ID}")
     args+=(--cls-secret-key "${ONESUITE_PILOT_CLS_SECRET_KEY}")
   else
@@ -1928,8 +1944,7 @@ Kubernetes Secret:
 
 ```bash
 kubectl -n <Namespace> create secret generic cls-credential \
-  --from-literal=secretId='<SecretId>' \
-  --from-literal=secretKey='<SecretKey>'
+  --from-literal=apiKey='<ApiKey>'
 ```
 
 Deployment environment variables:
@@ -1942,17 +1957,14 @@ env:
     value: "<TopicId>"
   - name: ONESUITE_PILOT_USER_ID
     value: "<UserId>"
-  - name: ONESUITE_PILOT_CLS_SECRET_ID
+  - name: ONESUITE_PILOT_CLS_API_KEY
     valueFrom:
       secretKeyRef:
         name: cls-credential
-        key: secretId
-  - name: ONESUITE_PILOT_CLS_SECRET_KEY
-    valueFrom:
-      secretKeyRef:
-        name: cls-credential
-        key: secretKey
+        key: apiKey
 ```
+
+To use SecretId/SecretKey instead, store `secretId` / `secretKey` in the Secret and inject `ONESUITE_PILOT_CLS_SECRET_ID` / `ONESUITE_PILOT_CLS_SECRET_KEY`; if neither is set, the script falls back to `ONESUITE_PILOT_CLS_UIN` anonymous writes.
 
 ## Image integration (image change)
 
@@ -2028,6 +2040,7 @@ kubectl -n <Namespace> exec <Pod> -- \
 
 | Version | Type | Description |
 |---|---|---|
+| v1.2.12 | Current, feature | Adds API Key reporting: install argument `--cls-api-key` / `-ClsApiKey`, config field `flushers.cls.apiKey`, precedence API Key > SecretId/SecretKey > UIN; refreshing the installer upgrades to this version |
 | v1.2.11 | Feature, fix | Fixed DeepSeek Harness 0.2.x capture; added failed attempts, retries, whole-round failure, tool errors, latency, and TTFT; Spans add `cls.schema.version=v1.0.0` |
 | v1.2.10 | Feature, optimization | Added OpenCode v2; optimized flush logic, fixed some child Span association mismatches |
 | v1.2.9 | Fix | Fixed OpenClaw Span assembly and session Hook capture |
@@ -2243,8 +2256,7 @@ pip install tencentcloud-agentobs-sdk-langchain
 
 ```python
 import os
-os.environ["CLS_SECRET_ID"] = "<SecretId>"
-os.environ["CLS_SECRET_KEY"] = "<SecretKey>"
+os.environ["CLS_API_KEY"] = "<ApiKey>"  # recommended; or CLS_SECRET_ID / CLS_SECRET_KEY
 os.environ["CLS_ENDPOINT"] = "ap-guangzhou.cls.tencentcs.com"
 os.environ["CLS_TOPIC_ID"] = "<TopicId>"
 
@@ -2267,8 +2279,7 @@ pip install tencentcloud-agentobs-sdk-openai-agent
 
 ```python
 import os
-os.environ["CLS_SECRET_ID"] = "<SecretId>"
-os.environ["CLS_SECRET_KEY"] = "<SecretKey>"
+os.environ["CLS_API_KEY"] = "<ApiKey>"  # recommended; or CLS_SECRET_ID / CLS_SECRET_KEY
 os.environ["CLS_ENDPOINT"] = "ap-guangzhou.cls.tencentcs.com"
 os.environ["CLS_TOPIC_ID"] = "<TopicId>"
 
@@ -2290,8 +2301,7 @@ pip install tencentcloud-agentobs-sdk-agentscope
 
 ```python
 import os
-os.environ["CLS_SECRET_ID"] = "<SecretId>"
-os.environ["CLS_SECRET_KEY"] = "<SecretKey>"
+os.environ["CLS_API_KEY"] = "<ApiKey>"  # recommended; or CLS_SECRET_ID / CLS_SECRET_KEY
 os.environ["CLS_ENDPOINT"] = "ap-guangzhou.cls.tencentcs.com"
 os.environ["CLS_TOPIC_ID"] = "<TopicId>"
 
@@ -2393,7 +2403,8 @@ export OPENAI_API_KEY=<OpenAiApiKey>
 |---|---|---|
 | `CLS_ENDPOINT` | yes | Region endpoint domain, same region as the Trace topic, no scheme or path |
 | `CLS_TOPIC_ID` | yes | Trace log topic ID, not application ID |
-| `CLS_SECRET_ID` / `CLS_SECRET_KEY` | yes | Minimum-permission credentials with write access to the target topic |
+| `CLS_API_KEY` | one of two | Recommended; when set, `CLS_SECRET_ID` / `CLS_SECRET_KEY` are ignored |
+| `CLS_SECRET_ID` / `CLS_SECRET_KEY` | one of two | Used when no API Key is set |
 | `OPENAI_API_KEY` | yes | OpenAI model service API key |
 
 ## Initialize capture
@@ -2406,8 +2417,9 @@ setup(
     CLSConfig(
         endpoint=os.environ["CLS_ENDPOINT"],
         topic_id=os.environ["CLS_TOPIC_ID"],
-        secret_id=os.environ["CLS_SECRET_ID"],
-        secret_key=os.environ["CLS_SECRET_KEY"],
+        api_key=os.environ.get("CLS_API_KEY"),      # falls back to SecretId/SecretKey when empty
+        secret_id=os.environ.get("CLS_SECRET_ID"),
+        secret_key=os.environ.get("CLS_SECRET_KEY"),
     )
 )
 ```
@@ -2510,8 +2522,9 @@ from tencentcloud_agentobs_sdk_langchain import setup, CLSConfig
 setup(CLSConfig(
     endpoint=os.environ["CLS_ENDPOINT"],
     topic_id=os.environ["CLS_TOPIC_ID"],
-    secret_id=os.environ["CLS_SECRET_ID"],
-    secret_key=os.environ["CLS_SECRET_KEY"],
+    api_key=os.environ.get("CLS_API_KEY"),      # falls back to SecretId/SecretKey when empty
+    secret_id=os.environ.get("CLS_SECRET_ID"),
+    secret_key=os.environ.get("CLS_SECRET_KEY"),
     service_name="my-langchain-app",
     content_mode="truncate",
 ))
@@ -2521,7 +2534,8 @@ setup(CLSConfig(
 |---|---|---|---|
 | endpoint | `CLS_ENDPOINT` | none | Region endpoint domain, required |
 | topic_id | `CLS_TOPIC_ID` | none | Trace topic ID, required |
-| secret_id / secret_key | `CLS_SECRET_ID` / `CLS_SECRET_KEY` | none | Required |
+| api_key | `CLS_API_KEY` | none | Recommended; when set, secret_id / secret_key are ignored |
+| secret_id / secret_key | `CLS_SECRET_ID` / `CLS_SECRET_KEY` | none | Used when api_key is empty |
 | service_name | `CLS_SERVICE_NAME` / `OTEL_SERVICE_NAME` | `langchain-app` | Service name |
 | content_mode | `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` | `full` | `full` / `truncate` / `off` |
 | batch_size | `CLS_BATCH_SIZE` | `32` | Spans per batch, 1–1000 |
@@ -2834,7 +2848,7 @@ enter_application
 2. Create a Handler via `NewHandler`, then register it to ADK, Graph / Chain / Workflow, or global callbacks.
 3. With ADK, you must consume the event iterator fully for the Agent Span to end.
 4. Call `Shutdown` before process exit, with enough timeout for streaming callbacks.
-5. The built-in exporter uses OTLP/HTTP (protobuf, gzip) with HTTP Basic auth and a `topic_id` request header.
+5. The built-in exporter uses OTLP/HTTP (protobuf, gzip); API Key uses the `x-cls-apikey` header and SecretId/SecretKey uses HTTP Basic, both with a `topic_id` request header.
 
 ## Install and import
 
@@ -2849,8 +2863,9 @@ import agentobs "github.com/TencentCloud/tencentcloud-agentobs-sdk-eino-go"
 ## Environment variables
 
 ```bash
-export TENCENTCLOUD_SECRET_ID=<SecretId>
-export TENCENTCLOUD_SECRET_KEY=<SecretKey>
+export CLS_API_KEY=<ApiKey>            # recommended; or use SecretId/SecretKey below
+# export TENCENTCLOUD_SECRET_ID=<SecretId>
+# export TENCENTCLOUD_SECRET_KEY=<SecretKey>
 export CLS_DEFAULT_REGION=ap-guangzhou
 export CLS_TOPIC_ID=<TopicId>
 ```
@@ -2859,7 +2874,8 @@ export CLS_TOPIC_ID=<TopicId>
 |---|---|---|---|
 | Region | `CLS_DEFAULT_REGION` | Required when no custom Endpoint | Region, e.g. `ap-guangzhou` |
 | TopicID | `CLS_TOPIC_ID` | yes | Trace log topic ID, not application ID |
-| SecretID / SecretKey | `TENCENTCLOUD_SECRET_ID` / `TENCENTCLOUD_SECRET_KEY` | yes | HTTP Basic auth |
+| APIKey | `CLS_API_KEY` | one of two | Recommended, `x-cls-apikey` auth; takes precedence over SecretID/SecretKey |
+| SecretID / SecretKey | `TENCENTCLOUD_SECRET_ID` / `TENCENTCLOUD_SECRET_KEY` | one of two | HTTP Basic auth |
 | Endpoint | none | no | Custom reporting address; appends `/v1/traces` when no path |
 | Intranet | none | no | `true` to use the private-network domain |
 | CrossRegion | none | no | Target region for cross-region reporting |
@@ -2995,7 +3011,7 @@ Runnable example: [`examples/go/eino`](../../../examples/go/eino) (built-in stub
 
 | Symptom | Fix |
 |---|---|
-| `NewHandler` returns topic ID / credentials / region required | Provide `CLS_TOPIC_ID`, `TENCENTCLOUD_SECRET_ID/KEY`; provide `CLS_DEFAULT_REGION` when no custom Endpoint |
+| `NewHandler` returns topic ID / credentials / region required | Provide `CLS_TOPIC_ID` and `CLS_API_KEY` (or `TENCENTCLOUD_SECRET_ID/KEY`); provide `CLS_DEFAULT_REGION` when no custom Endpoint |
 | No Trace in console | Confirm Handler registered, region matches, topic is a log topic not an app ID, credentials have write permission, network reachable, event iterator consumed, `EndTrace` called, `Shutdown`/`Flush` called |
 | Only some conversations have traces | Check `SampleRate` in `(0,1)`; observe `sampled_out_spans` or `queue_full_spans` |
 | Missing input/output or tool args | Check `DisableContentCapture` and `MaskFunc` |
@@ -3482,7 +3498,8 @@ Do not commit config files containing credentials to a code repository.
 |---|---|---|---|
 | `endpoint` | `CLS_ENDPOINT` | — | Public `{region}.cls.tencentcs.com`, private `{region}.cls.tencentyun.com` |
 | `topicId` | `CLS_TOPIC_ID` | — | Trace log topic ID |
-| `secretId` / `secretKey` | `CLS_SECRET_ID` / `CLS_SECRET_KEY` | — | Strong auth; both required together |
+| `apiKey` | `CLS_API_KEY` | — | Recommended; when set, SecretId/SecretKey are ignored |
+| `secretId` / `secretKey` | `CLS_SECRET_ID` / `CLS_SECRET_KEY` | — | Used when no API Key is set; both required together |
 | `uin` | `CLS_UIN` | — | Weak auth, digits-only, exclusive with strong auth |
 | `serviceName` | `CLS_SERVICE_NAME` | `deepseek-harness` | Writes `service.name` |
 | `captureContent` | `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` | `true` | When off, only structure, latency, tokens kept |

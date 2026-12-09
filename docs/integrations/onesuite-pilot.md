@@ -34,12 +34,17 @@
 3. 通过参数或环境变量传入凭证：
 
 ```bash
+# API Key（推荐）
+--cls-api-key '<ApiKey>' --cls-endpoint 'ap-guangzhou.cls.tencentcs.com' --cls-topic-id '<TopicId>'
+
 # SecretId/SecretKey
 --cls-secret-id '<SecretId>' --cls-secret-key '<SecretKey>' --cls-endpoint 'ap-guangzhou.cls.tencentcs.com' --cls-topic-id '<TopicId>'
 
 # 匿名写入（主题需开启匿名上传）
 --cls-uin '<UIN>' --cls-endpoint 'ap-guangzhou.cls.tencentcs.com' --cls-topic-id '<TopicId>'
 ```
+
+Windows PowerShell 对应参数为 `-ClsApiKey` / `-ClsSecretId` / `-ClsSecretKey` / `-ClsUin`。同时传入多种凭证时，按 `API Key > SecretId/SecretKey > UIN` 生效。已安装的实例无需重装：编辑 `~/.onesuite-pilot/config.json` 的 `flushers.cls`，把 `secretId` / `secretKey`（或 `uin`）替换为 `"apiKey": "<ApiKey>"`，再执行 `onesuite-pilot restart`。
 
 4. 完全重启 IDE / CLI，新建会话发两条消息，约 1 分钟后执行 `onesuite-pilot status`。
 

@@ -33,8 +33,7 @@
 curl -fsSL https://onesuite-pilot-1254077820.cos.ap-shanghai.myqcloud.com/onesuite-pilot/installer.sh | bash -s -- install \
   --cls-endpoint  "<region>.cls.tencentyun.com" \
   --cls-topic-id  "<TopicId>" \
-  --cls-secret-id "<SecretId>" \
-  --cls-secret-key "<SecretKey>" \
+  --cls-api-key   "<ApiKey>" \
   --user-id       "<UserId>" \
   --agents        opencode
 ```
@@ -43,6 +42,7 @@ curl -fsSL https://onesuite-pilot-1254077820.cos.ap-shanghai.myqcloud.com/onesui
 |---|---|---|
 | `--cls-endpoint` | 是 | 地域接入点域名 |
 | `--cls-topic-id` | 是 | 日志主题 ID |
+| `--cls-api-key` | API Key 鉴权必填 | API Key 鉴权（推荐，优先级最高） |
 | `--cls-secret-id` / `--cls-secret-key` | 强鉴权必填 | 最小权限密钥 |
 | `--cls-uin` | 弱鉴权必填 | 账号 UIN，需开启主题匿名上传 |
 | `--user-id` | 否 | 写入 `gen_ai.user.id`，按用户聚合的主维度 |
@@ -79,7 +79,9 @@ install_pilot() {
     --user-id      "${ONESUITE_PILOT_USER_ID}"
     --agents opencode --lang en
   )
-  if [ -n "${ONESUITE_PILOT_CLS_SECRET_ID:-}" ]; then
+  if [ -n "${ONESUITE_PILOT_CLS_API_KEY:-}" ]; then
+    args+=(--cls-api-key "${ONESUITE_PILOT_CLS_API_KEY}")
+  elif [ -n "${ONESUITE_PILOT_CLS_SECRET_ID:-}" ]; then
     args+=(--cls-secret-id "${ONESUITE_PILOT_CLS_SECRET_ID}")
     args+=(--cls-secret-key "${ONESUITE_PILOT_CLS_SECRET_KEY}")
   else
@@ -116,8 +118,7 @@ Kubernetes Secret：
 
 ```bash
 kubectl -n <Namespace> create secret generic cls-credential \
-  --from-literal=secretId='<SecretId>' \
-  --from-literal=secretKey='<SecretKey>'
+  --from-literal=apiKey='<ApiKey>'
 ```
 
 Deployment 环境变量：
@@ -130,17 +131,14 @@ env:
     value: "<TopicId>"
   - name: ONESUITE_PILOT_USER_ID
     value: "<UserId>"
-  - name: ONESUITE_PILOT_CLS_SECRET_ID
+  - name: ONESUITE_PILOT_CLS_API_KEY
     valueFrom:
       secretKeyRef:
         name: cls-credential
-        key: secretId
-  - name: ONESUITE_PILOT_CLS_SECRET_KEY
-    valueFrom:
-      secretKeyRef:
-        name: cls-credential
-        key: secretKey
+        key: apiKey
 ```
+
+改用 SecretId/SecretKey 时，Secret 中存 `secretId` / `secretKey`，并改为注入 `ONESUITE_PILOT_CLS_SECRET_ID` / `ONESUITE_PILOT_CLS_SECRET_KEY`；两者都不设置时脚本回退为 `ONESUITE_PILOT_CLS_UIN` 匿名写入。
 
 ## 镜像接入（改镜像）
 

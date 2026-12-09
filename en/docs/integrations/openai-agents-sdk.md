@@ -26,7 +26,8 @@ export OPENAI_API_KEY=<OpenAiApiKey>
 |---|---|---|
 | `CLS_ENDPOINT` | yes | Region endpoint domain, same region as the Trace topic, no scheme or path |
 | `CLS_TOPIC_ID` | yes | Trace log topic ID, not application ID |
-| `CLS_SECRET_ID` / `CLS_SECRET_KEY` | yes | Minimum-permission credentials with write access to the target topic |
+| `CLS_API_KEY` | one of two | Recommended; when set, `CLS_SECRET_ID` / `CLS_SECRET_KEY` are ignored |
+| `CLS_SECRET_ID` / `CLS_SECRET_KEY` | one of two | Used when no API Key is set |
 | `OPENAI_API_KEY` | yes | OpenAI model service API key |
 
 ## Initialize capture
@@ -39,8 +40,9 @@ setup(
     CLSConfig(
         endpoint=os.environ["CLS_ENDPOINT"],
         topic_id=os.environ["CLS_TOPIC_ID"],
-        secret_id=os.environ["CLS_SECRET_ID"],
-        secret_key=os.environ["CLS_SECRET_KEY"],
+        api_key=os.environ.get("CLS_API_KEY"),      # falls back to SecretId/SecretKey when empty
+        secret_id=os.environ.get("CLS_SECRET_ID"),
+        secret_key=os.environ.get("CLS_SECRET_KEY"),
     )
 )
 ```

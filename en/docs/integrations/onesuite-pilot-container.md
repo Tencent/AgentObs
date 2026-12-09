@@ -33,8 +33,7 @@
 curl -fsSL https://onesuite-pilot-1254077820.cos.ap-shanghai.myqcloud.com/onesuite-pilot/installer.sh | bash -s -- install \
   --cls-endpoint  "<region>.cls.tencentyun.com" \
   --cls-topic-id  "<TopicId>" \
-  --cls-secret-id "<SecretId>" \
-  --cls-secret-key "<SecretKey>" \
+  --cls-api-key   "<ApiKey>" \
   --user-id       "<UserId>" \
   --agents        opencode
 ```
@@ -43,6 +42,7 @@ curl -fsSL https://onesuite-pilot-1254077820.cos.ap-shanghai.myqcloud.com/onesui
 |---|---|---|
 | `--cls-endpoint` | yes | Region endpoint domain |
 | `--cls-topic-id` | yes | Log topic ID |
+| `--cls-api-key` | required for API Key auth | API Key auth (recommended, highest precedence) |
 | `--cls-secret-id` / `--cls-secret-key` | required for strong auth | Least-privilege key |
 | `--cls-uin` | required for weak auth | Account UIN; topic anonymous upload enabled |
 | `--user-id` | no | Writes `gen_ai.user.id`, primary user-aggregation dimension |
@@ -79,7 +79,9 @@ install_pilot() {
     --user-id      "${ONESUITE_PILOT_USER_ID}"
     --agents opencode --lang en
   )
-  if [ -n "${ONESUITE_PILOT_CLS_SECRET_ID:-}" ]; then
+  if [ -n "${ONESUITE_PILOT_CLS_API_KEY:-}" ]; then
+    args+=(--cls-api-key "${ONESUITE_PILOT_CLS_API_KEY}")
+  elif [ -n "${ONESUITE_PILOT_CLS_SECRET_ID:-}" ]; then
     args+=(--cls-secret-id "${ONESUITE_PILOT_CLS_SECRET_ID}")
     args+=(--cls-secret-key "${ONESUITE_PILOT_CLS_SECRET_KEY}")
   else
@@ -116,8 +118,7 @@ Kubernetes Secret:
 
 ```bash
 kubectl -n <Namespace> create secret generic cls-credential \
-  --from-literal=secretId='<SecretId>' \
-  --from-literal=secretKey='<SecretKey>'
+  --from-literal=apiKey='<ApiKey>'
 ```
 
 Deployment environment variables:
@@ -130,17 +131,14 @@ env:
     value: "<TopicId>"
   - name: ONESUITE_PILOT_USER_ID
     value: "<UserId>"
-  - name: ONESUITE_PILOT_CLS_SECRET_ID
+  - name: ONESUITE_PILOT_CLS_API_KEY
     valueFrom:
       secretKeyRef:
         name: cls-credential
-        key: secretId
-  - name: ONESUITE_PILOT_CLS_SECRET_KEY
-    valueFrom:
-      secretKeyRef:
-        name: cls-credential
-        key: secretKey
+        key: apiKey
 ```
+
+To use SecretId/SecretKey instead, store `secretId` / `secretKey` in the Secret and inject `ONESUITE_PILOT_CLS_SECRET_ID` / `ONESUITE_PILOT_CLS_SECRET_KEY`; if neither is set, the script falls back to `ONESUITE_PILOT_CLS_UIN` anonymous writes.
 
 ## Image integration (image change)
 

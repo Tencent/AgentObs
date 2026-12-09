@@ -1341,7 +1341,7 @@ cost = (input − cache_read − cache_creation) × 输入单价
 ## 核心结论
 
 1. 接入方式按对象分五类：本机 Coding Agent 走 **onesuite-pilot**；DeepSeek Harness 走 **DSH 插件**；Python 框架与模型 SDK 优先走 **Python 探针**，其余走 **框架 SDK**；已用 Langfuse 埋点的应用走 **Langfuse SDK + OTLP 直传**；云产品走 **云产品侧投递**。
-2. 所有接入都需要先创建「应用」，取得 Trace 日志主题；上报所需最小权限为目标主题的 `cls:pushLog`。凭证优先用 **API Key**（`CLS_API_KEY`）：Python 探针与 6 个框架 SDK 均支持，且优先级高于 SecretId/SecretKey；本机 Agent 采集器（onesuite-pilot）仍用 SecretId/SecretKey。
+2. 所有接入都需要先创建「应用」，取得 Trace 日志主题；上报所需最小权限为目标主题的 `cls:pushLog`。凭证优先用 **API Key**（`CLS_API_KEY`）：onesuite-pilot、Python 探针、6 个框架 SDK、DSH 与 Pi 均支持，且优先级高于 SecretId/SecretKey。
 3. 接入完成的标准不是「安装成功」，而是**在控制台查到一条结构完整的 Trace**。
 4. 短生命周期进程退出前必须调用 `shutdown()` / `flush()`，否则最后一批数据会丢失。
 
@@ -1362,8 +1362,8 @@ cost = (input − cache_read − cache_creation) × 输入单价
 
 | 接入方式 | 适用对象 | 安装方式 | 凭证 | 匿名写入 | STS | 地域/内网变量 |
 |---|---|---|---|---|---|---|
-| onesuite-pilot | 本机编码 Agent | `installer.sh` / `installer.ps1`（v1.2.12） | SecretId/SecretKey | ✅ `--cls-uin` | ❌ | `--cls-endpoint` |
-| onesuite-pilot（容器） | TKE 容器环境的编码 Agent | 控制台生成容器安装配置 | SecretId/SecretKey | ❌ | ❌ | `--cls-endpoint` |
+| onesuite-pilot | 本机编码 Agent | `installer.sh` / `installer.ps1`（v1.2.12） | API Key 或 SecretId/SecretKey | ✅ `--cls-uin` | ❌ | `--cls-endpoint` |
+| onesuite-pilot（容器） | TKE 容器环境的编码 Agent | 控制台生成容器安装配置 | API Key 或 SecretId/SecretKey | ✅ `--cls-uin` | ❌ | `--cls-endpoint` |
 | DSH 插件 | DeepSeek Harness CLI | `dsh plugin add tencentcloud-agentobs-sdk-dsh`（0.1.1） | API Key 或 SecretId/SecretKey | ✅ `CLS_UIN` | ❌ | `CLS_ENDPOINT` |
 | Python 探针 | Python 框架与模型 SDK | `pip install tencentcloud-agentobs-python-agent` | API Key 或 SecretId/SecretKey | ❌ | ❌ | `CLS_REGION` / `CLS_NETWORK` |
 | AgentScope Python | AgentScope v1/v2 | `pip install tencentcloud-agentobs-sdk-agentscope`（0.1.6） | API Key 或 SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
@@ -1412,6 +1412,15 @@ cost = (input − cache_read − cache_creation) × 输入单价
 2. 执行 `installer.sh`（macOS/Linux）或 `installer.ps1`（Windows），通过环境变量或参数传入凭证。
 3. **完全重启 IDE / CLI**（Claude Code 需新开终端），新建会话发两条消息。
 4. 等待约 1 分钟后执行 `onesuite-pilot status` 确认「上报正常」，异常时执行 `onesuite-pilot doctor`。
+
+```bash
+curl -fsSL https://onesuite-pilot-1254077820.cos.ap-shanghai.myqcloud.com/onesuite-pilot/installer.sh | bash -s -- install \
+  --cls-endpoint '<region>.cls.tencentcs.com' \
+  --cls-topic-id '<TopicId>' \
+  --cls-api-key  '<ApiKey>'
+```
+
+Windows 用 `-ClsApiKey`；也可改用 `--cls-secret-id` / `--cls-secret-key`，或 `--cls-uin` 匿名写入。多种凭证同时传入时按 `API Key > SecretId/SecretKey > UIN` 生效。
 
 > `--agents` 必须写 `agents.d` 中的 id（如 `codebuddy`、`claude-code`、`pi-coding-agent`），填错不报错但不会启用。
 
@@ -1483,8 +1492,7 @@ dsh plugin --profile web add tencentcloud-agentobs-sdk-dsh
 ```bash
 export CLS_ENDPOINT='ap-guangzhou.cls.tencentcs.com'
 export CLS_TOPIC_ID='<TopicId>'
-export CLS_SECRET_ID='<SecretId>'
-export CLS_SECRET_KEY='<SecretKey>'
+export CLS_API_KEY='<ApiKey>'   # 推荐；或改用 CLS_SECRET_ID / CLS_SECRET_KEY
 ```
 
 安装后重启 DSH，确认日志出现 `[cls-dsh] loaded`。详细说明见 [`docs/integrations/deepseek-harness.md`](../integrations/deepseek-harness.md)。
@@ -1530,7 +1538,7 @@ API Key 是推荐的长期凭证：在控制台的应用接入页创建，只能
 | DSH 插件 | `tencentcloud-agentobs-sdk-dsh` 0.1.1 | `CLS_API_KEY` | `CLS_TOPIC_ID` / `CLS_ENDPOINT` |
 | Pi SDK | `tencentcloud-agentobs-sdk-pi` 0.1.1 | `CLS_API_KEY` | `CLS_TOPIC_ID` / `CLS_ENDPOINT` |
 
-> onesuite-pilot（本机 Coding Agent 采集器）目前仍用 SecretId/SecretKey 或 UIN 匿名写入，不读 `CLS_API_KEY`。
+> onesuite-pilot（v1.2.12）不读 `CLS_API_KEY` 环境变量，而是用安装参数 `--cls-api-key` / `-ClsApiKey` 传入，写入配置文件 `flushers.cls.apiKey`，见第 3 节。
 
 ### 9.1 Python 探针
 
@@ -1626,7 +1634,7 @@ AI 网关、ClawPro、模型路由 CMR、TokenHub 在各自控制台开启投递
 
 ## 核心结论
 
-1. **API Key（`CLS_API_KEY`）是推荐凭证**：Python 探针、全部框架 SDK、DSH 插件与 Pi SDK 都支持，且优先级高于 SecretId/SecretKey。onesuite-pilot 使用 **SecretId/SecretKey**，并可改用**匿名写入（UIN）**；Langfuse SDK 支持 **STS 临时密钥**。
+1. **API Key（`CLS_API_KEY`）是推荐凭证**：onesuite-pilot、Python 探针、全部框架 SDK、DSH 插件与 Pi SDK 都支持，且优先级高于 SecretId/SecretKey。onesuite-pilot、DSH 与 Pi 还可改用**匿名写入（UIN）**；Langfuse SDK 支持 **STS 临时密钥**。
 2. 上报所需最小权限为目标日志主题的 `cls:pushLog`；建议使用只授权该主题的 CAM 子账号密钥，不用主账号密钥。
 3. 匿名写入依赖日志主题开启「匿名上传」，开启后任何持有 UIN 的客户端都能写入该主题，只在可信网络使用。
 4. 各接入方式的地域/内网变量名不统一，照抄其他 SDK 的变量名是最常见的配置错误。
@@ -1635,7 +1643,7 @@ AI 网关、ClawPro、模型路由 CMR、TokenHub 在各自控制台开启投递
 
 | 接入对象 | SecretId/SecretKey | API Key | 匿名写入（UIN） | STS 临时密钥 | 默认 |
 |---|---|---|---|---|---|
-| Agent 工具（onesuite-pilot） | ✅ | ❌ | ✅ | ❌ | SecretId/SecretKey |
+| Agent 工具（onesuite-pilot） | ✅ | ✅ | ✅ | ❌ | API Key |
 | DeepSeek Harness | ✅ | ✅ | ✅ | ❌ | API Key |
 | Python 探针 | ✅ | ✅ | ❌ | ❌ | API Key |
 | AgentScope（Python/Java） | ✅ | ✅ | ❌ | ❌ | API Key |
@@ -1650,7 +1658,7 @@ AI 网关、ClawPro、模型路由 CMR、TokenHub 在各自控制台开启投递
 
 | 接入方式 | API Key | SecretId | SecretKey | UIN | Token |
 |---|---|---|---|---|---|
-| onesuite-pilot 安装参数 | 无 | `--cls-secret-id` / `-ClsSecretId` | `--cls-secret-key` / `-ClsSecretKey` | `--cls-uin` / `-ClsUin` | 无 |
+| onesuite-pilot 安装参数 | `--cls-api-key` / `-ClsApiKey` | `--cls-secret-id` / `-ClsSecretId` | `--cls-secret-key` / `-ClsSecretKey` | `--cls-uin` / `-ClsUin` | 无 |
 | DSH 插件 | `CLS_API_KEY` | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | `CLS_UIN` | 无 |
 | Pi SDK | `CLS_API_KEY` | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | `CLS_UIN` | 无 |
 | Python 探针 | `CLS_API_KEY` | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | 无 | 无 |
@@ -1779,12 +1787,17 @@ Basic 串只做 Base64 编码，不加密，必须走 HTTPS。STS 临时密钥�
 3. 通过参数或环境变量传入凭证：
 
 ```bash
+# API Key（推荐）
+--cls-api-key '<ApiKey>' --cls-endpoint 'ap-guangzhou.cls.tencentcs.com' --cls-topic-id '<TopicId>'
+
 # SecretId/SecretKey
 --cls-secret-id '<SecretId>' --cls-secret-key '<SecretKey>' --cls-endpoint 'ap-guangzhou.cls.tencentcs.com' --cls-topic-id '<TopicId>'
 
 # 匿名写入（主题需开启匿名上传）
 --cls-uin '<UIN>' --cls-endpoint 'ap-guangzhou.cls.tencentcs.com' --cls-topic-id '<TopicId>'
 ```
+
+Windows PowerShell 对应参数为 `-ClsApiKey` / `-ClsSecretId` / `-ClsSecretKey` / `-ClsUin`。同时传入多种凭证时，按 `API Key > SecretId/SecretKey > UIN` 生效。已安装的实例无需重装：编辑 `~/.onesuite-pilot/config.json` 的 `flushers.cls`，把 `secretId` / `secretKey`（或 `uin`）替换为 `"apiKey": "<ApiKey>"`，再执行 `onesuite-pilot restart`。
 
 4. 完全重启 IDE / CLI，新建会话发两条消息，约 1 分钟后执行 `onesuite-pilot status`。
 
@@ -1852,8 +1865,7 @@ onesuite-pilot doctor    # 诊断异常
 curl -fsSL https://onesuite-pilot-1254077820.cos.ap-shanghai.myqcloud.com/onesuite-pilot/installer.sh | bash -s -- install \
   --cls-endpoint  "<region>.cls.tencentyun.com" \
   --cls-topic-id  "<TopicId>" \
-  --cls-secret-id "<SecretId>" \
-  --cls-secret-key "<SecretKey>" \
+  --cls-api-key   "<ApiKey>" \
   --user-id       "<UserId>" \
   --agents        opencode
 ```
@@ -1862,6 +1874,7 @@ curl -fsSL https://onesuite-pilot-1254077820.cos.ap-shanghai.myqcloud.com/onesui
 |---|---|---|
 | `--cls-endpoint` | 是 | 地域接入点域名 |
 | `--cls-topic-id` | 是 | 日志主题 ID |
+| `--cls-api-key` | API Key 鉴权必填 | API Key 鉴权（推荐，优先级最高） |
 | `--cls-secret-id` / `--cls-secret-key` | 强鉴权必填 | 最小权限密钥 |
 | `--cls-uin` | 弱鉴权必填 | 账号 UIN，需开启主题匿名上传 |
 | `--user-id` | 否 | 写入 `gen_ai.user.id`，按用户聚合的主维度 |
@@ -1898,7 +1911,9 @@ install_pilot() {
     --user-id      "${ONESUITE_PILOT_USER_ID}"
     --agents opencode --lang en
   )
-  if [ -n "${ONESUITE_PILOT_CLS_SECRET_ID:-}" ]; then
+  if [ -n "${ONESUITE_PILOT_CLS_API_KEY:-}" ]; then
+    args+=(--cls-api-key "${ONESUITE_PILOT_CLS_API_KEY}")
+  elif [ -n "${ONESUITE_PILOT_CLS_SECRET_ID:-}" ]; then
     args+=(--cls-secret-id "${ONESUITE_PILOT_CLS_SECRET_ID}")
     args+=(--cls-secret-key "${ONESUITE_PILOT_CLS_SECRET_KEY}")
   else
@@ -1935,8 +1950,7 @@ Kubernetes Secret：
 
 ```bash
 kubectl -n <Namespace> create secret generic cls-credential \
-  --from-literal=secretId='<SecretId>' \
-  --from-literal=secretKey='<SecretKey>'
+  --from-literal=apiKey='<ApiKey>'
 ```
 
 Deployment 环境变量：
@@ -1949,17 +1963,14 @@ env:
     value: "<TopicId>"
   - name: ONESUITE_PILOT_USER_ID
     value: "<UserId>"
-  - name: ONESUITE_PILOT_CLS_SECRET_ID
+  - name: ONESUITE_PILOT_CLS_API_KEY
     valueFrom:
       secretKeyRef:
         name: cls-credential
-        key: secretId
-  - name: ONESUITE_PILOT_CLS_SECRET_KEY
-    valueFrom:
-      secretKeyRef:
-        name: cls-credential
-        key: secretKey
+        key: apiKey
 ```
+
+改用 SecretId/SecretKey 时，Secret 中存 `secretId` / `secretKey`，并改为注入 `ONESUITE_PILOT_CLS_SECRET_ID` / `ONESUITE_PILOT_CLS_SECRET_KEY`；两者都不设置时脚本回退为 `ONESUITE_PILOT_CLS_UIN` 匿名写入。
 
 ## 镜像接入（改镜像）
 
@@ -2036,7 +2047,7 @@ kubectl -n <Namespace> exec <Pod> -- \
 
 | 版本 | 类型 | 说明 |
 |---|---|---|
-| v1.2.12 | 当前版本 | 最新发布版本，刷新安装器即升级到该版本 |
+| v1.2.12 | 当前版本、新功能 | 支持 API Key 上报：安装参数 `--cls-api-key` / `-ClsApiKey`，配置文件字段 `flushers.cls.apiKey`，优先级 API Key > SecretId/SecretKey > UIN；刷新安装器即升级到该版本 |
 | v1.2.11 | 新功能、修复 | 修复 DeepSeek Harness 0.2.x 采集，补齐失败尝试、重试、整轮失败、工具报错、耗时与 TTFT；Span 属性新增 `cls.schema.version=v1.0.0` |
 | v1.2.10 | 新功能、优化 | 新增 OpenCode v2；优化 flush 逻辑，修复部分子节点 Span 关联不匹配 |
 | v1.2.9 | 修复 | 修复 OpenClaw 的 Span 组装与会话 Hook 采集 |
@@ -2254,8 +2265,7 @@ pip install tencentcloud-agentobs-sdk-langchain
 
 ```python
 import os
-os.environ["CLS_SECRET_ID"] = "<SecretId>"
-os.environ["CLS_SECRET_KEY"] = "<SecretKey>"
+os.environ["CLS_API_KEY"] = "<ApiKey>"  # 推荐；或改用 CLS_SECRET_ID / CLS_SECRET_KEY
 os.environ["CLS_ENDPOINT"] = "ap-guangzhou.cls.tencentcs.com"
 os.environ["CLS_TOPIC_ID"] = "<TopicId>"
 
@@ -2278,8 +2288,7 @@ pip install tencentcloud-agentobs-sdk-openai-agent
 
 ```python
 import os
-os.environ["CLS_SECRET_ID"] = "<SecretId>"
-os.environ["CLS_SECRET_KEY"] = "<SecretKey>"
+os.environ["CLS_API_KEY"] = "<ApiKey>"  # 推荐；或改用 CLS_SECRET_ID / CLS_SECRET_KEY
 os.environ["CLS_ENDPOINT"] = "ap-guangzhou.cls.tencentcs.com"
 os.environ["CLS_TOPIC_ID"] = "<TopicId>"
 
@@ -2301,8 +2310,7 @@ pip install tencentcloud-agentobs-sdk-agentscope
 
 ```python
 import os
-os.environ["CLS_SECRET_ID"] = "<SecretId>"
-os.environ["CLS_SECRET_KEY"] = "<SecretKey>"
+os.environ["CLS_API_KEY"] = "<ApiKey>"  # 推荐；或改用 CLS_SECRET_ID / CLS_SECRET_KEY
 os.environ["CLS_ENDPOINT"] = "ap-guangzhou.cls.tencentcs.com"
 os.environ["CLS_TOPIC_ID"] = "<TopicId>"
 
@@ -3012,7 +3020,7 @@ callbacks.AppendGlobalHandlers(handler)
 
 | 现象 | 处理 |
 |---|---|
-| `NewHandler` 返回 topic ID / credentials / region required | 补齐 `CLS_TOPIC_ID`、`TENCENTCLOUD_SECRET_ID/KEY`，未自定义 Endpoint 时补 `CLS_DEFAULT_REGION` |
+| `NewHandler` 返回 topic ID / credentials / region required | 补齐 `CLS_TOPIC_ID` 与 `CLS_API_KEY`（或 `TENCENTCLOUD_SECRET_ID/KEY`），未自定义 Endpoint 时补 `CLS_DEFAULT_REGION` |
 | 控制台无 Trace | 确认注册了 Handler、地域一致、主题是日志主题而非应用 ID、凭证有写权限、网络可访问接入点、事件迭代器消费完、已 `EndTrace`、已 `Shutdown`/`Flush` |
 | 只有部分对话的 Trace | 检查 `SampleRate` 是否在 `(0,1)`；观察 `sampled_out_spans` 或 `queue_full_spans` |
 | 缺输入输出或工具参数 | 检查 `DisableContentCapture` 和 `MaskFunc` |

@@ -6,6 +6,7 @@
 
 | Version | Type | Description |
 |---|---|---|
+| v1.2.12 | Current, feature | Adds API Key reporting: install argument `--cls-api-key` / `-ClsApiKey`, config field `flushers.cls.apiKey`, precedence API Key > SecretId/SecretKey > UIN; refreshing the installer upgrades to this version |
 | v1.2.11 | Feature, fix | Fixed DeepSeek Harness 0.2.x capture; added failed attempts, retries, whole-round failure, tool errors, latency, and TTFT; Spans add `cls.schema.version=v1.0.0` |
 | v1.2.10 | Feature, optimization | Added OpenCode v2; optimized flush logic, fixed some child Span association mismatches |
 | v1.2.9 | Fix | Fixed OpenClaw Span assembly and session Hook capture |

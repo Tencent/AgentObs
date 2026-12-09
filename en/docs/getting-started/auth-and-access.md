@@ -4,7 +4,7 @@
 
 ## Key takeaways
 
-1. **API Key (`CLS_API_KEY`) is the recommended credential**: the Python agent, every framework SDK, the DSH plugin and the Pi SDK all support it, and it takes precedence over SecretId/SecretKey. onesuite-pilot uses **SecretId/SecretKey** and can fall back to **anonymous upload (UIN)**; the Langfuse SDK supports **STS temporary credentials**.
+1. **API Key (`CLS_API_KEY`) is the recommended credential**: onesuite-pilot, the Python agent, every framework SDK, the DSH plugin and the Pi SDK all support it, and it takes precedence over SecretId/SecretKey. onesuite-pilot, DSH and Pi can also use **anonymous upload (UIN)**; the Langfuse SDK supports **STS temporary credentials**.
 2. The minimum permission required to report is `cls:pushLog` on the target log topic; use a CAM sub-account key authorized only on that topic, not a root-account key.
 3. Anonymous upload requires the log topic to have "anonymous upload" enabled; once enabled, any client holding the UIN can write to the topic. Use only on trusted networks.
 4. Region/private-network variable names are not unified across methods; copying another SDK's variable names is the most common configuration error.
@@ -13,7 +13,7 @@
 
 | Integration target | SecretId/SecretKey | API Key | Anonymous upload (UIN) | STS temporary | Default |
 |---|---|---|---|---|---|
-| Agent tools (onesuite-pilot) | ✅ | ❌ | ✅ | ❌ | SecretId/SecretKey |
+| Agent tools (onesuite-pilot) | ✅ | ✅ | ✅ | ❌ | API Key |
 | DeepSeek Harness | ✅ | ✅ | ✅ | ❌ | API Key |
 | Python agent | ✅ | ✅ | ❌ | ❌ | API Key |
 | AgentScope (Python/Java) | ✅ | ✅ | ❌ | ❌ | API Key |
@@ -28,7 +28,7 @@
 
 | Method | API Key | SecretId | SecretKey | UIN | Token |
 |---|---|---|---|---|---|
-| onesuite-pilot install args | none | `--cls-secret-id` / `-ClsSecretId` | `--cls-secret-key` / `-ClsSecretKey` | `--cls-uin` / `-ClsUin` | none |
+| onesuite-pilot install args | `--cls-api-key` / `-ClsApiKey` | `--cls-secret-id` / `-ClsSecretId` | `--cls-secret-key` / `-ClsSecretKey` | `--cls-uin` / `-ClsUin` | none |
 | DSH plugin | `CLS_API_KEY` | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | `CLS_UIN` | none |
 | Pi SDK | `CLS_API_KEY` | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | `CLS_UIN` | none |
 | Python agent | `CLS_API_KEY` | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | none | none |

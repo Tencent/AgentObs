@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- onesuite-pilot（主机与容器）支持 API Key：安装参数 `--cls-api-key` / `-ClsApiKey`、配置字段 `flushers.cls.apiKey`，优先级 API Key > SecretId/SecretKey > UIN；同步鉴权矩阵、快速接入、版本说明与 `llms.txt`。
+- `python/openai-agents`、`python/langchain` 示例改为 `CLS_API_KEY` 或 SecretId/SecretKey 二选一；AgentScope、框架 SDK 片段与 DSH 片段默认改用 API Key；补齐 Eino、OpenAI Agents、LangChain、DSH 英文页缺失的 API Key 说明。
 - 快速接入新增「API Key 接入」：覆盖 Python 探针、LangChain、OpenAI Agents、AgentScope（Python/Java）、Spring AI、Eino、DSH、Pi，并补齐版本号。
 - 鉴权矩阵与凭证变量表改为「API Key 优先」，说明与 SecretId/SecretKey 的优先级关系。
 - 更新 SDK 版本：AgentScope Java 0.0.6、Spring AI 1.0.2、onesuite-pilot v1.2.12。
