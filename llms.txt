@@ -10,7 +10,7 @@
 - **数据模型**：一条日志 = 一个 Span；`traceID` / `spanID` / `parentSpanID` 在顶层，`attribute` / `resource` 在原始日志中是 JSON 字符串，读取前先解码。
 - **Span 类型**：`entry` / `session` / `agent` / `step` / `chat` / `tool` / `chain` / `retriever` / `rerank`。
 - **三条口径**：请求数按 Root Span（`parentSpanID` 为空）去重；Token 只统计 `chat` Span 并按 `spanID` 去重；Session 归属取 Root Span 的 `gen_ai.session.id`。
-- **凭证**：优先 API Key `CLS_API_KEY`（Python 探针、全部框架 SDK、DSH、Pi 均支持，且优先于 SecretId/SecretKey）；onesuite-pilot 用安装参数 `--cls-api-key`（推荐），或 `--cls-secret-id` / `--cls-secret-key`、`--cls-uin` 匿名写入。
+- **凭证**：优先 API Key `CLS_API_KEY`（Python 探针、全部框架 SDK、DSH、Pi、Langfuse 均支持，且优先于 SecretId/SecretKey）；onesuite-pilot 用安装参数 `--cls-api-key`（推荐），或 `--cls-secret-id` / `--cls-secret-key`、`--cls-uin` 匿名写入。
 - **常见必填变量**：SDK 路径用 `CLS_TOPIC_ID` / `CLS_ENDPOINT`；Python 探针用 `CLS_TRACE_TOPIC_ID` / `CLS_REGION`；Go 路径用 `CLS_TOPIC_ID` / `CLS_DEFAULT_REGION`。
 - **成功标准**：控制台查到 Trace，且 `python scripts/validate-trace.py <导出的 JSON>` 返回 PASS。
 - **常见错误**：同一实例同时启用 Python 探针与框架 SDK、onesuite-pilot 与 DSH 插件，会造成重复 Trace。

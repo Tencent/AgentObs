@@ -5,7 +5,7 @@
 ## 核心结论
 
 1. 方案是「Langfuse SDK + OTel OTLP/HTTP Exporter」，写入 `https://{region}.cls.tencentcs.com/v1/traces`，原有埋点代码不改。
-2. 鉴权支持 SecretId/SecretKey（Basic `<SecretId>:<SecretKey>`）和 STS 临时密钥（`<TmpSecretId>#<Token>:<TmpSecretKey>`），不支持匿名写入。
+2. 鉴权支持三种凭证，优先级 API Key > 云 API 长期密钥 > STS 临时密钥：API Key（推荐，`CLS_API_KEY`，请求头 `x-cls-apikey`）；SecretId/SecretKey（Basic `<SecretId>:<SecretKey>`）；STS 临时密钥（Basic `<TmpSecretId>#<Token>:<TmpSecretKey>`）。不支持匿名写入。
 3. instrumentation 文件必须在业务入口**第一行**引入，否则全局 Provider 已被占用，收不到 Span。
 4. 短生命周期脚本退出前必须调用 `shutdown()`，否则最后一批 Span 丢失。
 
@@ -28,8 +28,11 @@ pip install langfuse==3.15.0 opentelemetry-sdk==1.45.2 opentelemetry-exporter-ot
 ### 2.2 环境变量
 
 ```dotenv
-TENCENTCLOUD_SECRET_ID=<SecretId>
-TENCENTCLOUD_SECRET_KEY=<SecretKey>
+CLS_API_KEY=<ApiKey>                 # 推荐
+# 或云 API 长期密钥：
+# TENCENTCLOUD_SECRET_ID=<SecretId>
+# TENCENTCLOUD_SECRET_KEY=<SecretKey>
+# 或 STS 临时密钥：再加 TENCENTCLOUD_TOKEN=<Token>（ID/Key 填 TmpSecretId/TmpSecretKey）
 CLS_DEFAULT_REGION=ap-guangzhou
 CLS_TOPIC_ID=<TopicId>
 SERVICE_NAME=my-llm-app
@@ -50,15 +53,23 @@ from langfuse import Langfuse
 region = os.environ["CLS_DEFAULT_REGION"]
 endpoint = f"https://{region}.cls.tencentcs.com/v1/traces"
 
-auth = base64.b64encode(
-    f'{os.environ["TENCENTCLOUD_SECRET_ID"]}:{os.environ["TENCENTCLOUD_SECRET_KEY"]}'.encode()
-).decode()
+headers = {"topic_id": os.environ["CLS_TOPIC_ID"]}
+api_key = os.environ.get("CLS_API_KEY")
+if api_key:
+    headers["x-cls-apikey"] = api_key  # 推荐；优先级最高
+else:
+    secret_id = os.environ["TENCENTCLOUD_SECRET_ID"]
+    secret_key = os.environ["TENCENTCLOUD_SECRET_KEY"]
+    token = os.environ.get("TENCENTCLOUD_TOKEN")
+    # 长期密钥 SecretId:SecretKey；STS 临时密钥 TmpSecretId#Token:TmpSecretKey
+    auth_text = f"{secret_id}#{token}:{secret_key}" if token else f"{secret_id}:{secret_key}"
+    headers["Authorization"] = "Basic " + base64.b64encode(auth_text.encode()).decode()
 
 resource = Resource.create({"service.name": os.environ.get("SERVICE_NAME", "my-llm-app")})
 provider = TracerProvider(resource=resource)
 exporter = OTLPSpanExporter(
     endpoint=endpoint,
-    headers={"Authorization": f"Basic {auth}", "topic_id": os.environ["CLS_TOPIC_ID"]},
+    headers=headers,
 )
 provider.add_span_processor(BatchSpanProcessor(exporter))
 
@@ -80,7 +91,13 @@ langfuse.shutdown()
 
 ## 3. TypeScript / Node.js
 
-安装依赖（`@langfuse/*@6.1.1`、`@opentelemetry/sdk-node@0.223.2` 等），同样用 OTLP/HTTP Exporter 指向 `https://{region}.cls.tencentcs.com/v1/traces`，退出前 `await sdk.shutdown()`。
+安装依赖（`@langfuse/*@6.1.1`、`@opentelemetry/sdk-node@0.223.2` 等），同样用 OTLP/HTTP Exporter 指向 `https://{region}.cls.tencentcs.com/v1/traces`，退出前 `await sdk.shutdown()`。请求头按凭证选择：
+
+```ts
+const headers = process.env.CLS_API_KEY
+  ? { "x-cls-apikey": process.env.CLS_API_KEY, topic_id: topicId }
+  : { Authorization: `Basic ${auth}`, topic_id: topicId };  // auth 同 Python 的 Basic 串
+```
 
 ## 4. 字段映射
 

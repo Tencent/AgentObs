@@ -5,7 +5,7 @@
 ## 核心结论
 
 1. 接入方式按对象分五类：本机 Coding Agent 走 **onesuite-pilot**；DeepSeek Harness 走 **DSH 插件**；Python 框架与模型 SDK 优先走 **Python 探针**，其余走 **框架 SDK**；已用 Langfuse 埋点的应用走 **Langfuse SDK + OTLP 直传**；云产品走 **云产品侧投递**。
-2. 所有接入都需要先创建「应用」，取得 Trace 日志主题；上报所需最小权限为目标主题的 `cls:pushLog`。凭证优先用 **API Key**（`CLS_API_KEY`）：onesuite-pilot、Python 探针、6 个框架 SDK、DSH 与 Pi 均支持，且优先级高于 SecretId/SecretKey。
+2. 所有接入都需要先创建「应用」，取得 Trace 日志主题；上报所需最小权限为目标主题的 `cls:pushLog`。凭证优先用 **API Key**（`CLS_API_KEY`）：onesuite-pilot、Python 探针、6 个框架 SDK、DSH、Pi 与 Langfuse 均支持，且优先级高于 SecretId/SecretKey。
 3. 接入完成的标准不是「安装成功」，而是**在控制台查到一条结构完整的 Trace**。
 4. 短生命周期进程退出前必须调用 `shutdown()` / `flush()`，否则最后一批数据会丢失。
 
@@ -38,7 +38,7 @@
 | Eino | CloudWeGo Eino v0.9.x（Go） | `go get` + Handler（0.1.1） | API Key 或 SecretId/SecretKey | ❌ | ❌ | `CLS_DEFAULT_REGION` |
 | Pi SDK | Pi Coding Agent 插件（Node.js） | `npm install tencentcloud-agentobs-sdk-pi`（0.1.1） | API Key 或 SecretId/SecretKey | ✅ `CLS_UIN` | ❌ | `CLS_ENDPOINT` |
 | trpc-agent-go | trpc-agent-go（Go） | `go get` + Exporter | SecretId/SecretKey（`TENCENTCLOUD_SECRET_ID/KEY`） | ❌ | ❌ | `CLS_REGION` |
-| Langfuse SDK | 已用 Langfuse 埋点的应用 | OTel OTLP/HTTP Exporter | SecretId/SecretKey 或 STS | ❌ | ✅ | `CLS_DEFAULT_REGION` 拼 URL |
+| Langfuse SDK | 已用 Langfuse 埋点的应用 | OTel OTLP/HTTP Exporter | API Key、SecretId/SecretKey 或 STS | ❌ | ✅ | `CLS_DEFAULT_REGION` 拼 URL |
 | 云产品投递 | AI 网关 / ClawPro / 模型路由 CMR / TokenHub | 云产品控制台开启 | 云产品侧授权 | — | — | 云产品控制台配置 |
 
 ### 场景 → 接入方式
@@ -201,6 +201,8 @@ API Key 是推荐的长期凭证：在控制台的应用接入页创建，只能
 | Eino | `tencentcloud-agentobs-sdk-eino-go` v0.1.1 | `CLS_API_KEY` | `CLS_TOPIC_ID` / `CLS_DEFAULT_REGION` |
 | DSH 插件 | `tencentcloud-agentobs-sdk-dsh` 0.1.1 | `CLS_API_KEY` | `CLS_TOPIC_ID` / `CLS_ENDPOINT` |
 | Pi SDK | `tencentcloud-agentobs-sdk-pi` 0.1.1 | `CLS_API_KEY` | `CLS_TOPIC_ID` / `CLS_ENDPOINT` |
+| onesuite-pilot | v1.2.12 | 安装参数 `--cls-api-key` / `-ClsApiKey` | `--cls-topic-id` / `--cls-endpoint` |
+| Langfuse SDK（OTLP 直传） | OTel OTLP/HTTP Exporter | `CLS_API_KEY`（请求头 `x-cls-apikey`） | `CLS_TOPIC_ID` / `CLS_DEFAULT_REGION` |
 
 > onesuite-pilot（v1.2.12）不读 `CLS_API_KEY` 环境变量，而是用安装参数 `--cls-api-key` / `-ClsApiKey` 传入，写入配置文件 `flushers.cls.apiKey`，见第 3 节。
 

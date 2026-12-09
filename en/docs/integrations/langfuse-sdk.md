@@ -5,7 +5,7 @@
 ## Key takeaways
 
 1. The approach is "Langfuse SDK + OTel OTLP/HTTP exporter", writing to `https://{region}.cls.tencentcs.com/v1/traces`, with existing instrumentation unchanged.
-2. Authentication supports SecretId/SecretKey (Basic `<SecretId>:<SecretKey>`) and STS temporary credentials (`<TmpSecretId>#<Token>:<TmpSecretKey>`); anonymous upload is not supported.
+2. Three credential types are supported, with precedence API Key > long-term cloud API key > STS temporary credentials: API Key (recommended, `CLS_API_KEY`, header `x-cls-apikey`); SecretId/SecretKey (Basic `<SecretId>:<SecretKey>`); STS (Basic `<TmpSecretId>#<Token>:<TmpSecretKey>`). Anonymous upload is not supported.
 3. The instrumentation file must be imported **first** in the entry point, or the global Provider is already taken and no Spans are received.
 4. Short-lived scripts must call `shutdown()` before exit, or the final batch is lost.
 
@@ -28,8 +28,11 @@ pip install langfuse==3.15.0 opentelemetry-sdk==1.45.2 opentelemetry-exporter-ot
 ### 2.2 Environment variables
 
 ```dotenv
-TENCENTCLOUD_SECRET_ID=<SecretId>
-TENCENTCLOUD_SECRET_KEY=<SecretKey>
+CLS_API_KEY=<ApiKey>                 # recommended
+# or a long-term cloud API key:
+# TENCENTCLOUD_SECRET_ID=<SecretId>
+# TENCENTCLOUD_SECRET_KEY=<SecretKey>
+# or STS temporary credentials: also set TENCENTCLOUD_TOKEN=<Token> (ID/Key = TmpSecretId/TmpSecretKey)
 CLS_DEFAULT_REGION=ap-guangzhou
 CLS_TOPIC_ID=<TopicId>
 SERVICE_NAME=my-llm-app
@@ -50,15 +53,23 @@ from langfuse import Langfuse
 region = os.environ["CLS_DEFAULT_REGION"]
 endpoint = f"https://{region}.cls.tencentcs.com/v1/traces"
 
-auth = base64.b64encode(
-    f'{os.environ["TENCENTCLOUD_SECRET_ID"]}:{os.environ["TENCENTCLOUD_SECRET_KEY"]}'.encode()
-).decode()
+headers = {"topic_id": os.environ["CLS_TOPIC_ID"]}
+api_key = os.environ.get("CLS_API_KEY")
+if api_key:
+    headers["x-cls-apikey"] = api_key  # recommended; highest precedence
+else:
+    secret_id = os.environ["TENCENTCLOUD_SECRET_ID"]
+    secret_key = os.environ["TENCENTCLOUD_SECRET_KEY"]
+    token = os.environ.get("TENCENTCLOUD_TOKEN")
+    # long-term key SecretId:SecretKey; STS TmpSecretId#Token:TmpSecretKey
+    auth_text = f"{secret_id}#{token}:{secret_key}" if token else f"{secret_id}:{secret_key}"
+    headers["Authorization"] = "Basic " + base64.b64encode(auth_text.encode()).decode()
 
 resource = Resource.create({"service.name": os.environ.get("SERVICE_NAME", "my-llm-app")})
 provider = TracerProvider(resource=resource)
 exporter = OTLPSpanExporter(
     endpoint=endpoint,
-    headers={"Authorization": f"Basic {auth}", "topic_id": os.environ["CLS_TOPIC_ID"]},
+    headers=headers,
 )
 provider.add_span_processor(BatchSpanProcessor(exporter))
 
@@ -81,7 +92,13 @@ langfuse.shutdown()
 
 ## 3. TypeScript / Node.js
 
-Install dependencies (`@langfuse/*@6.1.1`, `@opentelemetry/sdk-node@0.223.2`, etc.), use the OTLP/HTTP exporter pointing to `https://{region}.cls.tencentcs.com/v1/traces`, and `await sdk.shutdown()` before exit.
+Install dependencies (`@langfuse/*@6.1.1`, `@opentelemetry/sdk-node@0.223.2`, etc.), use the OTLP/HTTP exporter pointing to `https://{region}.cls.tencentcs.com/v1/traces`, and `await sdk.shutdown()` before exit. Choose headers by credential:
+
+```ts
+const headers = process.env.CLS_API_KEY
+  ? { "x-cls-apikey": process.env.CLS_API_KEY, topic_id: topicId }
+  : { Authorization: `Basic ${auth}`, topic_id: topicId };  // auth: same Basic string as Python
+```
 
 ## 4. Field mapping
 

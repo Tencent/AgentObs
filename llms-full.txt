@@ -1341,7 +1341,7 @@ cost = (input − cache_read − cache_creation) × 输入单价
 ## 核心结论
 
 1. 接入方式按对象分五类：本机 Coding Agent 走 **onesuite-pilot**；DeepSeek Harness 走 **DSH 插件**；Python 框架与模型 SDK 优先走 **Python 探针**，其余走 **框架 SDK**；已用 Langfuse 埋点的应用走 **Langfuse SDK + OTLP 直传**；云产品走 **云产品侧投递**。
-2. 所有接入都需要先创建「应用」，取得 Trace 日志主题；上报所需最小权限为目标主题的 `cls:pushLog`。凭证优先用 **API Key**（`CLS_API_KEY`）：onesuite-pilot、Python 探针、6 个框架 SDK、DSH 与 Pi 均支持，且优先级高于 SecretId/SecretKey。
+2. 所有接入都需要先创建「应用」，取得 Trace 日志主题；上报所需最小权限为目标主题的 `cls:pushLog`。凭证优先用 **API Key**（`CLS_API_KEY`）：onesuite-pilot、Python 探针、6 个框架 SDK、DSH、Pi 与 Langfuse 均支持，且优先级高于 SecretId/SecretKey。
 3. 接入完成的标准不是「安装成功」，而是**在控制台查到一条结构完整的 Trace**。
 4. 短生命周期进程退出前必须调用 `shutdown()` / `flush()`，否则最后一批数据会丢失。
 
@@ -1374,7 +1374,7 @@ cost = (input − cache_read − cache_creation) × 输入单价
 | Eino | CloudWeGo Eino v0.9.x（Go） | `go get` + Handler（0.1.1） | API Key 或 SecretId/SecretKey | ❌ | ❌ | `CLS_DEFAULT_REGION` |
 | Pi SDK | Pi Coding Agent 插件（Node.js） | `npm install tencentcloud-agentobs-sdk-pi`（0.1.1） | API Key 或 SecretId/SecretKey | ✅ `CLS_UIN` | ❌ | `CLS_ENDPOINT` |
 | trpc-agent-go | trpc-agent-go（Go） | `go get` + Exporter | SecretId/SecretKey（`TENCENTCLOUD_SECRET_ID/KEY`） | ❌ | ❌ | `CLS_REGION` |
-| Langfuse SDK | 已用 Langfuse 埋点的应用 | OTel OTLP/HTTP Exporter | SecretId/SecretKey 或 STS | ❌ | ✅ | `CLS_DEFAULT_REGION` 拼 URL |
+| Langfuse SDK | 已用 Langfuse 埋点的应用 | OTel OTLP/HTTP Exporter | API Key、SecretId/SecretKey 或 STS | ❌ | ✅ | `CLS_DEFAULT_REGION` 拼 URL |
 | 云产品投递 | AI 网关 / ClawPro / 模型路由 CMR / TokenHub | 云产品控制台开启 | 云产品侧授权 | — | — | 云产品控制台配置 |
 
 ### 场景 → 接入方式
@@ -1537,6 +1537,8 @@ API Key 是推荐的长期凭证：在控制台的应用接入页创建，只能
 | Eino | `tencentcloud-agentobs-sdk-eino-go` v0.1.1 | `CLS_API_KEY` | `CLS_TOPIC_ID` / `CLS_DEFAULT_REGION` |
 | DSH 插件 | `tencentcloud-agentobs-sdk-dsh` 0.1.1 | `CLS_API_KEY` | `CLS_TOPIC_ID` / `CLS_ENDPOINT` |
 | Pi SDK | `tencentcloud-agentobs-sdk-pi` 0.1.1 | `CLS_API_KEY` | `CLS_TOPIC_ID` / `CLS_ENDPOINT` |
+| onesuite-pilot | v1.2.12 | 安装参数 `--cls-api-key` / `-ClsApiKey` | `--cls-topic-id` / `--cls-endpoint` |
+| Langfuse SDK（OTLP 直传） | OTel OTLP/HTTP Exporter | `CLS_API_KEY`（请求头 `x-cls-apikey`） | `CLS_TOPIC_ID` / `CLS_DEFAULT_REGION` |
 
 > onesuite-pilot（v1.2.12）不读 `CLS_API_KEY` 环境变量，而是用安装参数 `--cls-api-key` / `-ClsApiKey` 传入，写入配置文件 `flushers.cls.apiKey`，见第 3 节。
 
@@ -1634,7 +1636,7 @@ AI 网关、ClawPro、模型路由 CMR、TokenHub 在各自控制台开启投递
 
 ## 核心结论
 
-1. **API Key（`CLS_API_KEY`）是推荐凭证**：onesuite-pilot、Python 探针、全部框架 SDK、DSH 插件与 Pi SDK 都支持，且优先级高于 SecretId/SecretKey。onesuite-pilot、DSH 与 Pi 还可改用**匿名写入（UIN）**；Langfuse SDK 支持 **STS 临时密钥**。
+1. **API Key（`CLS_API_KEY`）是推荐凭证**：onesuite-pilot、Python 探针、全部框架 SDK、DSH 插件、Pi SDK 与 Langfuse SDK 都支持，且优先级高于 SecretId/SecretKey。onesuite-pilot、DSH 与 Pi 还可改用**匿名写入（UIN）**；Langfuse SDK 还支持 **STS 临时密钥**。
 2. 上报所需最小权限为目标日志主题的 `cls:pushLog`；建议使用只授权该主题的 CAM 子账号密钥，不用主账号密钥。
 3. 匿名写入依赖日志主题开启「匿名上传」，开启后任何持有 UIN 的客户端都能写入该主题，只在可信网络使用。
 4. 各接入方式的地域/内网变量名不统一，照抄其他 SDK 的变量名是最常见的配置错误。
@@ -1652,7 +1654,7 @@ AI 网关、ClawPro、模型路由 CMR、TokenHub 在各自控制台开启投递
 | Spring AI | ✅ | ✅ | ❌ | ❌ | API Key |
 | Eino | ✅ | ✅ | ❌ | ❌ | API Key |
 | Pi SDK | ✅ | ✅ | ✅ | ❌ | API Key |
-| Langfuse SDK | ✅ | ❌ | ❌ | ✅ | SecretId/SecretKey |
+| Langfuse SDK | ✅ | ✅ | ❌ | ✅ | API Key |
 
 ## 2. 凭证变量名对照
 
@@ -1664,7 +1666,7 @@ AI 网关、ClawPro、模型路由 CMR、TokenHub 在各自控制台开启投递
 | Python 探针 | `CLS_API_KEY` | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | 无 | 无 |
 | AgentScope / OpenAI / LangChain / Spring AI | `CLS_API_KEY` | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | 无 | 无 |
 | Eino | `CLS_API_KEY` | `TENCENTCLOUD_SECRET_ID` | `TENCENTCLOUD_SECRET_KEY` | 无 | 无 |
-| Langfuse SDK | 无 | `TENCENTCLOUD_SECRET_ID` | `TENCENTCLOUD_SECRET_KEY` | 无 | `TENCENTCLOUD_TOKEN` |
+| Langfuse SDK | `CLS_API_KEY` | `TENCENTCLOUD_SECRET_ID` | `TENCENTCLOUD_SECRET_KEY` | 无 | `TENCENTCLOUD_TOKEN` |
 
 同一个进程里同时存在 `CLS_API_KEY` 与 SecretId/SecretKey 时，SDK 使用 API Key，不再读取密钥。
 
@@ -1729,7 +1731,7 @@ Endpoint 地域必须与日志主题地域一致，否则报 `topic not found`�
 
 ## 6. Basic 串格式
 
-走 OTLP/HTTP 的接入方式（Langfuse SDK、Pi SDK 的 OTLP 通道、Eino）在请求头中携带 HTTP Basic 鉴权，另加 `topic_id` 头：
+走 OTLP/HTTP 的接入方式（Langfuse SDK、Pi SDK 的 OTLP 通道、Eino）使用 API Key 时请求头带 `x-cls-apikey: <ApiKey>`；使用 SecretId/SecretKey 或 STS 时带 HTTP Basic 鉴权。两种方式都另加 `topic_id` 头。Basic 明文格式：
 
 | 凭证类型 | Basic 明文 |
 |---|---|
@@ -3285,7 +3287,7 @@ func startLoopbackProxy(region, topicID string) (string, *http.Server, error) {
 ## 核心结论
 
 1. 方案是「Langfuse SDK + OTel OTLP/HTTP Exporter」，写入 `https://{region}.cls.tencentcs.com/v1/traces`，原有埋点代码不改。
-2. 鉴权支持 SecretId/SecretKey（Basic `<SecretId>:<SecretKey>`）和 STS 临时密钥（`<TmpSecretId>#<Token>:<TmpSecretKey>`），不支持匿名写入。
+2. 鉴权支持三种凭证，优先级 API Key > 云 API 长期密钥 > STS 临时密钥：API Key（推荐，`CLS_API_KEY`，请求头 `x-cls-apikey`）；SecretId/SecretKey（Basic `<SecretId>:<SecretKey>`）；STS 临时密钥（Basic `<TmpSecretId>#<Token>:<TmpSecretKey>`）。不支持匿名写入。
 3. instrumentation 文件必须在业务入口**第一行**引入，否则全局 Provider 已被占用，收不到 Span。
 4. 短生命周期脚本退出前必须调用 `shutdown()`，否则最后一批 Span 丢失。
 
@@ -3308,8 +3310,11 @@ pip install langfuse==3.15.0 opentelemetry-sdk==1.45.2 opentelemetry-exporter-ot
 ### 2.2 环境变量
 
 ```dotenv
-TENCENTCLOUD_SECRET_ID=<SecretId>
-TENCENTCLOUD_SECRET_KEY=<SecretKey>
+CLS_API_KEY=<ApiKey>                 # 推荐
+# 或云 API 长期密钥：
+# TENCENTCLOUD_SECRET_ID=<SecretId>
+# TENCENTCLOUD_SECRET_KEY=<SecretKey>
+# 或 STS 临时密钥：再加 TENCENTCLOUD_TOKEN=<Token>（ID/Key 填 TmpSecretId/TmpSecretKey）
 CLS_DEFAULT_REGION=ap-guangzhou
 CLS_TOPIC_ID=<TopicId>
 SERVICE_NAME=my-llm-app
@@ -3330,15 +3335,23 @@ from langfuse import Langfuse
 region = os.environ["CLS_DEFAULT_REGION"]
 endpoint = f"https://{region}.cls.tencentcs.com/v1/traces"
 
-auth = base64.b64encode(
-    f'{os.environ["TENCENTCLOUD_SECRET_ID"]}:{os.environ["TENCENTCLOUD_SECRET_KEY"]}'.encode()
-).decode()
+headers = {"topic_id": os.environ["CLS_TOPIC_ID"]}
+api_key = os.environ.get("CLS_API_KEY")
+if api_key:
+    headers["x-cls-apikey"] = api_key  # 推荐；优先级最高
+else:
+    secret_id = os.environ["TENCENTCLOUD_SECRET_ID"]
+    secret_key = os.environ["TENCENTCLOUD_SECRET_KEY"]
+    token = os.environ.get("TENCENTCLOUD_TOKEN")
+    # 长期密钥 SecretId:SecretKey；STS 临时密钥 TmpSecretId#Token:TmpSecretKey
+    auth_text = f"{secret_id}#{token}:{secret_key}" if token else f"{secret_id}:{secret_key}"
+    headers["Authorization"] = "Basic " + base64.b64encode(auth_text.encode()).decode()
 
 resource = Resource.create({"service.name": os.environ.get("SERVICE_NAME", "my-llm-app")})
 provider = TracerProvider(resource=resource)
 exporter = OTLPSpanExporter(
     endpoint=endpoint,
-    headers={"Authorization": f"Basic {auth}", "topic_id": os.environ["CLS_TOPIC_ID"]},
+    headers=headers,
 )
 provider.add_span_processor(BatchSpanProcessor(exporter))
 
@@ -3360,7 +3373,13 @@ langfuse.shutdown()
 
 ## 3. TypeScript / Node.js
 
-安装依赖（`@langfuse/*@6.1.1`、`@opentelemetry/sdk-node@0.223.2` 等），同样用 OTLP/HTTP Exporter 指向 `https://{region}.cls.tencentcs.com/v1/traces`，退出前 `await sdk.shutdown()`。
+安装依赖（`@langfuse/*@6.1.1`、`@opentelemetry/sdk-node@0.223.2` 等），同样用 OTLP/HTTP Exporter 指向 `https://{region}.cls.tencentcs.com/v1/traces`，退出前 `await sdk.shutdown()`。请求头按凭证选择：
+
+```ts
+const headers = process.env.CLS_API_KEY
+  ? { "x-cls-apikey": process.env.CLS_API_KEY, topic_id: topicId }
+  : { Authorization: `Basic ${auth}`, topic_id: topicId };  // auth 同 Python 的 Basic 串
+```
 
 ## 4. 字段映射
 

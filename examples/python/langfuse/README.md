@@ -10,8 +10,10 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-export TENCENTCLOUD_SECRET_ID='<SecretId>'
-export TENCENTCLOUD_SECRET_KEY='<SecretKey>'
+export CLS_API_KEY='<ApiKey>'           # 推荐；也可改用下面的云 API 密钥
+# export TENCENTCLOUD_SECRET_ID='<SecretId>'
+# export TENCENTCLOUD_SECRET_KEY='<SecretKey>'
+# export TENCENTCLOUD_TOKEN='<Token>'    # 仅 STS 临时密钥需要
 export CLS_DEFAULT_REGION=ap-guangzhou
 export CLS_TOPIC_ID='<TopicId>'
 export SERVICE_NAME=langfuse-demo

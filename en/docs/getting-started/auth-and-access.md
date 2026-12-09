@@ -4,7 +4,7 @@
 
 ## Key takeaways
 
-1. **API Key (`CLS_API_KEY`) is the recommended credential**: onesuite-pilot, the Python agent, every framework SDK, the DSH plugin and the Pi SDK all support it, and it takes precedence over SecretId/SecretKey. onesuite-pilot, DSH and Pi can also use **anonymous upload (UIN)**; the Langfuse SDK supports **STS temporary credentials**.
+1. **API Key (`CLS_API_KEY`) is the recommended credential**: onesuite-pilot, the Python agent, every framework SDK, the DSH plugin, the Pi SDK and the Langfuse SDK all support it, and it takes precedence over SecretId/SecretKey. onesuite-pilot, DSH and Pi can also use **anonymous upload (UIN)**; the Langfuse SDK supports **STS temporary credentials**.
 2. The minimum permission required to report is `cls:pushLog` on the target log topic; use a CAM sub-account key authorized only on that topic, not a root-account key.
 3. Anonymous upload requires the log topic to have "anonymous upload" enabled; once enabled, any client holding the UIN can write to the topic. Use only on trusted networks.
 4. Region/private-network variable names are not unified across methods; copying another SDK's variable names is the most common configuration error.
@@ -22,7 +22,7 @@
 | Spring AI | ✅ | ✅ | ❌ | ❌ | API Key |
 | Eino | ✅ | ✅ | ❌ | ❌ | API Key |
 | Pi SDK | ✅ | ✅ | ✅ | ❌ | API Key |
-| Langfuse SDK | ✅ | ❌ | ❌ | ✅ | SecretId/SecretKey |
+| Langfuse SDK | ✅ | ✅ | ❌ | ✅ | API Key |
 
 ## 2. Credential variable names
 
@@ -34,7 +34,7 @@
 | Python agent | `CLS_API_KEY` | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | none | none |
 | AgentScope / OpenAI / LangChain / Spring AI | `CLS_API_KEY` | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | none | none |
 | Eino | `CLS_API_KEY` | `TENCENTCLOUD_SECRET_ID` | `TENCENTCLOUD_SECRET_KEY` | none | none |
-| Langfuse SDK | none | `TENCENTCLOUD_SECRET_ID` | `TENCENTCLOUD_SECRET_KEY` | none | `TENCENTCLOUD_TOKEN` |
+| Langfuse SDK | `CLS_API_KEY` | `TENCENTCLOUD_SECRET_ID` | `TENCENTCLOUD_SECRET_KEY` | none | `TENCENTCLOUD_TOKEN` |
 
 When `CLS_API_KEY` and SecretId/SecretKey are both present in a process, the SDK uses the API Key and ignores the key pair.
 
@@ -99,7 +99,7 @@ The Endpoint region must match the log topic region, otherwise `topic not found`
 
 ## 6. Basic string format
 
-OTLP/HTTP methods (Langfuse SDK, Pi SDK OTLP channel, Eino) carry HTTP Basic authentication in the request header, plus a `topic_id` header:
+OTLP/HTTP methods (Langfuse SDK, Pi SDK OTLP channel, Eino) send `x-cls-apikey: <ApiKey>` when using an API Key, or HTTP Basic auth when using SecretId/SecretKey or STS; both add a `topic_id` header. Basic plaintext format:
 
 | Credential type | Basic plaintext |
 |---|---|

@@ -5,7 +5,7 @@
 ## Key takeaways
 
 1. Integration methods fall into five groups by target: local coding agents use **onesuite-pilot**; DeepSeek Harness uses the **DSH plugin**; Python frameworks and model SDKs prefer the **Python agent**, others use **framework SDKs**; apps already instrumented with Langfuse use **Langfuse SDK + OTLP direct export**; cloud products use **cloud-product-side delivery**.
-2. All integrations require creating an "Application" first to obtain the Trace log topic; the minimum reporting permission is `cls:pushLog` on the target topic. Prefer an **API Key** (`CLS_API_KEY`): onesuite-pilot, the Python agent, all six framework SDKs, DSH and Pi support it, and it outranks SecretId/SecretKey.
+2. All integrations require creating an "Application" first to obtain the Trace log topic; the minimum reporting permission is `cls:pushLog` on the target topic. Prefer an **API Key** (`CLS_API_KEY`): onesuite-pilot, the Python agent, all six framework SDKs, DSH, Pi and Langfuse support it, and it outranks SecretId/SecretKey.
 3. Integration is complete not when "installation succeeds", but when **a structurally complete Trace appears in the console**.
 4. Short-lived processes must call `shutdown()` / `flush()` before exit, or the final batch is lost.
 
@@ -38,7 +38,7 @@ Check in order; stop at the first match:
 | Eino | CloudWeGo Eino v0.9.x (Go) | `go get` + Handler (v0.1.1) | API Key or SecretId/SecretKey | ❌ | ❌ | `CLS_DEFAULT_REGION` |
 | Pi SDK | Pi Coding Agent plugin (Node.js) | `npm install tencentcloud-agentobs-sdk-pi` (0.1.1) | API Key or SecretId/SecretKey | ✅ `CLS_UIN` | ❌ | `CLS_ENDPOINT` |
 | trpc-agent-go | trpc-agent-go (Go) | `go get` + Exporter | SecretId/SecretKey (`TENCENTCLOUD_SECRET_ID/KEY`) | ❌ | ❌ | `CLS_REGION` |
-| Langfuse SDK | Apps instrumented with Langfuse | OTel OTLP/HTTP exporter | SecretId/SecretKey or STS | ❌ | ✅ | `CLS_DEFAULT_REGION` in URL |
+| Langfuse SDK | Apps instrumented with Langfuse | OTel OTLP/HTTP exporter | API Key, SecretId/SecretKey or STS | ❌ | ✅ | `CLS_DEFAULT_REGION` in URL |
 | Cloud product delivery | AI gateway / ClawPro / model routing CMR / TokenHub | enable in cloud console | cloud-side authorization | — | — | cloud console config |
 
 ### Scenario → method
@@ -201,6 +201,8 @@ An API Key is the recommended long-lived credential: create it on the applicatio
 | Eino | `tencentcloud-agentobs-sdk-eino-go` v0.1.1 | `CLS_API_KEY` | `CLS_TOPIC_ID` / `CLS_DEFAULT_REGION` |
 | DSH plugin | `tencentcloud-agentobs-sdk-dsh` 0.1.1 | `CLS_API_KEY` | `CLS_TOPIC_ID` / `CLS_ENDPOINT` |
 | Pi SDK | `tencentcloud-agentobs-sdk-pi` 0.1.1 | `CLS_API_KEY` | `CLS_TOPIC_ID` / `CLS_ENDPOINT` |
+| onesuite-pilot | v1.2.12 | install arg `--cls-api-key` / `-ClsApiKey` | `--cls-topic-id` / `--cls-endpoint` |
+| Langfuse SDK (OTLP direct) | OTel OTLP/HTTP exporter | `CLS_API_KEY` (header `x-cls-apikey`) | `CLS_TOPIC_ID` / `CLS_DEFAULT_REGION` |
 
 > onesuite-pilot (v1.2.12) does not read the `CLS_API_KEY` environment variable; pass the key with the install argument `--cls-api-key` / `-ClsApiKey`, which is written to `flushers.cls.apiKey` in the config file (see section 3).
 

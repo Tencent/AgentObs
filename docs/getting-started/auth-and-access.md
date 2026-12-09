@@ -4,7 +4,7 @@
 
 ## 核心结论
 
-1. **API Key（`CLS_API_KEY`）是推荐凭证**：onesuite-pilot、Python 探针、全部框架 SDK、DSH 插件与 Pi SDK 都支持，且优先级高于 SecretId/SecretKey。onesuite-pilot、DSH 与 Pi 还可改用**匿名写入（UIN）**；Langfuse SDK 支持 **STS 临时密钥**。
+1. **API Key（`CLS_API_KEY`）是推荐凭证**：onesuite-pilot、Python 探针、全部框架 SDK、DSH 插件、Pi SDK 与 Langfuse SDK 都支持，且优先级高于 SecretId/SecretKey。onesuite-pilot、DSH 与 Pi 还可改用**匿名写入（UIN）**；Langfuse SDK 还支持 **STS 临时密钥**。
 2. 上报所需最小权限为目标日志主题的 `cls:pushLog`；建议使用只授权该主题的 CAM 子账号密钥，不用主账号密钥。
 3. 匿名写入依赖日志主题开启「匿名上传」，开启后任何持有 UIN 的客户端都能写入该主题，只在可信网络使用。
 4. 各接入方式的地域/内网变量名不统一，照抄其他 SDK 的变量名是最常见的配置错误。
@@ -22,7 +22,7 @@
 | Spring AI | ✅ | ✅ | ❌ | ❌ | API Key |
 | Eino | ✅ | ✅ | ❌ | ❌ | API Key |
 | Pi SDK | ✅ | ✅ | ✅ | ❌ | API Key |
-| Langfuse SDK | ✅ | ❌ | ❌ | ✅ | SecretId/SecretKey |
+| Langfuse SDK | ✅ | ✅ | ❌ | ✅ | API Key |
 
 ## 2. 凭证变量名对照
 
@@ -34,7 +34,7 @@
 | Python 探针 | `CLS_API_KEY` | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | 无 | 无 |
 | AgentScope / OpenAI / LangChain / Spring AI | `CLS_API_KEY` | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | 无 | 无 |
 | Eino | `CLS_API_KEY` | `TENCENTCLOUD_SECRET_ID` | `TENCENTCLOUD_SECRET_KEY` | 无 | 无 |
-| Langfuse SDK | 无 | `TENCENTCLOUD_SECRET_ID` | `TENCENTCLOUD_SECRET_KEY` | 无 | `TENCENTCLOUD_TOKEN` |
+| Langfuse SDK | `CLS_API_KEY` | `TENCENTCLOUD_SECRET_ID` | `TENCENTCLOUD_SECRET_KEY` | 无 | `TENCENTCLOUD_TOKEN` |
 
 同一个进程里同时存在 `CLS_API_KEY` 与 SecretId/SecretKey 时，SDK 使用 API Key，不再读取密钥。
 
@@ -99,7 +99,7 @@ Endpoint 地域必须与日志主题地域一致，否则报 `topic not found`�
 
 ## 6. Basic 串格式
 
-走 OTLP/HTTP 的接入方式（Langfuse SDK、Pi SDK 的 OTLP 通道、Eino）在请求头中携带 HTTP Basic 鉴权，另加 `topic_id` 头：
+走 OTLP/HTTP 的接入方式（Langfuse SDK、Pi SDK 的 OTLP 通道、Eino）使用 API Key 时请求头带 `x-cls-apikey: <ApiKey>`；使用 SecretId/SecretKey 或 STS 时带 HTTP Basic 鉴权。两种方式都另加 `topic_id` 头。Basic 明文格式：
 
 | 凭证类型 | Basic 明文 |
 |---|---|

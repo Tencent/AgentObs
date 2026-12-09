@@ -1335,7 +1335,7 @@ Session level: first input = the input of the Trace with the earliest Root `star
 ## Key takeaways
 
 1. Integration methods fall into five groups by target: local coding agents use **onesuite-pilot**; DeepSeek Harness uses the **DSH plugin**; Python frameworks and model SDKs prefer the **Python agent**, others use **framework SDKs**; apps already instrumented with Langfuse use **Langfuse SDK + OTLP direct export**; cloud products use **cloud-product-side delivery**.
-2. All integrations require creating an "Application" first to obtain the Trace log topic; the minimum reporting permission is `cls:pushLog` on the target topic. Prefer an **API Key** (`CLS_API_KEY`): onesuite-pilot, the Python agent, all six framework SDKs, DSH and Pi support it, and it outranks SecretId/SecretKey.
+2. All integrations require creating an "Application" first to obtain the Trace log topic; the minimum reporting permission is `cls:pushLog` on the target topic. Prefer an **API Key** (`CLS_API_KEY`): onesuite-pilot, the Python agent, all six framework SDKs, DSH, Pi and Langfuse support it, and it outranks SecretId/SecretKey.
 3. Integration is complete not when "installation succeeds", but when **a structurally complete Trace appears in the console**.
 4. Short-lived processes must call `shutdown()` / `flush()` before exit, or the final batch is lost.
 
@@ -1368,7 +1368,7 @@ Check in order; stop at the first match:
 | Eino | CloudWeGo Eino v0.9.x (Go) | `go get` + Handler (v0.1.1) | API Key or SecretId/SecretKey | ❌ | ❌ | `CLS_DEFAULT_REGION` |
 | Pi SDK | Pi Coding Agent plugin (Node.js) | `npm install tencentcloud-agentobs-sdk-pi` (0.1.1) | API Key or SecretId/SecretKey | ✅ `CLS_UIN` | ❌ | `CLS_ENDPOINT` |
 | trpc-agent-go | trpc-agent-go (Go) | `go get` + Exporter | SecretId/SecretKey (`TENCENTCLOUD_SECRET_ID/KEY`) | ❌ | ❌ | `CLS_REGION` |
-| Langfuse SDK | Apps instrumented with Langfuse | OTel OTLP/HTTP exporter | SecretId/SecretKey or STS | ❌ | ✅ | `CLS_DEFAULT_REGION` in URL |
+| Langfuse SDK | Apps instrumented with Langfuse | OTel OTLP/HTTP exporter | API Key, SecretId/SecretKey or STS | ❌ | ✅ | `CLS_DEFAULT_REGION` in URL |
 | Cloud product delivery | AI gateway / ClawPro / model routing CMR / TokenHub | enable in cloud console | cloud-side authorization | — | — | cloud console config |
 
 ### Scenario → method
@@ -1531,6 +1531,8 @@ An API Key is the recommended long-lived credential: create it on the applicatio
 | Eino | `tencentcloud-agentobs-sdk-eino-go` v0.1.1 | `CLS_API_KEY` | `CLS_TOPIC_ID` / `CLS_DEFAULT_REGION` |
 | DSH plugin | `tencentcloud-agentobs-sdk-dsh` 0.1.1 | `CLS_API_KEY` | `CLS_TOPIC_ID` / `CLS_ENDPOINT` |
 | Pi SDK | `tencentcloud-agentobs-sdk-pi` 0.1.1 | `CLS_API_KEY` | `CLS_TOPIC_ID` / `CLS_ENDPOINT` |
+| onesuite-pilot | v1.2.12 | install arg `--cls-api-key` / `-ClsApiKey` | `--cls-topic-id` / `--cls-endpoint` |
+| Langfuse SDK (OTLP direct) | OTel OTLP/HTTP exporter | `CLS_API_KEY` (header `x-cls-apikey`) | `CLS_TOPIC_ID` / `CLS_DEFAULT_REGION` |
 
 > onesuite-pilot (v1.2.12) does not read the `CLS_API_KEY` environment variable; pass the key with the install argument `--cls-api-key` / `-ClsApiKey`, which is written to `flushers.cls.apiKey` in the config file (see section 3).
 
@@ -1628,7 +1630,7 @@ See [`docs/integrations/cloud-gateways.md`](../integrations/cloud-gateways.md).
 
 ## Key takeaways
 
-1. **API Key (`CLS_API_KEY`) is the recommended credential**: onesuite-pilot, the Python agent, every framework SDK, the DSH plugin and the Pi SDK all support it, and it takes precedence over SecretId/SecretKey. onesuite-pilot, DSH and Pi can also use **anonymous upload (UIN)**; the Langfuse SDK supports **STS temporary credentials**.
+1. **API Key (`CLS_API_KEY`) is the recommended credential**: onesuite-pilot, the Python agent, every framework SDK, the DSH plugin, the Pi SDK and the Langfuse SDK all support it, and it takes precedence over SecretId/SecretKey. onesuite-pilot, DSH and Pi can also use **anonymous upload (UIN)**; the Langfuse SDK supports **STS temporary credentials**.
 2. The minimum permission required to report is `cls:pushLog` on the target log topic; use a CAM sub-account key authorized only on that topic, not a root-account key.
 3. Anonymous upload requires the log topic to have "anonymous upload" enabled; once enabled, any client holding the UIN can write to the topic. Use only on trusted networks.
 4. Region/private-network variable names are not unified across methods; copying another SDK's variable names is the most common configuration error.
@@ -1646,7 +1648,7 @@ See [`docs/integrations/cloud-gateways.md`](../integrations/cloud-gateways.md).
 | Spring AI | ✅ | ✅ | ❌ | ❌ | API Key |
 | Eino | ✅ | ✅ | ❌ | ❌ | API Key |
 | Pi SDK | ✅ | ✅ | ✅ | ❌ | API Key |
-| Langfuse SDK | ✅ | ❌ | ❌ | ✅ | SecretId/SecretKey |
+| Langfuse SDK | ✅ | ✅ | ❌ | ✅ | API Key |
 
 ## 2. Credential variable names
 
@@ -1658,7 +1660,7 @@ See [`docs/integrations/cloud-gateways.md`](../integrations/cloud-gateways.md).
 | Python agent | `CLS_API_KEY` | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | none | none |
 | AgentScope / OpenAI / LangChain / Spring AI | `CLS_API_KEY` | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | none | none |
 | Eino | `CLS_API_KEY` | `TENCENTCLOUD_SECRET_ID` | `TENCENTCLOUD_SECRET_KEY` | none | none |
-| Langfuse SDK | none | `TENCENTCLOUD_SECRET_ID` | `TENCENTCLOUD_SECRET_KEY` | none | `TENCENTCLOUD_TOKEN` |
+| Langfuse SDK | `CLS_API_KEY` | `TENCENTCLOUD_SECRET_ID` | `TENCENTCLOUD_SECRET_KEY` | none | `TENCENTCLOUD_TOKEN` |
 
 When `CLS_API_KEY` and SecretId/SecretKey are both present in a process, the SDK uses the API Key and ignores the key pair.
 
@@ -1723,7 +1725,7 @@ The Endpoint region must match the log topic region, otherwise `topic not found`
 
 ## 6. Basic string format
 
-OTLP/HTTP methods (Langfuse SDK, Pi SDK OTLP channel, Eino) carry HTTP Basic authentication in the request header, plus a `topic_id` header:
+OTLP/HTTP methods (Langfuse SDK, Pi SDK OTLP channel, Eino) send `x-cls-apikey: <ApiKey>` when using an API Key, or HTTP Basic auth when using SecretId/SecretKey or STS; both add a `topic_id` header. Basic plaintext format:
 
 | Credential type | Basic plaintext |
 |---|---|
@@ -3274,7 +3276,7 @@ Field structure differs by application type. If a field does not exist, adjust p
 ## Key takeaways
 
 1. The approach is "Langfuse SDK + OTel OTLP/HTTP exporter", writing to `https://{region}.cls.tencentcs.com/v1/traces`, with existing instrumentation unchanged.
-2. Authentication supports SecretId/SecretKey (Basic `<SecretId>:<SecretKey>`) and STS temporary credentials (`<TmpSecretId>#<Token>:<TmpSecretKey>`); anonymous upload is not supported.
+2. Three credential types are supported, with precedence API Key > long-term cloud API key > STS temporary credentials: API Key (recommended, `CLS_API_KEY`, header `x-cls-apikey`); SecretId/SecretKey (Basic `<SecretId>:<SecretKey>`); STS (Basic `<TmpSecretId>#<Token>:<TmpSecretKey>`). Anonymous upload is not supported.
 3. The instrumentation file must be imported **first** in the entry point, or the global Provider is already taken and no Spans are received.
 4. Short-lived scripts must call `shutdown()` before exit, or the final batch is lost.
 
@@ -3297,8 +3299,11 @@ pip install langfuse==3.15.0 opentelemetry-sdk==1.45.2 opentelemetry-exporter-ot
 ### 2.2 Environment variables
 
 ```dotenv
-TENCENTCLOUD_SECRET_ID=<SecretId>
-TENCENTCLOUD_SECRET_KEY=<SecretKey>
+CLS_API_KEY=<ApiKey>                 # recommended
+# or a long-term cloud API key:
+# TENCENTCLOUD_SECRET_ID=<SecretId>
+# TENCENTCLOUD_SECRET_KEY=<SecretKey>
+# or STS temporary credentials: also set TENCENTCLOUD_TOKEN=<Token> (ID/Key = TmpSecretId/TmpSecretKey)
 CLS_DEFAULT_REGION=ap-guangzhou
 CLS_TOPIC_ID=<TopicId>
 SERVICE_NAME=my-llm-app
@@ -3319,15 +3324,23 @@ from langfuse import Langfuse
 region = os.environ["CLS_DEFAULT_REGION"]
 endpoint = f"https://{region}.cls.tencentcs.com/v1/traces"
 
-auth = base64.b64encode(
-    f'{os.environ["TENCENTCLOUD_SECRET_ID"]}:{os.environ["TENCENTCLOUD_SECRET_KEY"]}'.encode()
-).decode()
+headers = {"topic_id": os.environ["CLS_TOPIC_ID"]}
+api_key = os.environ.get("CLS_API_KEY")
+if api_key:
+    headers["x-cls-apikey"] = api_key  # recommended; highest precedence
+else:
+    secret_id = os.environ["TENCENTCLOUD_SECRET_ID"]
+    secret_key = os.environ["TENCENTCLOUD_SECRET_KEY"]
+    token = os.environ.get("TENCENTCLOUD_TOKEN")
+    # long-term key SecretId:SecretKey; STS TmpSecretId#Token:TmpSecretKey
+    auth_text = f"{secret_id}#{token}:{secret_key}" if token else f"{secret_id}:{secret_key}"
+    headers["Authorization"] = "Basic " + base64.b64encode(auth_text.encode()).decode()
 
 resource = Resource.create({"service.name": os.environ.get("SERVICE_NAME", "my-llm-app")})
 provider = TracerProvider(resource=resource)
 exporter = OTLPSpanExporter(
     endpoint=endpoint,
-    headers={"Authorization": f"Basic {auth}", "topic_id": os.environ["CLS_TOPIC_ID"]},
+    headers=headers,
 )
 provider.add_span_processor(BatchSpanProcessor(exporter))
 
@@ -3350,7 +3363,13 @@ langfuse.shutdown()
 
 ## 3. TypeScript / Node.js
 
-Install dependencies (`@langfuse/*@6.1.1`, `@opentelemetry/sdk-node@0.223.2`, etc.), use the OTLP/HTTP exporter pointing to `https://{region}.cls.tencentcs.com/v1/traces`, and `await sdk.shutdown()` before exit.
+Install dependencies (`@langfuse/*@6.1.1`, `@opentelemetry/sdk-node@0.223.2`, etc.), use the OTLP/HTTP exporter pointing to `https://{region}.cls.tencentcs.com/v1/traces`, and `await sdk.shutdown()` before exit. Choose headers by credential:
+
+```ts
+const headers = process.env.CLS_API_KEY
+  ? { "x-cls-apikey": process.env.CLS_API_KEY, topic_id: topicId }
+  : { Authorization: `Basic ${auth}`, topic_id: topicId };  // auth: same Basic string as Python
+```
 
 ## 4. Field mapping
 

@@ -1,18 +1,8 @@
 """Langfuse 直传示例：入口第一行引入 instrumentation。"""
 import os
 
-import instrumentation  # noqa: F401
+import instrumentation  # noqa: F401  # 同时校验环境变量
 from langfuse import Langfuse
-
-required = {
-    "TENCENTCLOUD_SECRET_ID": os.environ.get("TENCENTCLOUD_SECRET_ID"),
-    "TENCENTCLOUD_SECRET_KEY": os.environ.get("TENCENTCLOUD_SECRET_KEY"),
-    "CLS_DEFAULT_REGION": os.environ.get("CLS_DEFAULT_REGION"),
-    "CLS_TOPIC_ID": os.environ.get("CLS_TOPIC_ID"),
-}
-missing = [name for name, value in required.items() if not value or value.startswith("<")]
-if missing:
-    raise SystemExit("缺少环境变量: " + ", ".join(missing) + "，请先配置后再运行。")
 
 langfuse = Langfuse()
 
