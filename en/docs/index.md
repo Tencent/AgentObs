@@ -63,6 +63,7 @@ Console: [Agent Observability console](https://console.cloud.tencent.com/cls/age
 - [AI gateway observability best practice](guides/ai-gateway-best-practice.md)
 - [ClawPro sales agent observability best practice](guides/clawpro-best-practice.md)
 - [AI usage map](guides/ai-usage-map.md) — AI task paths, demo, and runnable examples
+- [AI onboarding workflow](guides/ai-onboarding.md) — six steps to onboard a user: scenario, method, three values, config, run, verify
 - [Troubleshooting guide](guides/troubleshooting.md)
 
 ### API reference
@@ -72,6 +73,7 @@ Console: [Agent Observability console](https://console.cloud.tencent.com/cls/age
 - [Describe Agent applications](api/describe-agent-applications.md)
 - [Modify Agent application](api/modify-agent-application.md)
 - [Delete Agent application](api/delete-agent-application.md)
+- [API Key management](api/api-key.md) — CreateApiKey, DescribeApiKeys, DescribeApiKey, ModifyApiKeyStatus, DeleteApiKey
 
 ### Machine-readable contracts (schemas and examples)
 

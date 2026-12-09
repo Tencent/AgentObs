@@ -1,6 +1,6 @@
 # Authentication and permissions
 
-> Explains credential choices per integration method (SecretId/SecretKey, anonymous upload, STS temporary credentials), required CAM permissions, network Endpoints, and common configuration errors. Intended to answer "which credential should this scenario use, and how should permissions be configured?"
+> Explains credential choices per integration method (API Key, SecretId/SecretKey, anonymous upload, STS temporary credentials), required CAM permissions, network Endpoints, and common configuration errors. Intended to answer "which credential should this scenario use, and how should permissions be configured?" APIs for creating and managing API Keys: [`../api/api-key.md`](../api/api-key.md).
 
 ## Key takeaways
 
@@ -66,7 +66,7 @@ STS temporary credential policies must also allow `cls:pushLog` on the target to
 - The client carries only the UIN, no SecretId/SecretKey; the SDK sets the `x-cls-auth-mode: weak` request header.
 - The target log topic must have "anonymous upload" enabled, or writes are rejected.
 - The UIN must be the root account UIN, a purely numeric string; in YAML, quote it as `uin: "<UIN>"`.
-- Strong and weak authentication are mutually exclusive: configuring SecretId/SecretKey ignores the UIN.
+- Strong and weak authentication are mutually exclusive: configuring an API Key or SecretId/SecretKey ignores the UIN.
 
 ### 4.2 Support scope
 
@@ -74,7 +74,8 @@ STS temporary credential policies must also allow `cls:pushLog` on the target to
 |---|---|
 | onesuite-pilot | ✅ |
 | DSH plugin | ✅ |
-| Python agent, framework SDKs, Langfuse | ❌ |
+| Pi SDK | ✅ |
+| Python agent, other framework SDKs, Langfuse | ❌ |
 
 ### 4.3 Risks
 
@@ -116,4 +117,5 @@ The Basic string is only Base64-encoded, not encrypted, and must go over HTTPS. 
 | `topic not found` | Endpoint region differs from topic region | Use the topic's actual region |
 | Anonymous upload "installed" but no data | Command missing UIN, or topic has anonymous upload disabled | Regenerate the command; enable anonymous upload |
 | Python agent reports incomplete config | Missing `CLS_REGION`, `CLS_TRACE_TOPIC_ID`, or no API Key / long-term key | Complete the three environment variables |
-| Java app fails to start | Java SDK throws on missing credentials | Configure SecretId/SecretKey (JDK 17+) |
+| Java app fails to start | Java SDK throws on missing credentials | Configure `CLS_API_KEY` or SecretId/SecretKey (JDK 17+) |
+| Export returns 404 | Topic ID does not exist or does not match the region, or the credential is invalid | Check the Trace topic ID and region first, then the API Key / keys |

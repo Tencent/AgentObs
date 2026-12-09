@@ -5,9 +5,9 @@
 ## Key takeaways
 
 1. onesuite-pilot is a user-level resident collector: on install it injects Hooks or plugins into each agent; the agent writes local JSONL at runtime; the collector reads it, assembles `entry → agent → step → chat / tool` traces, and reports them to the log topic.
-2. `--agents` must use ids from `agents.d`; a **wrong value does not error, but no agent is enabled**.
+2. `--agents` is optional; without it, every agent detected on the machine is enabled. When set, it must use comma-separated ids from `agents.d`; a **wrong id does not error, but that agent is not enabled**.
 3. After installation, **fully restart the IDE / CLI** (Claude Code also needs a new terminal), start a new session and send two messages, then run `onesuite-pilot status` after about 1 minute to confirm "reporting normal".
-4. Authentication supports SecretId/SecretKey and anonymous upload (UIN).
+4. Authentication supports API Key (recommended, `--cls-api-key`), SecretId/SecretKey, and anonymous upload (UIN), with priority API Key > SecretId/SecretKey > UIN.
 5. DeepSeek Harness does not go through onesuite-pilot; use the DSH plugin instead.
 
 ## 1. Supported agents

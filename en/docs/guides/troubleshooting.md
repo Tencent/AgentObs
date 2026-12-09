@@ -42,12 +42,12 @@ Order of investigation:
 
 1. Check whether the install command includes `--cls-uin` / `CLS_UIN` (for anonymous upload); confirm the log topic has anonymous upload enabled.
 2. Use `onesuite-pilot info` to check whether reporting is disabled.
-3. Confirm `--agents` matches ids in `agents.d` (e.g. `pi-coding-agent` for Pi, `claude-code` for Claude Code).
+3. If `--agents` is set, confirm it matches ids in `agents.d` (e.g. `pi-coding-agent` for Pi, `claude-code` for Claude Code); without it, every detected agent is enabled.
 4. Confirm the agent was **fully restarted** (new session + messages); Claude Code needs a new terminal; Codex desktop needs Hook trust.
 
 ### 3.2 Java app fails to start
 
-After integrating AgentScope Java or Spring AI SDK, the app throws `IllegalStateException` at startup: the Java SDK throws when SecretId/SecretKey is missing. Configure SecretId/SecretKey (prefer a sub-account with write permission only on the target topic); JDK 17+ is required.
+After integrating AgentScope Java or Spring AI SDK, the app throws `IllegalStateException` at startup: the Java SDK throws when credentials are missing. Configure `CLS_API_KEY` (recommended) or SecretId/SecretKey (prefer a sub-account with write permission only on the target topic); JDK 17+ is required.
 
 ### 3.3 Session page intermittently empty
 
@@ -95,6 +95,7 @@ Trace latency too short, tokens only count the first round, last output is not t
 | OpenAI Agents SDK reports 0 span | Tracing disabled | Do not call `set_tracing_disabled(True)` |
 | Spring AI model call 404 | base URL contains `/v1` | Remove `/v1` |
 | `TopicNotExist` | Wrong region | Use the topic's actual region |
+| Export returns `404` | Topic ID does not exist or does not match the region, or the credential is invalid | Check the Trace topic ID (not the application ID) and region first, then the API Key / keys |
 | Langfuse logs 403 | Langfuse's own exporter uses a placeholder key, unrelated to this product | Check the log topic results |
 | AgentScope 1.x plugin silently skipped | Missing `tqdm`; incompatible with `mcp>=2` | Install `tqdm`, use `mcp<2` |
 

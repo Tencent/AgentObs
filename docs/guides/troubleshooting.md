@@ -42,12 +42,12 @@
 
 1. 检查安装命令是否包含 `--cls-uin` / `CLS_UIN`（匿名写入时）；确认日志主题已开启匿名上传。
 2. 用 `onesuite-pilot info` 查看 上报是否为 disabled。
-3. 确认 `--agents` 取值与 `agents.d` 中的 id 一致（如 Pi 写成 `pi-coding-agent`，Claude Code 写成 `claude-code`）。
+3. 如果填写了 `--agents`，确认取值与 `agents.d` 中的 id 一致（如 Pi 写成 `pi-coding-agent`，Claude Code 写成 `claude-code`）；不填则自动接入探测到的所有 Agent。
 4. 确认已**完全重启** Agent（新建会话发消息），Claude Code 需新开终端，Codex 桌面版需信任 Hook。
 
 ### 3.2 Java 应用启动异常
 
-接入 AgentScope Java 或 Spring AI SDK 后应用启动报 `IllegalStateException`：Java SDK 在缺少 SecretId/SecretKey 时直接抛异常。配置 SecretId/SecretKey（建议只有目标主题写入权限的子账号），需要 JDK 17+。
+接入 AgentScope Java 或 Spring AI SDK 后应用启动报 `IllegalStateException`：Java SDK 在缺少凭证时直接抛异常。配置 `CLS_API_KEY`（推荐），或 SecretId/SecretKey（建议只有目标主题写入权限的子账号），需要 JDK 17+。
 
 ### 3.3 会话页数据时有时无
 
@@ -95,6 +95,7 @@ Trace 耗时偏短、token 只算第一轮、最后输出不是最终答复。�
 | OpenAI Agents SDK 上报 0 span | 关闭了 tracing | 不要 `set_tracing_disabled(True)` |
 | Spring AI 调模型 404 | base URL 带 `/v1` | 去掉 `/v1` |
 | `TopicNotExist` | 地域写错 | 按主题实际地域填写 |
+| 上报返回 `404` | 主题 ID 不存在、与地域不匹配，或凭证无效 | 先核对 Trace 主题 ID（不是应用 ID）与地域，再核对 API Key / 密钥 |
 | Langfuse 日志出现 403 | Langfuse 自带 exporter 用占位密钥，与本产品无关 | 以日志主题回查结果为准 |
 | AgentScope 1.x 插件被静默跳过 | 缺 `tqdm`；与 `mcp>=2` 不兼容 | 补装 `tqdm`，使用 `mcp<2` |
 

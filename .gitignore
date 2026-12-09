@@ -10,6 +10,10 @@ __pycache__/
 .venv/
 venv/
 
+# 本地凭证
+.env
+*.env
+
 # Go
 *.exe
 agentobs-eino-demo

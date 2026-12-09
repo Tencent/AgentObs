@@ -4,6 +4,7 @@
 
 ## Quick facts
 
+- **Onboarding a user**: follow the six steps in the [AI onboarding workflow](docs/guides/ai-onboarding.md); only three values are needed — region, Trace topic ID (a UUID, not the application ID starting with `agent-app-`), and API Key (created via `CreateApiKey`, or by running `examples/python/agent-application/get_credentials.py` locally). Never ask the user to send keys in the chat.
 - **Product name**: Agent Observability (AgentObs). Use this name only; do not add an "LLM application" prefix.
 - **Console**: <https://console.cloud.tencent.com/cls/agent/observe>; read-only demo: <https://clsdemo.qcloud.com/cls/agent/observe>.
 - **API**: domain `cls.tencentcloudapi.com`, version `2020-10-16`; Agent application APIs default to 20 requests/second.
@@ -63,6 +64,7 @@
 - [AI gateway observability best practice](docs/guides/ai-gateway-best-practice.md): zero-change cost, policy, and anomaly location on the gateway side
 - [ClawPro sales agent observability best practice](docs/guides/clawpro-best-practice.md): performance, Skill statistics, and chain reconstruction
 - [AI usage map](docs/guides/ai-usage-map.md): AI task paths, demo, and runnable examples
+- [AI onboarding workflow](docs/guides/ai-onboarding.md): six steps to onboard a user: scenario, method, three values, config, run, verify
 - [Troubleshooting guide](docs/guides/troubleshooting.md): symptom → investigation → root cause → fix
 
 ## API reference
@@ -72,10 +74,11 @@
 - [Describe Agent applications](docs/api/describe-agent-applications.md): DescribeAgentApplications
 - [Modify Agent application](docs/api/modify-agent-application.md): ModifyAgentApplication
 - [Delete Agent application](docs/api/delete-agent-application.md): DeleteAgentApplication
+- [API Key management](docs/api/api-key.md): CreateApiKey, DescribeApiKeys, DescribeApiKey, ModifyApiKeyStatus, DeleteApiKey
 
 ## Machine-readable contracts
 
 - [Trace Span JSON Schema](../schemas/trace-span.schema.json): JSON Schema for the field spec, used to validate reported data
 - [Sample data](../examples/traces/): sanitized entry/agent/step/chat/tool Span samples
-- [Runnable examples](../examples/README.en.md): status table for every Python, Go, and Java example
+- [Runnable examples](../examples/README.en.md): status table for every Python, Go, and Java example, plus `get_credentials.py` for preparing ingestion credentials
 - [SQL templates](../queries/README.md): one question per `.sql` file, indexed by question, ready to paste

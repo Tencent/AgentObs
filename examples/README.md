@@ -22,8 +22,8 @@
 | `python/python-agent` | 可运行 | 无侵入探针（`agentobs-instrument`），覆盖 LangGraph Agent | entry + agent + step + chat + tool |
 | `python/openai-agents` | 可运行 | OpenAI Agents SDK，覆盖工具调用 | entry + agent + chat + tool |
 | `python/langfuse` | 可运行 | Langfuse 埋点 + OTLP 直传 | entry + agent + chat |
-| `python/openai-sdk` | 可运行 | 原生 OpenAI SDK + Python 探针（无侵入） | entry + chat |
-| `python/agent-application` | 可运行 | Agent 应用管理 API 生命周期（创建/查询/修改/删除） | 控制台出现并删除一个应用 |
+| `python/openai-sdk` | 可运行 | 原生 OpenAI SDK + Python 探针（无侵入），需 OpenAI 兼容模型 | entry + chat |
+| `python/agent-application` | 可运行 | `get_credentials.py` 一键准备接入凭证（地域、Trace 主题 ID、API Key）；`main.py` 演示应用生命周期 | 输出可 `export` 的变量；或控制台出现并删除一个应用 |
 | `python/agentscope` | 骨架 | AgentScope Python SDK 接入位置 | 补全 Agent 构造后才有数据 |
 | `go/eino` | 可运行 | Eino SDK（ADK Agent），内置桩模型，离线可跑 | entry + agent + step + chat |
 | `go/trpc-agent-go` | 片段 | trpc-agent-go OTLP/HTTP 直传辅助代码 | 粘贴进工程后才有数据 |

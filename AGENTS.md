@@ -2,6 +2,17 @@
 
 本文件面向在本仓库中工作的 AI 编码代理（Codex、Claude Code、CodeBuddy 等）以及任何通过 `llms.txt` 读取文档的 AI 工具。
 
+## 先判断你的任务
+
+| 你在做什么 | 从哪里开始 |
+|---|---|
+| **帮用户把他的应用接入 Agent 可观测** | [`docs/guides/ai-onboarding.md`](docs/guides/ai-onboarding.md)：6 步工作流（识别场景 → 选接入方式 → 收集地域 / Trace 主题 ID / API Key → 写配置 → 运行 → 验证）。客户端支持 Skill 时，优先安装 [Agent 可观测 Skill](docs/integrations/agentobs-skill.md) |
+| 帮用户查询或分析已上报的数据 | [`docs/guides/query-and-analysis.md`](docs/guides/query-and-analysis.md) 与 [`queries/`](queries/README.md)，口径以 [`docs/data-specs/`](docs/data-specs/) 为准 |
+| 回答产品问题 | [`llms.txt`](llms.txt) 速查块，再按需读 `docs/overview/` |
+| 修改本仓库的文档或示例 | 继续阅读本文件的约定与编辑规范 |
+
+无论哪种任务：不要让用户在对话中发送 API Key 或 SecretId/SecretKey；接入完成的标准是查到本次运行的 Trace，而不是安装成功。
+
 ## 仓库是什么
 
 这是腾讯云「Agent 可观测」（AgentObs）的**官方文档仓库**，Markdown 为主，目标读者既有人类开发者，也有 AI 工具。产品让用户把 Agent 应用的会话、模型调用、工具调用采集到日志主题，再做检索、分析与可视化。
@@ -22,7 +33,7 @@
 - **字段是权威**：所有查询、统计、集成都以 `docs/data-specs/` 为准。不要凭直觉发明字段名；字段命名以 OTel GenAI SemConv 为基底，业务语义在 `attribute` 内，运行环境在 `resource` 内。
 - **一条日志 = 一个 Span**：`traceID/spanID/parentSpanID` 在顶层，`attribute`、`resource` 是 JSON 字符串。
 - **指标口径有坑**：请求数按 Root Span 去重；Token 只统计 `chat` Span 并按 `spanID` 去重；agent Span 上的 usage 是聚合值，不能与 chat 相加。
-- **凭证安全**：文档与代码示例一律使用 `<SecretId>`、`<SecretKey>`、`<UIN>`、`<TopicId>` 占位，绝不写入真实密钥、Token 或账号 UIN。
+- **凭证安全**：文档与代码示例一律使用 `<ApiKey>`、`<SecretId>`、`<SecretKey>`、`<UIN>`、`<TopicId>` 占位，绝不写入真实密钥、Token 或账号 UIN。
 - **不虚构**：文档只描述已上线/已验证的能力，规划中的能力要明确标注「规划中」。不要编造不存在的 API、字段或版本号。
 - **产品名统一**：对外名称为「Agent 可观测」（AgentObs），不写「Agent / LLM 应用可观测」。
 

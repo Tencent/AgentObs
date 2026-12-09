@@ -1,6 +1,6 @@
 # 鉴权与权限
 
-> 说明各接入方式的凭证选择（SecretId/SecretKey、匿名写入、STS 临时密钥）、所需 CAM 权限、网络 Endpoint 与常见配置错误。适合回答「这个场景该用什么凭证、权限怎么配」。
+> 说明各接入方式的凭证选择（API Key、SecretId/SecretKey、匿名写入、STS 临时密钥）、所需 CAM 权限、网络 Endpoint 与常见配置错误。适合回答「这个场景该用什么凭证、权限怎么配」。API Key 的创建与管理接口见 [`../api/api-key.md`](../api/api-key.md)。
 
 ## 核心结论
 
@@ -66,7 +66,7 @@ STS 临时密钥的策略同样需要允许目标主题的 `cls:pushLog`。
 - 客户端只带 UIN，不带 SecretId/SecretKey；SDK 设置 `x-cls-auth-mode: weak` 请求头。
 - 目标日志主题必须开启「匿名上传」，否则写入被拒。
 - UIN 必须是主账号 UIN，纯数字字符串；YAML 中需加引号写成 `uin: "<UIN>"`。
-- 强鉴权与弱鉴权互斥：配置了 SecretId/SecretKey 就忽略 UIN。
+- 强鉴权与弱鉴权互斥：配置了 API Key 或 SecretId/SecretKey 就忽略 UIN。
 
 ### 4.2 支持范围
 
@@ -74,7 +74,8 @@ STS 临时密钥的策略同样需要允许目标主题的 `cls:pushLog`。
 |---|---|
 | onesuite-pilot | ✅ |
 | DSH 插件 | ✅ |
-| Python 探针、框架 SDK、Langfuse | ❌ |
+| Pi SDK | ✅ |
+| Python 探针、其他框架 SDK、Langfuse | ❌ |
 
 ### 4.3 风险
 
@@ -116,4 +117,5 @@ Basic 串只做 Base64 编码，不加密，必须走 HTTPS。STS 临时密钥�
 | `topic not found` | Endpoint 地域与主题地域不一致 | 按主题实际地域填写 |
 | 匿名写入安装成功但无数据 | 命令缺 UIN，或主题未开启匿名上传 | 重新生成命令；开启匿名上传 |
 | Python 探针提示配置不完整 | 缺 `CLS_REGION`、`CLS_TRACE_TOPIC_ID`，或没有 API Key / 长期密钥 | 补齐三项环境变量 |
-| Java 应用启动异常 | Java SDK 缺凭证直接抛异常 | 配置 SecretId/SecretKey（JDK 17+） |
+| Java 应用启动异常 | Java SDK 缺凭证直接抛异常 | 配置 `CLS_API_KEY` 或 SecretId/SecretKey（JDK 17+） |
+| 上报返回 404 | 主题 ID 不存在、与地域不匹配，或凭证无效 | 先核对 Trace 主题 ID 与地域，再核对 API Key / 密钥 |

@@ -5,9 +5,9 @@
 ## 核心结论
 
 1. onesuite-pilot 是用户级常驻采集器：安装时向各 Agent 注入 Hook 或插件，Agent 运行时写本地 JSONL，采集器读取后组装成 `entry → agent → step → chat / tool` 的 Trace 上报到日志主题。
-2. `--agents` 必须写 `agents.d` 中的 id，**填错不报错，但所有 Agent 都不会启用**。
+2. `--agents` 可选，不填时自动接入本机探测到的所有 Agent；填写时必须用 `agents.d` 中的 id（逗号分隔），**填错不报错，但对应 Agent 不会启用**。
 3. 安装完成后必须**完全重启 IDE / CLI**（Claude Code 还要新开终端），新建会话连发两条消息，约 1 分钟后执行 `onesuite-pilot status` 确认「上报正常」。
-4. 鉴权支持 SecretId/SecretKey 和匿名写入（UIN）。
+4. 鉴权支持 API Key（推荐，`--cls-api-key`）、SecretId/SecretKey 和匿名写入（UIN），优先级 API Key > SecretId/SecretKey > UIN。
 5. DeepSeek Harness 不走 onesuite-pilot，改用 DSH 插件。
 
 ## 1. 支持的 Agent

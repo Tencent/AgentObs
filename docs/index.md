@@ -63,6 +63,7 @@
 - [AI 网关可观测最佳实践](guides/ai-gateway-best-practice.md)
 - [ClawPro 销售 Agent 可观测最佳实践](guides/clawpro-best-practice.md)
 - [AI 使用地图](guides/ai-usage-map.md) — AI 工具的任务路径、Demo、可运行示例
+- [AI 接入工作流](guides/ai-onboarding.md) — 帮用户接入的 6 步流程：识别场景、选方式、收集三个值、配置、运行、验证
 - [问题排查手册](guides/troubleshooting.md)
 
 ### API 参考（api）
@@ -72,6 +73,7 @@
 - [获取 Agent 应用列表](api/describe-agent-applications.md)
 - [修改 Agent 应用](api/modify-agent-application.md)
 - [删除 Agent 应用](api/delete-agent-application.md)
+- [API Key 管理](api/api-key.md) — CreateApiKey、DescribeApiKeys、DescribeApiKey、ModifyApiKeyStatus、DeleteApiKey
 
 ### 机器可读契约（schemas 与 examples）
 

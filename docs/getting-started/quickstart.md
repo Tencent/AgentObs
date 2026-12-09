@@ -64,11 +64,32 @@
 | Skill 自动接入 | 支持（主机环境） | 支持 | 支持 | 支持 |
 | 升级影响 | 主机环境可按需自动升级；容器需重启或重建镜像 | 更新探针后重启应用 | 更新依赖包后重启应用 | 更新依赖包后重启应用 |
 
-## 2. 前置：创建应用
+## 2. 前置：创建应用并准备三个值
+
+所有接入方式都需要这三个值，先准备好再进入后面的章节：
+
+| 值 | 示例 | 从哪里拿 |
+|---|---|---|
+| 地域 | `ap-guangzhou` | 创建应用时选择的地域；接入点为 `<地域>.cls.tencentcs.com`（云内网为 `<地域>.cls.tencentyun.com`） |
+| Trace 主题 ID | `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx` | 应用的「快速接入」页；或在日志主题列表中找名称为 `{应用名称}-trace-topic` 的主题，复制其 ID。**填主题 ID，不要填应用 ID（`agent-app-...`）** |
+| API Key | `cls_ik_...` | 调用 `CreateApiKey` 为该应用创建，见 [`docs/api/api-key.md`](../api/api-key.md)；也可改用 SecretId/SecretKey（[API 密钥管理](https://console.cloud.tencent.com/cam/capi)） |
+
+操作步骤：
 
 1. 进入 [Agent 可观测控制台](https://console.cloud.tencent.com/cls/agent/observe)（腾讯云控制台 → 应用中心 →「Agent 可观测」）。
-2. 创建应用：填写应用名称、地域、日志集。
-3. 系统自动创建 Trace 日志主题并初始化索引，在「快速接入」中查看接入指引。
+2. 创建应用：填写应用名称、地域、日志集。系统自动创建 Trace 日志主题并初始化索引。
+3. 在应用「快速接入」页复制 Trace 主题 ID，并查看对应接入方式的指引。
+4. 创建 API Key：在 [API Explorer](https://console.cloud.tencent.com/api/explorer?Product=cls&Version=2020-10-16&Action=CreateApiKey) 调用 `CreateApiKey`，参数 `ApplicationId` 填应用 ID。返回的完整 API Key 只显示这一次，请立即保存。
+
+也可以用脚本一次拿齐三个值（查找或创建应用 → 取 Trace 主题 → 创建 API Key，输出可直接 `export` 的变量）：
+
+```bash
+cd examples/python/agent-application && pip install -r requirements.txt
+export TENCENTCLOUD_SECRET_ID=<SecretId> TENCENTCLOUD_SECRET_KEY=<SecretKey> TENCENTCLOUD_REGION=ap-guangzhou
+AGENTOBS_APPLICATION_NAME=my-agent-app python get_credentials.py > agentobs.env && source agentobs.env
+```
+
+不同接入方式的变量名不同（`CLS_REGION` / `CLS_ENDPOINT` / `CLS_DEFAULT_REGION`，`CLS_TRACE_TOPIC_ID` / `CLS_TOPIC_ID`），对照见第 9 节表格。
 
 ## 3. onesuite-pilot（本机编码 Agent）
 
@@ -86,7 +107,7 @@ curl -fsSL https://onesuite-pilot-1254077820.cos.ap-shanghai.myqcloud.com/onesui
 
 Windows 用 `-ClsApiKey`；也可改用 `--cls-secret-id` / `--cls-secret-key`，或 `--cls-uin` 匿名写入。多种凭证同时传入时按 `API Key > SecretId/SecretKey > UIN` 生效。
 
-> `--agents` 必须写 `agents.d` 中的 id（如 `codebuddy`、`claude-code`、`pi-coding-agent`），填错不报错但不会启用。
+> `--agents` 可选：不填时自动接入本机探测到的所有 Agent；只想接入部分 Agent 时，用逗号分隔填写 `agents.d` 中的 id（如 `--agents 'claude-code,codex'`）。id 填错不报错但该 Agent 不会启用。完整取值表见 [`docs/integrations/onesuite-pilot.md`](../integrations/onesuite-pilot.md)。
 
 容器（TKE）环境请在控制台生成对应的容器安装配置，按提示部署到集群；升级需重启容器或重建镜像。详细说明见 [`docs/integrations/onesuite-pilot.md`](../integrations/onesuite-pilot.md)。
 
@@ -132,8 +153,8 @@ agentobs-instrument python app.py
 ## 6. Langfuse SDK（OTLP 直传）
 
 1. 新建 instrumentation 文件，在业务入口**第一行**引入。
-2. 配置 `.env`：`TENCENTCLOUD_SECRET_ID`、`TENCENTCLOUD_SECRET_KEY`、`CLS_DEFAULT_REGION`、Trace 主题。
-3. OTLP/HTTP Exporter 指向 `https://{region}.cls.tencentcs.com/v1/traces`。
+2. 配置 `.env`：`CLS_DEFAULT_REGION`、`CLS_TOPIC_ID`，以及凭证——推荐 `CLS_API_KEY`；也可用 `TENCENTCLOUD_SECRET_ID` / `TENCENTCLOUD_SECRET_KEY`（STS 再加 `TENCENTCLOUD_TOKEN`）。优先级 API Key > 长期密钥 > STS。
+3. OTLP/HTTP Exporter 指向 `https://{region}.cls.tencentcs.com/v1/traces`，请求头带 `topic_id`；API Key 用 `x-cls-apikey: <ApiKey>`，密钥用 HTTP Basic。
 4. 退出前调用 `langfuse.shutdown()`（Python）或 `await sdk.shutdown()`（Node）。
 
 详细说明见 [`docs/integrations/langfuse-sdk.md`](../integrations/langfuse-sdk.md)。
@@ -188,7 +209,7 @@ python scripts/validate-trace.py trace-export.json
 
 ## 9. API Key 接入
 
-API Key 是推荐的长期凭证：在控制台的应用接入页创建，只能写入指定主题，泄露后单独吊销，不影响其他资源。以下接入方式支持 `CLS_API_KEY`，并优先于 SecretId/SecretKey。
+API Key 是推荐的长期凭证：绑定到单个应用，通过 `CreateApiKey` 创建（见第 2 节与 [`docs/api/api-key.md`](../api/api-key.md)），泄露后可单独禁用或删除，不影响其他资源。以下接入方式支持 `CLS_API_KEY`，并优先于 SecretId/SecretKey。
 
 | 接入方式 | 当前版本 | 认证变量 | 主题 / 地域变量 |
 |---|---|---|---|

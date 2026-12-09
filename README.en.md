@@ -6,6 +6,8 @@
 
 Entry points: [Agent Observability console](https://console.cloud.tencent.com/cls/agent/observe) | [Demo environment](https://clsdemo.qcloud.com/cls/agent/observe) (read-only demo data; no writes or configuration changes).
 
+> **Let AI onboard you**: give this repository to your AI coding assistant and have it follow [`en/docs/guides/ai-onboarding.md`](en/docs/guides/ai-onboarding.md); if your client supports Skills, installing the [Agent Observability Skill](https://skillhub.cn/skills/tencentcloud-agentobs-skill) is the easiest path. Onboarding needs only three values: region, Trace topic ID, and API Key (how to get them: section 2 of [`en/docs/getting-started/quickstart.md`](en/docs/getting-started/quickstart.md)).
+
 ## What is this
 
 AgentObs is a Tencent Cloud observability product for AI agents. It serves agent developers, SREs, business owners, algorithm engineers, and prompt engineers with:
@@ -28,7 +30,9 @@ The product journey is "**see it → understand it → improve it**". Today the 
 | Understand benefits and use cases | [`en/docs/overview/benefits-and-scenarios.md`](en/docs/overview/benefits-and-scenarios.md) |
 | Learn the object model and Span types | [`en/docs/overview/core-concepts.md`](en/docs/overview/core-concepts.md) |
 | Start integrating (choosing + quickstart) | [`en/docs/getting-started/quickstart.md`](en/docs/getting-started/quickstart.md) |
+| Let AI onboard me | [`en/docs/guides/ai-onboarding.md`](en/docs/guides/ai-onboarding.md) |
 | Configure credentials and permissions | [`en/docs/getting-started/auth-and-access.md`](en/docs/getting-started/auth-and-access.md) |
+| Create an API Key | [`en/docs/api/api-key.md`](en/docs/api/api-key.md) |
 | Look up fields / metric definitions | [`en/docs/data-specs/trace-span-spec.md`](en/docs/data-specs/trace-span-spec.md) · [`en/docs/data-specs/metrics.md`](en/docs/data-specs/metrics.md) |
 | Integrate a specific framework or tool | [`en/docs/integrations/`](en/docs/integrations/) |
 | Use AI for onboarding or querying | [`en/docs/guides/ai-usage-map.md`](en/docs/guides/ai-usage-map.md) |
@@ -40,7 +44,7 @@ The product journey is "**see it → understand it → improve it**". Today the 
 | Grab a ready-made SQL query | [`queries/README.md`](queries/README.md) |
 | Browse examples (English index) | [`examples/README.en.md`](examples/README.en.md) |
 
-See the full navigation in [`en/docs/index.md`](en/docs/index.md). AI tools should start with [`llms.txt`](llms.txt) / [`AGENTS.md`](AGENTS.md) (Chinese) or [`en/llms.txt`](en/llms.txt) (English).
+See the full navigation in [`en/docs/index.md`](en/docs/index.md). AI tools should start with [`AGENTS.md`](AGENTS.md) (routes by task, Chinese) / [`llms.txt`](llms.txt), or [`en/llms.txt`](en/llms.txt) (English).
 
 > The full documentation set is available in both Chinese (`docs/`) and English (`en/docs/`). Chinese remains the default entry point.
 
@@ -79,7 +83,7 @@ See the full navigation in [`en/docs/index.md`](en/docs/index.md). AI tools shou
 
 ## Conventions
 
-- Keys, tokens, UINs, and topic IDs in the docs use the placeholders `<SecretId>`, `<SecretKey>`, `<UIN>`, and `<TopicId>`. The repository contains **no real credentials**.
+- Keys, tokens, UINs, and topic IDs in the docs use the placeholders `<ApiKey>`, `<SecretId>`, `<SecretKey>`, `<UIN>`, and `<TopicId>`. The repository contains **no real credentials**.
 - Field specs and metric definitions match the actual stored format in production; SQL examples can run directly in the query console.
 - Documentation is available in Chinese (`docs/`) and English (`en/docs/`); Chinese is the default entry point.
 

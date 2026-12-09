@@ -6,7 +6,7 @@
 
 1. DSH 统一走**原生插件直传**：插件在 DSH 进程内监听 session、agent loop、LLM stream 和工具生命周期，生成 `entry → agent → step → chat → tool` 五层 Span，通过 `tencentcloud-cls-sdk-js` 直接写入日志主题。
 2. 插件包名为 `tencentcloud-agentobs-sdk-dsh`，兼容 DSH `>=0.1.0-rc.6 <0.2.0`、Node.js ≥18；每个 profile 需分别安装，装完重启 DSH。
-3. 鉴权支持 SecretId/SecretKey 和匿名写入（`CLS_UIN`，纯数字），两者二选一。
+3. 鉴权支持 API Key（推荐，`CLS_API_KEY`）、SecretId/SecretKey 和匿名写入（`CLS_UIN`，纯数字），三选一；同时配置时 API Key 优先。
 4. 配置不完整时插件列出缺失项并停止采集，但不影响 DSH 启动；日志出现 `[cls-dsh] loaded` 表示加载成功。
 5. 不要同时启用 onesuite-pilot 的 `dsh` 采集，否则产生重复 Trace。
 

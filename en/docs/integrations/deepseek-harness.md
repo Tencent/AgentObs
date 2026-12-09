@@ -6,7 +6,7 @@
 
 1. DSH uses **native plugin direct export**: the plugin listens to session, agent loop, LLM stream, and tool lifecycles inside the DSH process, producing `entry → agent → step → chat → tool` five-layer Spans, and writes directly to the log topic via `tencentcloud-cls-sdk-js`.
 2. Plugin package name `tencentcloud-agentobs-sdk-dsh`, compatible with DSH `>=0.1.0-rc.6 <0.2.0`, Node.js ≥18; install per profile and restart DSH.
-3. Authentication supports SecretId/SecretKey and anonymous upload (`CLS_UIN`, digits only), mutually exclusive.
+3. Authentication supports API Key (recommended, `CLS_API_KEY`), SecretId/SecretKey, and anonymous upload (`CLS_UIN`, digits only); pick one. When several are set, the API Key wins.
 4. On incomplete config, the plugin lists missing items and stops collecting, but does not block DSH startup; the log `[cls-dsh] loaded` indicates success.
 5. Do not also enable onesuite-pilot's `dsh` collection, or duplicate Traces arise.
 

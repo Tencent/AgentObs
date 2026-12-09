@@ -60,6 +60,7 @@ cd tencentcloud-agentobs-python-agent-*
 注意事项：
 
 - 已安装 `wrapt` 2.x 的环境会被降级为 1.x；探针暂不兼容 `wrapt` 2.x。
+- PyPI 当前只有预发布版（0.1.0b5）。直接 `pip install tencentcloud-agentobs-python-agent` 即可装到该版本，无需加 `--pre`。
 - 安装后，虚拟环境 `bin/` 目录会出现 `agentobs-instrument`。
 - 升级时执行 `pip install -U tencentcloud-agentobs-python-agent`，升级后重启应用。
 - 临时停用设置 `AGENTOBS_ENABLED=false`，无需卸载。
@@ -146,6 +147,7 @@ export OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=NO_CONTENT
 | 启动打印 `AgentObs: not started, CLS configuration incomplete` | 检查 `CLS_REGION`、`CLS_TRACE_TOPIC_ID`，以及 `CLS_API_KEY` 或 `CLS_SECRET_ID`/`CLS_SECRET_KEY` 是否齐全 |
 | `Failed to export span batch code: 401` | 检查 API Key 或长期密钥是否有效，是否对目标主题有写入权限 |
 | `Failed to export code: 400` 等 4xx | 检查 Trace 主题 ID、地域；若配置了指标主题，检查其类型是否正确 |
+| `Failed to export span batch code: 404` | 主题 ID 不存在或与 `CLS_REGION` 不匹配，或凭证无效；先核对主题 ID 与地域 |
 | 控制台无 Trace 数据 | 检查是否填了应用 ID、主题是否已关联应用、地域是否一致、凭证是否有写权限、网络能否访问接入点、时间范围和应用名筛选是否正确 |
 | 框架插件显示 `skipped` | 检查框架版本或依赖是否在支持范围内，具体原因看同一行启动摘要 |
 | 只看到模型调用，没有 Agent 层 | 直接调用模型 SDK、未经过 Agent 框架时属预期行为 |

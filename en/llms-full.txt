@@ -1394,11 +1394,32 @@ Find the integration target in the table, then choose the method. If a framework
 | Skill auto-onboarding | Yes (host) | Yes | Yes | Yes |
 | Upgrade impact | Host auto-upgrades as configured; containers need restart or image rebuild | Update agent then restart app | Update dependency then restart app | Update dependency then restart app |
 
-## 2. Prerequisite: create an application
+## 2. Prerequisite: create an application and collect three values
+
+Every integration needs these three values; prepare them before continuing:
+
+| Value | Example | Where to get it |
+|---|---|---|
+| Region | `ap-guangzhou` | The region chosen when creating the application; the endpoint is `<region>.cls.tencentcs.com` (`<region>.cls.tencentyun.com` on the cloud private network) |
+| Trace topic ID | `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx` | The application's "Quick onboarding" page; or find the topic named `{application name}-trace-topic` in the log topic list and copy its ID. **Use the topic ID, not the application ID (`agent-app-...`)** |
+| API Key | `cls_ik_...` | Create one for the application with `CreateApiKey`, see [`docs/api/api-key.md`](../api/api-key.md); or use SecretId/SecretKey from [API key management](https://console.cloud.tencent.com/cam/capi) |
+
+Steps:
 
 1. Open the [Agent Observability console](https://console.cloud.tencent.com/cls/agent/observe) (Tencent Cloud console → Application Center → "Agent Observability").
-2. Create an application: name, region, logset.
-3. The system automatically creates the Trace log topic and initializes indexes; see onboarding instructions under "Quick onboarding".
+2. Create an application: name, region, logset. The system automatically creates the Trace log topic and initializes indexes.
+3. Copy the Trace topic ID from the application's "Quick onboarding" page, and read the instructions for your integration method.
+4. Create an API Key: call `CreateApiKey` in [API Explorer](https://console.cloud.tencent.com/api/explorer?Product=cls&Version=2020-10-16&Action=CreateApiKey) with `ApplicationId` set to the application ID. The full key is shown only once; save it immediately.
+
+Or collect all three values with one script (find or create the application → get the Trace topic → create an API Key, printing ready-to-`export` variables):
+
+```bash
+cd examples/python/agent-application && pip install -r requirements.txt
+export TENCENTCLOUD_SECRET_ID=<SecretId> TENCENTCLOUD_SECRET_KEY=<SecretKey> TENCENTCLOUD_REGION=ap-guangzhou
+AGENTOBS_APPLICATION_NAME=my-agent-app python get_credentials.py > agentobs.env && source agentobs.env
+```
+
+Variable names differ across integrations (`CLS_REGION` / `CLS_ENDPOINT` / `CLS_DEFAULT_REGION`, `CLS_TRACE_TOPIC_ID` / `CLS_TOPIC_ID`); see the table in section 9.
 
 ## 3. onesuite-pilot (local coding agents)
 
@@ -1416,7 +1437,7 @@ curl -fsSL https://onesuite-pilot-1254077820.cos.ap-shanghai.myqcloud.com/onesui
 
 On Windows use `-ClsApiKey`; alternatively use `--cls-secret-id` / `--cls-secret-key`, or `--cls-uin` for anonymous writes. When several credentials are passed, precedence is `API Key > SecretId/SecretKey > UIN`.
 
-> `--agents` must use ids from `agents.d` (e.g. `codebuddy`, `claude-code`, `pi-coding-agent`); a wrong value does not error but nothing is enabled.
+> `--agents` is optional: without it, every agent detected on the machine is enabled. To enable only some agents, pass comma-separated ids from `agents.d` (e.g. `--agents 'claude-code,codex'`). A wrong id does not error, but that agent is not enabled. Full id table: [`docs/integrations/onesuite-pilot.md`](../integrations/onesuite-pilot.md).
 
 For container (TKE) environments, generate the container install config in the console and deploy to the cluster; upgrades require restarting the container or rebuilding the image. See [`docs/integrations/onesuite-pilot.md`](../integrations/onesuite-pilot.md).
 
@@ -1462,8 +1483,8 @@ Runnable LangGraph ReAct example: [`examples/python/python-agent`](../../../exam
 ## 6. Langfuse SDK (OTLP direct export)
 
 1. Create an instrumentation file and import it **first** in the entry point.
-2. Configure `.env`: `TENCENTCLOUD_SECRET_ID`, `TENCENTCLOUD_SECRET_KEY`, `CLS_DEFAULT_REGION`, Trace topic.
-3. Point the OTLP/HTTP exporter at `https://{region}.cls.tencentcs.com/v1/traces`.
+2. Configure `.env`: `CLS_DEFAULT_REGION`, `CLS_TOPIC_ID`, and a credential — `CLS_API_KEY` is recommended; or `TENCENTCLOUD_SECRET_ID` / `TENCENTCLOUD_SECRET_KEY` (plus `TENCENTCLOUD_TOKEN` for STS). Precedence: API Key > long-term keys > STS.
+3. Point the OTLP/HTTP exporter at `https://{region}.cls.tencentcs.com/v1/traces` with a `topic_id` header; use `x-cls-apikey: <ApiKey>` for API Key, or HTTP Basic for keys.
 4. Call `langfuse.shutdown()` (Python) or `await sdk.shutdown()` (Node) before exit.
 
 See [`docs/integrations/langfuse-sdk.md`](../integrations/langfuse-sdk.md).
@@ -1518,7 +1539,7 @@ python scripts/validate-trace.py trace-export.json
 
 ## 9. API Key integration
 
-An API Key is the recommended long-lived credential: create it on the application's onboarding page, it can only write to the specified topic, and revoking it does not affect other resources. The methods below read `CLS_API_KEY` and prefer it over SecretId/SecretKey.
+An API Key is the recommended long-lived credential: it is bound to one application, created with `CreateApiKey` (see section 2 and [`docs/api/api-key.md`](../api/api-key.md)), and can be disabled or deleted on its own if leaked without affecting other resources. The methods below read `CLS_API_KEY` and prefer it over SecretId/SecretKey.
 
 | Method | Current version | Auth variable | Topic / region variable |
 |---|---|---|---|
@@ -1626,7 +1647,7 @@ See [`docs/integrations/cloud-gateways.md`](../integrations/cloud-gateways.md).
 
 # Authentication and permissions
 
-> Explains credential choices per integration method (SecretId/SecretKey, anonymous upload, STS temporary credentials), required CAM permissions, network Endpoints, and common configuration errors. Intended to answer "which credential should this scenario use, and how should permissions be configured?"
+> Explains credential choices per integration method (API Key, SecretId/SecretKey, anonymous upload, STS temporary credentials), required CAM permissions, network Endpoints, and common configuration errors. Intended to answer "which credential should this scenario use, and how should permissions be configured?" APIs for creating and managing API Keys: [`../api/api-key.md`](../api/api-key.md).
 
 ## Key takeaways
 
@@ -1692,7 +1713,7 @@ STS temporary credential policies must also allow `cls:pushLog` on the target to
 - The client carries only the UIN, no SecretId/SecretKey; the SDK sets the `x-cls-auth-mode: weak` request header.
 - The target log topic must have "anonymous upload" enabled, or writes are rejected.
 - The UIN must be the root account UIN, a purely numeric string; in YAML, quote it as `uin: "<UIN>"`.
-- Strong and weak authentication are mutually exclusive: configuring SecretId/SecretKey ignores the UIN.
+- Strong and weak authentication are mutually exclusive: configuring an API Key or SecretId/SecretKey ignores the UIN.
 
 ### 4.2 Support scope
 
@@ -1700,7 +1721,8 @@ STS temporary credential policies must also allow `cls:pushLog` on the target to
 |---|---|
 | onesuite-pilot | ✅ |
 | DSH plugin | ✅ |
-| Python agent, framework SDKs, Langfuse | ❌ |
+| Pi SDK | ✅ |
+| Python agent, other framework SDKs, Langfuse | ❌ |
 
 ### 4.3 Risks
 
@@ -1742,7 +1764,8 @@ The Basic string is only Base64-encoded, not encrypted, and must go over HTTPS. 
 | `topic not found` | Endpoint region differs from topic region | Use the topic's actual region |
 | Anonymous upload "installed" but no data | Command missing UIN, or topic has anonymous upload disabled | Regenerate the command; enable anonymous upload |
 | Python agent reports incomplete config | Missing `CLS_REGION`, `CLS_TRACE_TOPIC_ID`, or no API Key / long-term key | Complete the three environment variables |
-| Java app fails to start | Java SDK throws on missing credentials | Configure SecretId/SecretKey (JDK 17+) |
+| Java app fails to start | Java SDK throws on missing credentials | Configure `CLS_API_KEY` or SecretId/SecretKey (JDK 17+) |
+| Export returns 404 | Topic ID does not exist or does not match the region, or the credential is invalid | Check the Trace topic ID and region first, then the API Key / keys |
 
 
 <!-- ===== en/docs/integrations/onesuite-pilot.md ===== -->
@@ -1754,9 +1777,9 @@ The Basic string is only Base64-encoded, not encrypted, and must go over HTTPS. 
 ## Key takeaways
 
 1. onesuite-pilot is a user-level resident collector: on install it injects Hooks or plugins into each agent; the agent writes local JSONL at runtime; the collector reads it, assembles `entry → agent → step → chat / tool` traces, and reports them to the log topic.
-2. `--agents` must use ids from `agents.d`; a **wrong value does not error, but no agent is enabled**.
+2. `--agents` is optional; without it, every agent detected on the machine is enabled. When set, it must use comma-separated ids from `agents.d`; a **wrong id does not error, but that agent is not enabled**.
 3. After installation, **fully restart the IDE / CLI** (Claude Code also needs a new terminal), start a new session and send two messages, then run `onesuite-pilot status` after about 1 minute to confirm "reporting normal".
-4. Authentication supports SecretId/SecretKey and anonymous upload (UIN).
+4. Authentication supports API Key (recommended, `--cls-api-key`), SecretId/SecretKey, and anonymous upload (UIN), with priority API Key > SecretId/SecretKey > UIN.
 5. DeepSeek Harness does not go through onesuite-pilot; use the DSH plugin instead.
 
 ## 1. Supported agents
@@ -2130,6 +2153,7 @@ Install script args:
 Notes:
 
 - Environments with `wrapt` 2.x will be downgraded to 1.x; the agent is not yet compatible with `wrapt` 2.x.
+- PyPI currently has only a pre-release (0.1.0b5). A plain `pip install tencentcloud-agentobs-python-agent` installs it; `--pre` is not needed.
 - After install, `agentobs-instrument` appears in the venv `bin/` directory.
 - Upgrade with `pip install -U tencentcloud-agentobs-python-agent`, then restart the app.
 - Temporarily disable with `AGENTOBS_ENABLED=false`, no uninstall needed.
@@ -2216,6 +2240,7 @@ Tokens, latency, status, and IDs are still kept.
 | Startup prints `AgentObs: not started, CLS configuration incomplete` | Check `CLS_REGION`, `CLS_TRACE_TOPIC_ID`, and `CLS_API_KEY` or `CLS_SECRET_ID`/`CLS_SECRET_KEY` |
 | `Failed to export span batch code: 401` | Check API Key or long-term key validity and write permission on the target topic |
 | `Failed to export code: 400` and other 4xx | Check Trace topic ID, region; if a metric topic is configured, check its type |
+| `Failed to export span batch code: 404` | Topic ID does not exist or does not match `CLS_REGION`, or the credential is invalid; check topic ID and region first |
 | No Trace in console | Check whether app ID was used instead of topic ID, topic bound to app, region matches, credential write permission, network reachable, time range and app-name filter correct |
 | Framework plugin shows `skipped` | Check framework version or dependencies against the support range; see the same startup summary line |
 | Only model calls, no agent layer | Expected when calling model SDKs directly without an agent framework |
@@ -3421,7 +3446,7 @@ Writing the target topic requires `cls:pushLog`. In production, configure sampli
 
 1. DSH uses **native plugin direct export**: the plugin listens to session, agent loop, LLM stream, and tool lifecycles inside the DSH process, producing `entry → agent → step → chat → tool` five-layer Spans, and writes directly to the log topic via `tencentcloud-cls-sdk-js`.
 2. Plugin package name `tencentcloud-agentobs-sdk-dsh`, compatible with DSH `>=0.1.0-rc.6 <0.2.0`, Node.js ≥18; install per profile and restart DSH.
-3. Authentication supports SecretId/SecretKey and anonymous upload (`CLS_UIN`, digits only), mutually exclusive.
+3. Authentication supports API Key (recommended, `CLS_API_KEY`), SecretId/SecretKey, and anonymous upload (`CLS_UIN`, digits only); pick one. When several are set, the API Key wins.
 4. On incomplete config, the plugin lists missing items and stops collecting, but does not block DSH startup; the log `[cls-dsh] loaded` indicates success.
 5. Do not also enable onesuite-pilot's `dsh` collection, or duplicate Traces arise.
 
@@ -4067,18 +4092,20 @@ Error nodes are highlighted in red, breakpoints are obvious; on the right you ca
 
 ## Key conclusions
 
-1. **Read the contract first.** Before writing integration or query code, read [`en/llms.txt`](../../../en/llms.txt), [`AGENTS.md`](../../../AGENTS.md), field specs, and metric definitions.
-2. **Prefer runnable examples.** Choose the closest sample in [`examples/`](../../../examples/) before writing new code.
-3. **Check the console map.** For UI capabilities, filters, and settings, read [`overview/console-guide.md`](../overview/console-guide.md).
-4. **Demo is read-only.** Use the [AgentObs demo environment](https://clsdemo.qcloud.com/cls/agent/observe) to preview UI workflows; do not use it as an integration test environment.
-5. **Use canonical fields.** Do not infer field names; follow [`data-specs/trace-span-spec.md`](../data-specs/trace-span-spec.md) and [`data-specs/metrics.md`](../data-specs/metrics.md).
+1. **When onboarding a user, follow [`ai-onboarding.md`](ai-onboarding.md)**: identify the scenario → pick the method → collect region / Trace topic ID / API Key → write config → run → verify.
+2. **Read the contract first.** Before writing integration or query code, read [`en/llms.txt`](../../../en/llms.txt), [`AGENTS.md`](../../../AGENTS.md), field specs, and metric definitions.
+3. **Prefer runnable examples.** Choose the closest sample in [`examples/`](../../../examples/) before writing new code.
+4. **Check the console map.** For UI capabilities, filters, and settings, read [`overview/console-guide.md`](../overview/console-guide.md).
+5. **Demo is read-only.** Use the [AgentObs demo environment](https://clsdemo.qcloud.com/cls/agent/observe) to preview UI workflows; do not use it as an integration test environment.
+6. **Use canonical fields.** Do not infer field names; follow [`data-specs/trace-span-spec.md`](../data-specs/trace-span-spec.md) and [`data-specs/metrics.md`](../data-specs/metrics.md).
 
 ## 1. Choose docs by task
 
 | AI task | Read first | Then do |
 |---|---|---|
 | Define product capabilities | [`overview/what-is-agentobs.md`](../overview/what-is-agentobs.md) · [`overview/benefits-and-scenarios.md`](../overview/benefits-and-scenarios.md) | Produce a capability summary |
-| Integrate a framework | [`getting-started/quickstart.md`](../getting-started/quickstart.md) · matching `integrations/*.md` | Adapt the closest example |
+| Integrate a framework | [`guides/ai-onboarding.md`](ai-onboarding.md) · matching `integrations/*.md` | Follow the six-step workflow and adapt the closest example |
+| Get an API Key / Trace topic ID | [`api/api-key.md`](../api/api-key.md) · section 2 of [`getting-started/quickstart.md`](../getting-started/quickstart.md) | Have the user run `examples/python/agent-application/get_credentials.py` locally |
 | Query traces, tokens, or cost | [`guides/query-and-analysis.md`](query-and-analysis.md) | Replace filters in the SQL templates |
 | Debug missing data | [`guides/troubleshooting.md`](troubleshooting.md) | Check credentials, region, topic ID, restart, and flush |
 | Build evaluation data | [`guides/datasets.md`](datasets.md) | Import from traces or upload files |
@@ -4095,24 +4122,171 @@ The demo environment does not support writes or configuration changes. Generated
 
 ## 3. Runnable examples
 
-| Example | Stack | Demonstrates |
-|---|---|---|
-| [`examples/python/langchain`](../../../examples/python/langchain) | LangChain / LangGraph | SDK integration, tool calls, ReAct turns |
-| [`examples/python/python-agent`](../../../examples/python/python-agent) | Python agent | Zero-code LangGraph Agent integration |
-| [`examples/python/openai-agents`](../../../examples/python/openai-agents) | OpenAI Agents SDK | Agent and tool-call capture |
-| [`examples/python/langfuse`](../../../examples/python/langfuse) | Langfuse + OTLP | Direct export of existing Langfuse instrumentation |
-| [`examples/go/eino`](../../../examples/go/eino) | Eino (Go) | ADK Agent and Graph / Chain / Workflow callback capture |
+| Example | Stack | Status | Demonstrates |
+|---|---|---|---|
+| [`examples/python/python-agent`](../../../examples/python/python-agent) | Python agent | Runnable | Zero-code LangGraph Agent integration |
+| [`examples/python/openai-sdk`](../../../examples/python/openai-sdk) | Python agent + OpenAI SDK | Runnable | Native model-call capture |
+| [`examples/python/langchain`](../../../examples/python/langchain) | LangChain / LangGraph SDK | Runnable | SDK integration, tool calls, ReAct turns |
+| [`examples/python/openai-agents`](../../../examples/python/openai-agents) | OpenAI Agents SDK | Runnable | Agent and tool-call capture |
+| [`examples/python/langfuse`](../../../examples/python/langfuse) | Langfuse + OTLP | Runnable | Direct export of existing Langfuse instrumentation |
+| [`examples/python/agent-application`](../../../examples/python/agent-application) | Cloud API (Python) | Runnable | Prepare ingestion credentials (`get_credentials.py`); application lifecycle |
+| [`examples/python/agentscope`](../../../examples/python/agentscope) | AgentScope Python SDK | Skeleton | Instrumentation points |
+| [`examples/go/eino`](../../../examples/go/eino) | Eino (Go) | Runnable | ADK Agent with a built-in stub model; runs offline |
+| [`examples/go/trpc-agent-go`](../../../examples/go/trpc-agent-go) | trpc-agent-go | Snippet | OTLP/HTTP upload helper |
+| [`examples/java/spring-ai`](../../../examples/java/spring-ai) | Spring AI | Runnable | Spring Boot application integration |
+| [`examples/java/agentscope`](../../../examples/java/agentscope) | AgentScope Java SDK | Skeleton | Instrumentation points |
+| [`examples/agent-tools`](../../../examples/agent-tools) | onesuite-pilot | Command snippets | Local coding agent install and verification |
+
+Status meanings: [`examples/README.en.md`](../../../examples/README.en.md).
 
 Credentials, regions, and topic IDs are placeholders. Configure real values securely in the local environment; never put secrets in the repository, conversation, logs, or screenshots.
 
 ## 4. Recommended AI workflow
 
 1. Use [`en/llms.txt`](../../../en/llms.txt) to locate documentation.
-2. Read [`AGENTS.md`](../../../AGENTS.md) for repository conventions and security rules.
-3. Read the target integration guide and field spec.
-4. Adapt the nearest sample in `examples/`.
-5. Wait for batching to complete before validating in the console or SQL.
-6. If data is missing, follow [`guides/troubleshooting.md`](troubleshooting.md).
+2. To onboard a user, follow the six steps in [`ai-onboarding.md`](ai-onboarding.md).
+3. Read the target integration guide and field spec, and adapt the nearest sample in `examples/`.
+4. Wait for batching to complete before validating in the console or SQL.
+5. If data is missing, follow [`guides/troubleshooting.md`](troubleshooting.md).
+6. When editing this repository's docs, read the editing rules in [`AGENTS.md`](../../../AGENTS.md).
+
+
+<!-- ===== en/docs/guides/ai-onboarding.md ===== -->
+
+# AI onboarding workflow
+
+> For AI coding assistants that are helping a user connect an application to Agent Observability. Follow six steps: identify the scenario → pick the integration method → collect three values → write configuration → run → verify. Each step states what to ask the user, which doc to read, and what counts as done.
+
+## Key points
+
+1. If your client supports Skills, have the user install the [Agent Observability Skill](../integrations/agentobs-skill.md) (`https://skillhub.cn/skills/tencentcloud-agentobs-skill`); it onboards and verifies automatically. Otherwise follow this page.
+2. Onboarding needs only three values: **region**, **Trace topic ID**, and a **credential** (API Key recommended). If any is missing, nothing is reported — and the app still starts without an error.
+3. **Never ask the user to paste keys into the chat.** Have the user put them in environment variables or a `.env` file, or run `get_credentials.py` in their own terminal.
+4. Variable names differ by integration method; **do not copy variable names across methods** (for example, the Python agent uses `CLS_TRACE_TOPIC_ID`, SDKs use `CLS_TOPIC_ID`).
+5. A successful install is not a finished onboarding. It is done only when a Trace from this run shows up in the console or in search.
+
+## Step 1: Identify the scenario
+
+Read the project before asking the user. Check in order:
+
+| Check | How to tell |
+|---|---|
+| Is the target a local coding agent? | The user means a tool such as CodeBuddy, WorkBuddy, Claude Code, Codex, Cursor, or OpenCode, not their own code |
+| Language | `requirements.txt` / `pyproject.toml` → Python; `pom.xml` / `build.gradle` → Java; `go.mod` → Go; `package.json` → Node.js |
+| Framework | Dependencies include `openai`, `openai-agents`, `langchain` / `langgraph`, `agentscope`, `litellm`, `google-adk`, `anthropic`, `claude-agent-sdk`, `spring-ai`, `cloudwego/eino`, `trpc-agent-go`, or `langfuse` |
+| Runtime | OS (the Python agent does not support Windows), Python version (the agent needs 3.10+), container or not |
+| Existing integration | Code already calls a `tencentcloud_agentobs_*` `setup()`, the start command already has `agentobs-instrument`, or `onesuite-pilot` is installed |
+
+If you cannot tell, ask one question only: "Which program do you want to observe, and what language and framework is it written in?"
+
+## Step 2: Pick the integration method
+
+Stop at the first match:
+
+| Scenario | Method | Doc | Example to follow |
+|---|---|---|---|
+| Local coding agent | onesuite-pilot | [`onesuite-pilot.md`](../integrations/onesuite-pilot.md) | [`examples/agent-tools`](../../../examples/agent-tools) |
+| DeepSeek Harness | DSH plugin | [`deepseek-harness.md`](../integrations/deepseek-harness.md) | — |
+| Python + a framework or model SDK supported by the agent, Linux/macOS, Python 3.10+ | Python agent | [`python-agent.md`](../integrations/python-agent.md) | [`python/python-agent`](../../../examples/python/python-agent), [`python/openai-sdk`](../../../examples/python/openai-sdk) |
+| Python, but the agent cannot be used (e.g. Windows, Python 3.9) | Framework SDK | [`frameworks-sdk.md`](../integrations/frameworks-sdk.md) | [`python/langchain`](../../../examples/python/langchain), [`python/openai-agents`](../../../examples/python/openai-agents) |
+| Java (Spring AI / AgentScope) | Framework SDK | [`spring-ai-sdk.md`](../integrations/spring-ai-sdk.md), [`agentscope-sdk.md`](../integrations/agentscope-sdk.md) | [`java/spring-ai`](../../../examples/java/spring-ai) |
+| Go (Eino) | Eino SDK | [`eino-sdk.md`](../integrations/eino-sdk.md) | [`go/eino`](../../../examples/go/eino) |
+| Go (trpc-agent-go) | OTLP direct export | [`trpc-agent-go.md`](../integrations/trpc-agent-go.md) | [`go/trpc-agent-go`](../../../examples/go/trpc-agent-go) |
+| Existing Langfuse instrumentation, or other frameworks | Langfuse SDK + OTLP | [`langfuse-sdk.md`](../integrations/langfuse-sdk.md) | [`python/langfuse`](../../../examples/python/langfuse) |
+
+Use one method per process. Enabling both the Python agent and a framework SDK, or both onesuite-pilot and the DSH plugin, produces duplicate Traces.
+
+## Step 3: Collect three values
+
+| Value | How to ask | Where the user gets it |
+|---|---|---|
+| Region | "Which region is the application in? For example `ap-guangzhou`." | The region chosen when creating the application in the [console](https://console.cloud.tencent.com/cls/agent/observe) |
+| Trace topic ID | "Please put the Trace topic ID from the application's Quick onboarding page into the config." | The application's "Quick onboarding" page, or the topic named `{application name}-trace-topic` in the log topic list. It is a UUID, **not the application ID starting with `agent-app-`** |
+| API Key | "Please create an API Key and set it as `CLS_API_KEY`; don't send it to me." | Call `CreateApiKey` in [API Explorer](https://console.cloud.tencent.com/api/explorer?Product=cls&Version=2020-10-16&Action=CreateApiKey) with `ApplicationId` set to the application ID; see [`api-key.md`](../api/api-key.md) |
+
+If the user has no application yet, have them create one in the console first. If the user has cloud API keys, they can run a script in their own terminal to get all three values at once:
+
+```bash
+cd examples/python/agent-application && pip install -r requirements.txt
+export TENCENTCLOUD_SECRET_ID=<SecretId> TENCENTCLOUD_SECRET_KEY=<SecretKey> TENCENTCLOUD_REGION=ap-guangzhou
+AGENTOBS_APPLICATION_NAME=my-agent-app python get_credentials.py > agentobs.env && source agentobs.env
+```
+
+Without an API Key, SecretId/SecretKey ([API key management](https://console.cloud.tencent.com/cam/capi)) also works; it needs `cls:pushLog` on the target topic, see [`auth-and-access.md`](../getting-started/auth-and-access.md).
+
+## Step 4: Write configuration
+
+Use the variable names of the chosen method:
+
+| Method | Region / endpoint | Topic | Credential | Other |
+|---|---|---|---|---|
+| Python agent | `CLS_REGION=ap-guangzhou` | `CLS_TRACE_TOPIC_ID` | `CLS_API_KEY` | `OTEL_SERVICE_NAME` (recommended, for filtering) |
+| Python / Java framework SDKs, DSH, Pi | `CLS_ENDPOINT=ap-guangzhou.cls.tencentcs.com` | `CLS_TOPIC_ID` | `CLS_API_KEY` | — |
+| Eino | `CLS_DEFAULT_REGION=ap-guangzhou` | `CLS_TOPIC_ID` | `CLS_API_KEY` | — |
+| Langfuse + OTLP | `CLS_DEFAULT_REGION=ap-guangzhou` | `CLS_TOPIC_ID` | `CLS_API_KEY` (header `x-cls-apikey`) | — |
+| trpc-agent-go | `CLS_REGION` | `CLS_TOPIC_ID` (`CLS_LANGFUSE_TOPIC_ID` for Langfuse semantics) | `TENCENTCLOUD_SECRET_ID` / `TENCENTCLOUD_SECRET_KEY` (no API Key support) | — |
+| onesuite-pilot | `--cls-endpoint 'ap-guangzhou.cls.tencentcs.com'` | `--cls-topic-id` | `--cls-api-key` | Reads install arguments, not environment variables |
+
+When writing configuration:
+
+- Reference variables only from `.env` or start scripts; never hard-code real values. Add `.env` to `.gitignore`.
+- Call the framework SDK's `setup()` before creating agents or model clients.
+- Short-lived processes (scripts, CLIs, jobs) must call `shutdown()` / `flush()` before exit; the Python agent flushes automatically on exit.
+
+## Step 5: Run
+
+| Method | How to run | What to see after start |
+|---|---|---|
+| Python agent | Prefix the start command with `agentobs-instrument`, e.g. `agentobs-instrument python app.py` | No `AgentObs: not started` warning and no `Failed to export` error |
+| Framework SDK | Start the app normally | No export failures in the logs |
+| onesuite-pilot | After install, **fully restart** the IDE / CLI, start a new session and send two messages | After about 1 minute, `onesuite-pilot status` shows reporting is normal |
+| DSH plugin | Restart DSH | The log shows `[cls-dsh] loaded` |
+
+The agent must actually run a task: at least one model call, ideally one tool call too.
+
+## Step 6: Verify
+
+1. Wait about 10 seconds (about 1 minute for onesuite-pilot).
+2. Have the user open the [console](https://console.cloud.tencent.com/cls/agent/observe) → application → "Traces", filtered by application name (`service.name`) and the last 15 minutes.
+3. Or run this in the Trace topic's search and analysis:
+
+```sql
+* | SELECT traceID, name, duration, statusCode ORDER BY __TIMESTAMP__ DESC LIMIT 10
+```
+
+4. Check the call tree (by `gen_ai.span.kind` in `attribute`): expect `agent` → `chat`, plus `tool` when a tool ran; span names look like `invoke_agent {agentName}` and `execute_tool {toolName}`. Calling a model SDK directly yields only `chat`, which is expected.
+5. If the structure is in doubt, export the Span JSON and run `python scripts/validate-trace.py trace-export.json`; only `PASS` means the structure is complete.
+
+If verification fails, look up the symptom:
+
+| Symptom | Cause and fix |
+|---|---|
+| `AgentObs: not started, CLS configuration incomplete: ...` | The message lists the missing variables; set each one |
+| Export returns `401` | Invalid credential, or no write permission on the target topic |
+| Export returns `404` | Topic ID does not exist or does not match the region, or the credential is invalid; check topic ID and region first |
+| `topic not found` / `TopicNotExist` | Endpoint region differs from the topic region |
+| No error but no data in the console | Application ID used instead of topic ID, wrong time range or name filter, process exited without flush, onesuite-pilot not restarted |
+| Only `chat`, no agent layer | Expected when calling a model SDK directly; if a framework is used, check that its version is supported |
+
+More issues: [`troubleshooting.md`](troubleshooting.md).
+
+## Report to the user
+
+When finished, report in this format and separate "verified" from "not verified":
+
+```text
+Method: Python agent (tencentcloud-agentobs-python-agent 0.1.0b5)
+Changes: added the agent to requirements.txt; start command is now agentobs-instrument python app.py; 3 variables in .env (not committed)
+Verification: Trace found in the console (app my-agent-app, with invoke_agent / chat / execute_tool)  ← or "Not verified: run one task, then check"
+Next: see Sessions and Dashboard in the console; for sensitive data set OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=NO_CONTENT
+```
+
+## Do not
+
+- Write real API Keys or SecretId/SecretKey into chats, code, commits, or logs.
+- Verify onboarding in the [demo environment](https://clsdemo.qcloud.com/cls/agent/observe); it is read-only demo data.
+- Invent field names, versions, or integration methods; follow [`trace-span-spec.md`](../data-specs/trace-span-spec.md) and the integration pages.
+- Tell the user onboarding is done just because the install succeeded or there was no error.
 
 
 <!-- ===== en/docs/guides/troubleshooting.md ===== -->
@@ -4161,12 +4335,12 @@ Order of investigation:
 
 1. Check whether the install command includes `--cls-uin` / `CLS_UIN` (for anonymous upload); confirm the log topic has anonymous upload enabled.
 2. Use `onesuite-pilot info` to check whether reporting is disabled.
-3. Confirm `--agents` matches ids in `agents.d` (e.g. `pi-coding-agent` for Pi, `claude-code` for Claude Code).
+3. If `--agents` is set, confirm it matches ids in `agents.d` (e.g. `pi-coding-agent` for Pi, `claude-code` for Claude Code); without it, every detected agent is enabled.
 4. Confirm the agent was **fully restarted** (new session + messages); Claude Code needs a new terminal; Codex desktop needs Hook trust.
 
 ### 3.2 Java app fails to start
 
-After integrating AgentScope Java or Spring AI SDK, the app throws `IllegalStateException` at startup: the Java SDK throws when SecretId/SecretKey is missing. Configure SecretId/SecretKey (prefer a sub-account with write permission only on the target topic); JDK 17+ is required.
+After integrating AgentScope Java or Spring AI SDK, the app throws `IllegalStateException` at startup: the Java SDK throws when credentials are missing. Configure `CLS_API_KEY` (recommended) or SecretId/SecretKey (prefer a sub-account with write permission only on the target topic); JDK 17+ is required.
 
 ### 3.3 Session page intermittently empty
 
@@ -4214,6 +4388,7 @@ Trace latency too short, tokens only count the first round, last output is not t
 | OpenAI Agents SDK reports 0 span | Tracing disabled | Do not call `set_tracing_disabled(True)` |
 | Spring AI model call 404 | base URL contains `/v1` | Remove `/v1` |
 | `TopicNotExist` | Wrong region | Use the topic's actual region |
+| Export returns `404` | Topic ID does not exist or does not match the region, or the credential is invalid | Check the Trace topic ID (not the application ID) and region first, then the API Key / keys |
 | Langfuse logs 403 | Langfuse's own exporter uses a placeholder key, unrelated to this product | Check the log topic results |
 | AgentScope 1.x plugin silently skipped | Missing `tqdm`; incompatible with `mcp>=2` | Install `tqdm`, use `mcp<2` |
 
@@ -4264,7 +4439,7 @@ No. Edit the config file directly (macOS/Linux `~/.onesuite-pilot/config.json`, 
 ## Key conclusions
 
 1. An application is the only explicitly created resource; `AccessType` distinguishes `Agent` and `Langfuse` integration types.
-2. Four APIs cover the full lifecycle: create → list → rename → delete.
+2. Four application APIs cover the full lifecycle: create → list → rename → delete; five more API Key APIs create and manage ingestion credentials, see [`api-key.md`](api-key.md).
 3. All APIs use Cloud API 3.0 common parameters and signing; use API Explorer to generate SDK examples per language.
 4. Credentials, regions, logset IDs, and application IDs in examples are placeholders.
 5. Deletion keeps associated topics by default; pass `DeleteTopics: true` to delete them.
@@ -4277,6 +4452,7 @@ No. Edit the config file directly (macOS/Linux `~/.onesuite-pilot/config.json`, 
 | Describe Agent applications | `DescribeAgentApplications` | Filter by name/ID/access type and paginate | [`describe-agent-applications.md`](describe-agent-applications.md) |
 | Modify Agent application | `ModifyAgentApplication` | Rename an application | [`modify-agent-application.md`](modify-agent-application.md) |
 | Delete Agent application | `DeleteAgentApplication` | Delete an application, optionally delete associated topics | [`delete-agent-application.md`](delete-agent-application.md) |
+| Create / list / describe / enable-disable / delete API Key | `CreateApiKey` · `DescribeApiKeys` · `DescribeApiKey` · `ModifyApiKeyStatus` · `DeleteApiKey` | Manage the application's ingestion credentials | [`api-key.md`](api-key.md) |
 
 ## Common request parameters
 
@@ -4315,6 +4491,8 @@ client = cls_client.ClsClient(cred, "ap-guangzhou", client_profile)
 > SDK method and field names follow the API Explorer generated code; upgrade the SDK if a new API is missing.
 
 Runnable lifecycle example: [`examples/python/agent-application`](../../../examples/python/agent-application).
+
+Prepare ingestion credentials (region, Trace topic ID, API Key) in one step: [`examples/python/agent-application/get_credentials.py`](../../../examples/python/agent-application/get_credentials.py).
 
 
 <!-- ===== en/docs/api/create-agent-application.md ===== -->
@@ -4510,6 +4688,137 @@ print(resp.RequestId)
 ```
 
 Official reference: [Delete Agent application](https://cloud.tencent.com/document/product/614/134209).
+
+
+<!-- ===== en/docs/api/api-key.md ===== -->
+
+# API Key management (CreateApiKey and related APIs)
+
+> An API Key is the recommended credential for data ingestion and is bound to one Agent application. This page covers the five API Key APIs: create, list, describe, enable/disable, and delete.
+
+## Key points
+
+1. API Keys are per application: every API requires `ApplicationId`; the returned API Key starts with `cls_ik_`.
+2. Get an API Key by calling `CreateApiKey`, either online in [API Explorer](https://console.cloud.tencent.com/api/explorer?Product=cls&Version=2020-10-16&Action=CreateApiKey) or through the cloud API SDK (Python `tencentcloud-sdk-python>=3.1.223` includes it).
+3. Only the `CreateApiKey` response contains the full plaintext; list and describe return masked values. **Save the key right after creating it.**
+4. Calling these management APIs requires cloud API keys (SecretId/SecretKey). Once you have the API Key, the business process only needs the API Key to report data.
+5. To prepare all ingestion credentials in one step (find or create the application → get the Trace topic → create an API Key), see [`examples/python/agent-application/get_credentials.py`](../../../examples/python/agent-application/get_credentials.py).
+
+## API list
+
+| API | Action | Required (besides common parameters) | Optional | Main output |
+|---|---|---|---|---|
+| Create API Key | `CreateApiKey` | `ApplicationId` | `ApiKeyName` (up to 128 characters) | `ApiKey` (full plaintext) |
+| List API Keys | `DescribeApiKeys` | `ApplicationId` | `Offset` (default 0), `Limit` (default 20, max 100) | `ApiKeys` (masked), `TotalCount` |
+| Describe API Key | `DescribeApiKey` | `ApplicationId`, `ApiKeyId` | — | `ApiKeyId`, `ApiKeyName`, `Status`, `ApiKey` (masked), `LastUsedTime`, etc. |
+| Modify API Key status | `ModifyApiKeyStatus` | `ApplicationId`, `ApiKeyId`, `Status` (1 enabled, 0 disabled) | — | `RequestId` |
+| Delete API Key | `DeleteApiKey` | `ApplicationId`, `ApiKeyId` | — | `RequestId` |
+
+Common parameters: `Version` is `2020-10-16`, `Region` is the application's region, endpoint `cls.tencentcloudapi.com`.
+
+## List item fields (ApiKeyListItem)
+
+| Field | Type | Description |
+|---|---|---|
+| `ApiKeyId` | String | API Key ID, used by describe, enable/disable, and delete |
+| `ApplicationId` | String | Owning application ID |
+| `ApiKeyName` | String | Name |
+| `Status` | Integer | 1 enabled, 0 disabled |
+| `ApiKey` | String | Masked API Key |
+| `SubUin` | Integer | Sub-account UIN of the creator |
+| `Region` | String | Region |
+| `LastUsedTime` / `CreateTime` / `UpdateTime` | Integer | Unix timestamp (seconds) |
+
+## Request and response examples
+
+Create:
+
+```json
+{
+    "ApplicationId": "<ApplicationId>",
+    "ApiKeyName": "demo-key"
+}
+```
+
+```json
+{
+    "Response": {
+        "ApiKey": "<ApiKey>",
+        "RequestId": "<RequestId>"
+    }
+}
+```
+
+List:
+
+```json
+{
+    "ApplicationId": "<ApplicationId>",
+    "Offset": 0,
+    "Limit": 20
+}
+```
+
+```json
+{
+    "Response": {
+        "TotalCount": 1,
+        "ApiKeys": [
+            {
+                "ApiKeyId": "<ApiKeyId>",
+                "ApplicationId": "<ApplicationId>",
+                "ApiKeyName": "demo-key",
+                "Status": 1,
+                "ApiKey": "cls_ik_****",
+                "Region": "ap-guangzhou",
+                "LastUsedTime": 1710000000,
+                "CreateTime": 1710000000,
+                "UpdateTime": 1710000000
+            }
+        ],
+        "RequestId": "<RequestId>"
+    }
+}
+```
+
+## Python SDK example
+
+See [`README.md`](README.md) for how to build `client`.
+
+```python
+from tencentcloud.cls.v20201016 import models
+
+# Create: the only time the full API Key is visible
+req = models.CreateApiKeyRequest()
+req.ApplicationId = "<ApplicationId>"
+req.ApiKeyName = "agentobs-ingest"
+api_key = client.CreateApiKey(req).ApiKey
+
+# List
+req = models.DescribeApiKeysRequest()
+req.ApplicationId = "<ApplicationId>"
+for item in client.DescribeApiKeys(req).ApiKeys:
+    print(item.ApiKeyId, item.ApiKeyName, item.Status, item.LastUsedTime)
+
+# Disable (if leaked, disable first, then delete after confirming no impact)
+req = models.ModifyApiKeyStatusRequest()
+req.ApplicationId = "<ApplicationId>"
+req.ApiKeyId = "<ApiKeyId>"
+req.Status = 0
+client.ModifyApiKeyStatus(req)
+
+# Delete
+req = models.DeleteApiKeyRequest()
+req.ApplicationId = "<ApplicationId>"
+req.ApiKeyId = "<ApiKeyId>"
+client.DeleteApiKey(req)
+```
+
+## Recommendations
+
+- Create one API Key per application and per environment (dev/test/prod), named via `ApiKeyName`, so you can use `LastUsedTime` to tell whether it is still in use.
+- If a key may have leaked, disable it with `ModifyApiKeyStatus`, roll out a new key, then `DeleteApiKey`.
+- Keep API Keys only in environment variables or a secret manager; never commit them or paste them into chats or logs.
 
 
 <!-- ===== queries/README.md ===== -->

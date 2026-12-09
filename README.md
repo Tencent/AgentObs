@@ -6,6 +6,8 @@
 
 入口：[Agent 可观测控制台](https://console.cloud.tencent.com/cls/agent/observe) ｜ [Demo 环境](https://clsdemo.qcloud.com/cls/agent/observe)（只读演示数据，不能写入或改配置）。
 
+> **让 AI 帮你接入**：把本仓库交给你的 AI 编程助手，让它按 [`docs/guides/ai-onboarding.md`](docs/guides/ai-onboarding.md) 执行；如果客户端支持 Skill，直接安装 [Agent 可观测 Skill](https://skillhub.cn/skills/tencentcloud-agentobs-skill) 最省事。接入只需准备三个值：地域、Trace 主题 ID、API Key（获取方式见 [`docs/getting-started/quickstart.md`](docs/getting-started/quickstart.md) 第 2 节）。
+
 ## 这是什么
 
 AgentObs 是腾讯云的 Agent 可观测产品。它面向 Agent 研发、运维（SRE）、业务负责人、算法与 Prompt 工程师，提供：
@@ -28,7 +30,9 @@ AgentObs 是腾讯云的 Agent 可观测产品。它面向 Agent 研发、运维
 | 了解产品优势与典型场景 | [`docs/overview/benefits-and-scenarios.md`](docs/overview/benefits-and-scenarios.md) |
 | 看懂对象模型与 Span 类型 | [`docs/overview/core-concepts.md`](docs/overview/core-concepts.md) |
 | 开始接入（选型 + 快速接入） | [`docs/getting-started/quickstart.md`](docs/getting-started/quickstart.md) |
+| 让 AI 帮我接入 | [`docs/guides/ai-onboarding.md`](docs/guides/ai-onboarding.md) |
 | 配置凭证与权限 | [`docs/getting-started/auth-and-access.md`](docs/getting-started/auth-and-access.md) |
+| 创建 API Key | [`docs/api/api-key.md`](docs/api/api-key.md) |
 | 查询字段 / 指标口径 | [`docs/data-specs/trace-span-spec.md`](docs/data-specs/trace-span-spec.md) · [`docs/data-specs/metrics.md`](docs/data-specs/metrics.md) |
 | 接入某个具体框架或工具 | [`docs/integrations/`](docs/integrations/) |
 | 用 AI 快速接入或查询 | [`docs/guides/ai-usage-map.md`](docs/guides/ai-usage-map.md) |
@@ -39,7 +43,7 @@ AgentObs 是腾讯云的 Agent 可观测产品。它面向 Agent 研发、运维
 | 直接取一条现成的 SQL | [`queries/README.md`](queries/README.md) |
 | 校验上报数据 / 参考数据样例 | [`scripts/validate-trace.py`](scripts/validate-trace.py) · [`schemas/trace-span.schema.json`](schemas/trace-span.schema.json) · [`examples/traces/`](examples/traces/) |
 
-完整导航见 [`docs/index.md`](docs/index.md)，AI 工具请从 [`llms.txt`](llms.txt) / [`AGENTS.md`](AGENTS.md) 开始读。
+完整导航见 [`docs/index.md`](docs/index.md)，AI 工具请从 [`AGENTS.md`](AGENTS.md)（按任务分流）/ [`llms.txt`](llms.txt) 开始读。
 
 ## 仓库结构
 
@@ -75,7 +79,7 @@ AgentObs 是腾讯云的 Agent 可观测产品。它面向 Agent 研发、运维
 
 ## 文档约定
 
-- 文档中的密钥、Token、UIN 等一律使用 `<SecretId>`、`<SecretKey>`、`<UIN>`、`<TopicId>` 占位，仓库中**不含任何真实凭证**。
+- 文档中的密钥、Token、UIN 等一律使用 `<ApiKey>`、`<SecretId>`、`<SecretKey>`、`<UIN>`、`<TopicId>` 占位，仓库中**不含任何真实凭证**。
 - 字段规范与指标口径以线上实际存储格式为准，SQL 示例可直接在「检索分析」中运行。
 - 文档以中文为主，英文版入口见 `README.en.md`；完整英文文档在 `en/docs/`（默认仍为中文）。
 

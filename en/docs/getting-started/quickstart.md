@@ -64,11 +64,32 @@ Find the integration target in the table, then choose the method. If a framework
 | Skill auto-onboarding | Yes (host) | Yes | Yes | Yes |
 | Upgrade impact | Host auto-upgrades as configured; containers need restart or image rebuild | Update agent then restart app | Update dependency then restart app | Update dependency then restart app |
 
-## 2. Prerequisite: create an application
+## 2. Prerequisite: create an application and collect three values
+
+Every integration needs these three values; prepare them before continuing:
+
+| Value | Example | Where to get it |
+|---|---|---|
+| Region | `ap-guangzhou` | The region chosen when creating the application; the endpoint is `<region>.cls.tencentcs.com` (`<region>.cls.tencentyun.com` on the cloud private network) |
+| Trace topic ID | `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx` | The application's "Quick onboarding" page; or find the topic named `{application name}-trace-topic` in the log topic list and copy its ID. **Use the topic ID, not the application ID (`agent-app-...`)** |
+| API Key | `cls_ik_...` | Create one for the application with `CreateApiKey`, see [`docs/api/api-key.md`](../api/api-key.md); or use SecretId/SecretKey from [API key management](https://console.cloud.tencent.com/cam/capi) |
+
+Steps:
 
 1. Open the [Agent Observability console](https://console.cloud.tencent.com/cls/agent/observe) (Tencent Cloud console → Application Center → "Agent Observability").
-2. Create an application: name, region, logset.
-3. The system automatically creates the Trace log topic and initializes indexes; see onboarding instructions under "Quick onboarding".
+2. Create an application: name, region, logset. The system automatically creates the Trace log topic and initializes indexes.
+3. Copy the Trace topic ID from the application's "Quick onboarding" page, and read the instructions for your integration method.
+4. Create an API Key: call `CreateApiKey` in [API Explorer](https://console.cloud.tencent.com/api/explorer?Product=cls&Version=2020-10-16&Action=CreateApiKey) with `ApplicationId` set to the application ID. The full key is shown only once; save it immediately.
+
+Or collect all three values with one script (find or create the application → get the Trace topic → create an API Key, printing ready-to-`export` variables):
+
+```bash
+cd examples/python/agent-application && pip install -r requirements.txt
+export TENCENTCLOUD_SECRET_ID=<SecretId> TENCENTCLOUD_SECRET_KEY=<SecretKey> TENCENTCLOUD_REGION=ap-guangzhou
+AGENTOBS_APPLICATION_NAME=my-agent-app python get_credentials.py > agentobs.env && source agentobs.env
+```
+
+Variable names differ across integrations (`CLS_REGION` / `CLS_ENDPOINT` / `CLS_DEFAULT_REGION`, `CLS_TRACE_TOPIC_ID` / `CLS_TOPIC_ID`); see the table in section 9.
 
 ## 3. onesuite-pilot (local coding agents)
 
@@ -86,7 +107,7 @@ curl -fsSL https://onesuite-pilot-1254077820.cos.ap-shanghai.myqcloud.com/onesui
 
 On Windows use `-ClsApiKey`; alternatively use `--cls-secret-id` / `--cls-secret-key`, or `--cls-uin` for anonymous writes. When several credentials are passed, precedence is `API Key > SecretId/SecretKey > UIN`.
 
-> `--agents` must use ids from `agents.d` (e.g. `codebuddy`, `claude-code`, `pi-coding-agent`); a wrong value does not error but nothing is enabled.
+> `--agents` is optional: without it, every agent detected on the machine is enabled. To enable only some agents, pass comma-separated ids from `agents.d` (e.g. `--agents 'claude-code,codex'`). A wrong id does not error, but that agent is not enabled. Full id table: [`docs/integrations/onesuite-pilot.md`](../integrations/onesuite-pilot.md).
 
 For container (TKE) environments, generate the container install config in the console and deploy to the cluster; upgrades require restarting the container or rebuilding the image. See [`docs/integrations/onesuite-pilot.md`](../integrations/onesuite-pilot.md).
 
@@ -132,8 +153,8 @@ Runnable LangGraph ReAct example: [`examples/python/python-agent`](../../../exam
 ## 6. Langfuse SDK (OTLP direct export)
 
 1. Create an instrumentation file and import it **first** in the entry point.
-2. Configure `.env`: `TENCENTCLOUD_SECRET_ID`, `TENCENTCLOUD_SECRET_KEY`, `CLS_DEFAULT_REGION`, Trace topic.
-3. Point the OTLP/HTTP exporter at `https://{region}.cls.tencentcs.com/v1/traces`.
+2. Configure `.env`: `CLS_DEFAULT_REGION`, `CLS_TOPIC_ID`, and a credential — `CLS_API_KEY` is recommended; or `TENCENTCLOUD_SECRET_ID` / `TENCENTCLOUD_SECRET_KEY` (plus `TENCENTCLOUD_TOKEN` for STS). Precedence: API Key > long-term keys > STS.
+3. Point the OTLP/HTTP exporter at `https://{region}.cls.tencentcs.com/v1/traces` with a `topic_id` header; use `x-cls-apikey: <ApiKey>` for API Key, or HTTP Basic for keys.
 4. Call `langfuse.shutdown()` (Python) or `await sdk.shutdown()` (Node) before exit.
 
 See [`docs/integrations/langfuse-sdk.md`](../integrations/langfuse-sdk.md).
@@ -188,7 +209,7 @@ python scripts/validate-trace.py trace-export.json
 
 ## 9. API Key integration
 
-An API Key is the recommended long-lived credential: create it on the application's onboarding page, it can only write to the specified topic, and revoking it does not affect other resources. The methods below read `CLS_API_KEY` and prefer it over SecretId/SecretKey.
+An API Key is the recommended long-lived credential: it is bound to one application, created with `CreateApiKey` (see section 2 and [`docs/api/api-key.md`](../api/api-key.md)), and can be disabled or deleted on its own if leaked without affecting other resources. The methods below read `CLS_API_KEY` and prefer it over SecretId/SecretKey.
 
 | Method | Current version | Auth variable | Topic / region variable |
 |---|---|---|---|

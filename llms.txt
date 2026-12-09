@@ -4,6 +4,7 @@
 
 ## 速查
 
+- **帮用户接入**：按 [AI 接入工作流](docs/guides/ai-onboarding.md) 6 步执行；只需三个值——地域、Trace 主题 ID（UUID，不是 `agent-app-` 开头的应用 ID）、API Key（调用 `CreateApiKey` 创建，或本地运行 `examples/python/agent-application/get_credentials.py`）。不要让用户在对话中发送密钥。
 - **产品名**：Agent 可观测（AgentObs）。对外只使用这个名称，不要添加「LLM 应用」等前缀。
 - **控制台**：<https://console.cloud.tencent.com/cls/agent/observe>；只读 Demo：<https://clsdemo.qcloud.com/cls/agent/observe>。
 - **API**：域名 `cls.tencentcloudapi.com`，版本 `2020-10-16`；Agent 应用管理接口默认 20 次/秒。
@@ -63,6 +64,7 @@
 - [AI 网关可观测最佳实践](docs/guides/ai-gateway-best-practice.md): 网关侧零改造补齐成本、策略与异常定位
 - [ClawPro 销售 Agent 可观测最佳实践](docs/guides/clawpro-best-practice.md): 性能、Skill 统计与链路还原
 - [AI 使用地图](docs/guides/ai-usage-map.md): AI 任务路径、Demo、可运行示例
+- [AI 接入工作流](docs/guides/ai-onboarding.md): 帮用户接入的 6 步流程：识别场景、选方式、收集三个值、配置、运行、验证
 - [问题排查手册](docs/guides/troubleshooting.md): 典型问题现象→排查→根因→处理
 
 ## API 参考
@@ -72,10 +74,11 @@
 - [获取 Agent 应用列表](docs/api/describe-agent-applications.md): DescribeAgentApplications
 - [修改 Agent 应用](docs/api/modify-agent-application.md): ModifyAgentApplication
 - [删除 Agent 应用](docs/api/delete-agent-application.md): DeleteAgentApplication
+- [API Key 管理](docs/api/api-key.md): CreateApiKey、DescribeApiKeys、DescribeApiKey、ModifyApiKeyStatus、DeleteApiKey
 
 ## 机器可读契约
 
 - [Trace Span JSON Schema](schemas/trace-span.schema.json): 字段规范的 JSON Schema，用于校验上报数据
 - [数据样例](examples/traces/): 脱敏后的 entry/agent/step/chat/tool Span 样例
-- [可运行示例](examples/): Python 接入示例
+- [可运行示例](examples/README.md): Python、Go、Java 接入示例与本机 Agent 命令，附「可运行 / 骨架 / 片段」状态表；含获取接入凭证的 `get_credentials.py`
 - [SQL 模板](queries/README.md): 一个问题一个 `.sql` 文件，按「问题 → 文件」索引，可直接粘贴执行

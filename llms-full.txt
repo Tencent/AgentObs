@@ -1400,11 +1400,32 @@ cost = (input − cache_read − cache_creation) × 输入单价
 | Skill 自动接入 | 支持（主机环境） | 支持 | 支持 | 支持 |
 | 升级影响 | 主机环境可按需自动升级；容器需重启或重建镜像 | 更新探针后重启应用 | 更新依赖包后重启应用 | 更新依赖包后重启应用 |
 
-## 2. 前置：创建应用
+## 2. 前置：创建应用并准备三个值
+
+所有接入方式都需要这三个值，先准备好再进入后面的章节：
+
+| 值 | 示例 | 从哪里拿 |
+|---|---|---|
+| 地域 | `ap-guangzhou` | 创建应用时选择的地域；接入点为 `<地域>.cls.tencentcs.com`（云内网为 `<地域>.cls.tencentyun.com`） |
+| Trace 主题 ID | `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx` | 应用的「快速接入」页；或在日志主题列表中找名称为 `{应用名称}-trace-topic` 的主题，复制其 ID。**填主题 ID，不要填应用 ID（`agent-app-...`）** |
+| API Key | `cls_ik_...` | 调用 `CreateApiKey` 为该应用创建，见 [`docs/api/api-key.md`](../api/api-key.md)；也可改用 SecretId/SecretKey（[API 密钥管理](https://console.cloud.tencent.com/cam/capi)） |
+
+操作步骤：
 
 1. 进入 [Agent 可观测控制台](https://console.cloud.tencent.com/cls/agent/observe)（腾讯云控制台 → 应用中心 →「Agent 可观测」）。
-2. 创建应用：填写应用名称、地域、日志集。
-3. 系统自动创建 Trace 日志主题并初始化索引，在「快速接入」中查看接入指引。
+2. 创建应用：填写应用名称、地域、日志集。系统自动创建 Trace 日志主题并初始化索引。
+3. 在应用「快速接入」页复制 Trace 主题 ID，并查看对应接入方式的指引。
+4. 创建 API Key：在 [API Explorer](https://console.cloud.tencent.com/api/explorer?Product=cls&Version=2020-10-16&Action=CreateApiKey) 调用 `CreateApiKey`，参数 `ApplicationId` 填应用 ID。返回的完整 API Key 只显示这一次，请立即保存。
+
+也可以用脚本一次拿齐三个值（查找或创建应用 → 取 Trace 主题 → 创建 API Key，输出可直接 `export` 的变量）：
+
+```bash
+cd examples/python/agent-application && pip install -r requirements.txt
+export TENCENTCLOUD_SECRET_ID=<SecretId> TENCENTCLOUD_SECRET_KEY=<SecretKey> TENCENTCLOUD_REGION=ap-guangzhou
+AGENTOBS_APPLICATION_NAME=my-agent-app python get_credentials.py > agentobs.env && source agentobs.env
+```
+
+不同接入方式的变量名不同（`CLS_REGION` / `CLS_ENDPOINT` / `CLS_DEFAULT_REGION`，`CLS_TRACE_TOPIC_ID` / `CLS_TOPIC_ID`），对照见第 9 节表格。
 
 ## 3. onesuite-pilot（本机编码 Agent）
 
@@ -1422,7 +1443,7 @@ curl -fsSL https://onesuite-pilot-1254077820.cos.ap-shanghai.myqcloud.com/onesui
 
 Windows 用 `-ClsApiKey`；也可改用 `--cls-secret-id` / `--cls-secret-key`，或 `--cls-uin` 匿名写入。多种凭证同时传入时按 `API Key > SecretId/SecretKey > UIN` 生效。
 
-> `--agents` 必须写 `agents.d` 中的 id（如 `codebuddy`、`claude-code`、`pi-coding-agent`），填错不报错但不会启用。
+> `--agents` 可选：不填时自动接入本机探测到的所有 Agent；只想接入部分 Agent 时，用逗号分隔填写 `agents.d` 中的 id（如 `--agents 'claude-code,codex'`）。id 填错不报错但该 Agent 不会启用。完整取值表见 [`docs/integrations/onesuite-pilot.md`](../integrations/onesuite-pilot.md)。
 
 容器（TKE）环境请在控制台生成对应的容器安装配置，按提示部署到集群；升级需重启容器或重建镜像。详细说明见 [`docs/integrations/onesuite-pilot.md`](../integrations/onesuite-pilot.md)。
 
@@ -1468,8 +1489,8 @@ agentobs-instrument python app.py
 ## 6. Langfuse SDK（OTLP 直传）
 
 1. 新建 instrumentation 文件，在业务入口**第一行**引入。
-2. 配置 `.env`：`TENCENTCLOUD_SECRET_ID`、`TENCENTCLOUD_SECRET_KEY`、`CLS_DEFAULT_REGION`、Trace 主题。
-3. OTLP/HTTP Exporter 指向 `https://{region}.cls.tencentcs.com/v1/traces`。
+2. 配置 `.env`：`CLS_DEFAULT_REGION`、`CLS_TOPIC_ID`，以及凭证——推荐 `CLS_API_KEY`；也可用 `TENCENTCLOUD_SECRET_ID` / `TENCENTCLOUD_SECRET_KEY`（STS 再加 `TENCENTCLOUD_TOKEN`）。优先级 API Key > 长期密钥 > STS。
+3. OTLP/HTTP Exporter 指向 `https://{region}.cls.tencentcs.com/v1/traces`，请求头带 `topic_id`；API Key 用 `x-cls-apikey: <ApiKey>`，密钥用 HTTP Basic。
 4. 退出前调用 `langfuse.shutdown()`（Python）或 `await sdk.shutdown()`（Node）。
 
 详细说明见 [`docs/integrations/langfuse-sdk.md`](../integrations/langfuse-sdk.md)。
@@ -1524,7 +1545,7 @@ python scripts/validate-trace.py trace-export.json
 
 ## 9. API Key 接入
 
-API Key 是推荐的长期凭证：在控制台的应用接入页创建，只能写入指定主题，泄露后单独吊销，不影响其他资源。以下接入方式支持 `CLS_API_KEY`，并优先于 SecretId/SecretKey。
+API Key 是推荐的长期凭证：绑定到单个应用，通过 `CreateApiKey` 创建（见第 2 节与 [`docs/api/api-key.md`](../api/api-key.md)），泄露后可单独禁用或删除，不影响其他资源。以下接入方式支持 `CLS_API_KEY`，并优先于 SecretId/SecretKey。
 
 | 接入方式 | 当前版本 | 认证变量 | 主题 / 地域变量 |
 |---|---|---|---|
@@ -1632,7 +1653,7 @@ AI 网关、ClawPro、模型路由 CMR、TokenHub 在各自控制台开启投递
 
 # 鉴权与权限
 
-> 说明各接入方式的凭证选择（SecretId/SecretKey、匿名写入、STS 临时密钥）、所需 CAM 权限、网络 Endpoint 与常见配置错误。适合回答「这个场景该用什么凭证、权限怎么配」。
+> 说明各接入方式的凭证选择（API Key、SecretId/SecretKey、匿名写入、STS 临时密钥）、所需 CAM 权限、网络 Endpoint 与常见配置错误。适合回答「这个场景该用什么凭证、权限怎么配」。API Key 的创建与管理接口见 [`../api/api-key.md`](../api/api-key.md)。
 
 ## 核心结论
 
@@ -1698,7 +1719,7 @@ STS 临时密钥的策略同样需要允许目标主题的 `cls:pushLog`。
 - 客户端只带 UIN，不带 SecretId/SecretKey；SDK 设置 `x-cls-auth-mode: weak` 请求头。
 - 目标日志主题必须开启「匿名上传」，否则写入被拒。
 - UIN 必须是主账号 UIN，纯数字字符串；YAML 中需加引号写成 `uin: "<UIN>"`。
-- 强鉴权与弱鉴权互斥：配置了 SecretId/SecretKey 就忽略 UIN。
+- 强鉴权与弱鉴权互斥：配置了 API Key 或 SecretId/SecretKey 就忽略 UIN。
 
 ### 4.2 支持范围
 
@@ -1706,7 +1727,8 @@ STS 临时密钥的策略同样需要允许目标主题的 `cls:pushLog`。
 |---|---|
 | onesuite-pilot | ✅ |
 | DSH 插件 | ✅ |
-| Python 探针、框架 SDK、Langfuse | ❌ |
+| Pi SDK | ✅ |
+| Python 探针、其他框架 SDK、Langfuse | ❌ |
 
 ### 4.3 风险
 
@@ -1748,7 +1770,8 @@ Basic 串只做 Base64 编码，不加密，必须走 HTTPS。STS 临时密钥�
 | `topic not found` | Endpoint 地域与主题地域不一致 | 按主题实际地域填写 |
 | 匿名写入安装成功但无数据 | 命令缺 UIN，或主题未开启匿名上传 | 重新生成命令；开启匿名上传 |
 | Python 探针提示配置不完整 | 缺 `CLS_REGION`、`CLS_TRACE_TOPIC_ID`，或没有 API Key / 长期密钥 | 补齐三项环境变量 |
-| Java 应用启动异常 | Java SDK 缺凭证直接抛异常 | 配置 SecretId/SecretKey（JDK 17+） |
+| Java 应用启动异常 | Java SDK 缺凭证直接抛异常 | 配置 `CLS_API_KEY` 或 SecretId/SecretKey（JDK 17+） |
+| 上报返回 404 | 主题 ID 不存在、与地域不匹配，或凭证无效 | 先核对 Trace 主题 ID 与地域，再核对 API Key / 密钥 |
 
 
 <!-- ===== docs/integrations/onesuite-pilot.md ===== -->
@@ -1760,9 +1783,9 @@ Basic 串只做 Base64 编码，不加密，必须走 HTTPS。STS 临时密钥�
 ## 核心结论
 
 1. onesuite-pilot 是用户级常驻采集器：安装时向各 Agent 注入 Hook 或插件，Agent 运行时写本地 JSONL，采集器读取后组装成 `entry → agent → step → chat / tool` 的 Trace 上报到日志主题。
-2. `--agents` 必须写 `agents.d` 中的 id，**填错不报错，但所有 Agent 都不会启用**。
+2. `--agents` 可选，不填时自动接入本机探测到的所有 Agent；填写时必须用 `agents.d` 中的 id（逗号分隔），**填错不报错，但对应 Agent 不会启用**。
 3. 安装完成后必须**完全重启 IDE / CLI**（Claude Code 还要新开终端），新建会话连发两条消息，约 1 分钟后执行 `onesuite-pilot status` 确认「上报正常」。
-4. 鉴权支持 SecretId/SecretKey 和匿名写入（UIN）。
+4. 鉴权支持 API Key（推荐，`--cls-api-key`）、SecretId/SecretKey 和匿名写入（UIN），优先级 API Key > SecretId/SecretKey > UIN。
 5. DeepSeek Harness 不走 onesuite-pilot，改用 DSH 插件。
 
 ## 1. 支持的 Agent
@@ -2138,6 +2161,7 @@ cd tencentcloud-agentobs-python-agent-*
 注意事项：
 
 - 已安装 `wrapt` 2.x 的环境会被降级为 1.x；探针暂不兼容 `wrapt` 2.x。
+- PyPI 当前只有预发布版（0.1.0b5）。直接 `pip install tencentcloud-agentobs-python-agent` 即可装到该版本，无需加 `--pre`。
 - 安装后，虚拟环境 `bin/` 目录会出现 `agentobs-instrument`。
 - 升级时执行 `pip install -U tencentcloud-agentobs-python-agent`，升级后重启应用。
 - 临时停用设置 `AGENTOBS_ENABLED=false`，无需卸载。
@@ -2224,6 +2248,7 @@ export OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=NO_CONTENT
 | 启动打印 `AgentObs: not started, CLS configuration incomplete` | 检查 `CLS_REGION`、`CLS_TRACE_TOPIC_ID`，以及 `CLS_API_KEY` 或 `CLS_SECRET_ID`/`CLS_SECRET_KEY` 是否齐全 |
 | `Failed to export span batch code: 401` | 检查 API Key 或长期密钥是否有效，是否对目标主题有写入权限 |
 | `Failed to export code: 400` 等 4xx | 检查 Trace 主题 ID、地域；若配置了指标主题，检查其类型是否正确 |
+| `Failed to export span batch code: 404` | 主题 ID 不存在或与 `CLS_REGION` 不匹配，或凭证无效；先核对主题 ID 与地域 |
 | 控制台无 Trace 数据 | 检查是否填了应用 ID、主题是否已关联应用、地域是否一致、凭证是否有写权限、网络能否访问接入点、时间范围和应用名筛选是否正确 |
 | 框架插件显示 `skipped` | 检查框架版本或依赖是否在支持范围内，具体原因看同一行启动摘要 |
 | 只看到模型调用，没有 Agent 层 | 直接调用模型 SDK、未经过 Agent 框架时属预期行为 |
@@ -3431,7 +3456,7 @@ const headers = process.env.CLS_API_KEY
 
 1. DSH 统一走**原生插件直传**：插件在 DSH 进程内监听 session、agent loop、LLM stream 和工具生命周期，生成 `entry → agent → step → chat → tool` 五层 Span，通过 `tencentcloud-cls-sdk-js` 直接写入日志主题。
 2. 插件包名为 `tencentcloud-agentobs-sdk-dsh`，兼容 DSH `>=0.1.0-rc.6 <0.2.0`、Node.js ≥18；每个 profile 需分别安装，装完重启 DSH。
-3. 鉴权支持 SecretId/SecretKey 和匿名写入（`CLS_UIN`，纯数字），两者二选一。
+3. 鉴权支持 API Key（推荐，`CLS_API_KEY`）、SecretId/SecretKey 和匿名写入（`CLS_UIN`，纯数字），三选一；同时配置时 API Key 优先。
 4. 配置不完整时插件列出缺失项并停止采集，但不影响 DSH 启动；日志出现 `[cls-dsh] loaded` 表示加载成功。
 5. 不要同时启用 onesuite-pilot 的 `dsh` 采集，否则产生重复 Trace。
 
@@ -4083,18 +4108,20 @@ start → invoke_agent → step → chat / execute_tool → end
 
 ## 核心结论
 
-1. **先读契约**：AI 写接入或查询代码前，先读 [`llms.txt`](../../llms.txt)、[`AGENTS.md`](../../AGENTS.md)、字段规范和指标口径。
-2. **先跑示例**：示例代码比长文档更适合作为接入起点。优先从 [`examples/`](../../examples/) 选择与目标框架匹配的示例。
-3. **再看控制台**：分析界面、筛选器和系统设置见 [`overview/console-guide.md`](../overview/console-guide.md)。
-4. **Demo 只读**：未接入时可用 [AgentObs Demo 环境](https://clsdemo.qcloud.com/cls/agent/observe) 预览界面，不要在 Demo 中做接入验证。
-5. **数据口径优先**：不要凭直觉推断字段名；以 [`data-specs/trace-span-spec.md`](../data-specs/trace-span-spec.md) 和 [`data-specs/metrics.md`](../data-specs/metrics.md) 为准。
+1. **帮用户接入时，直接按 [`ai-onboarding.md`](ai-onboarding.md) 执行**：识别场景 → 选接入方式 → 收集地域 / Trace 主题 ID / API Key → 写配置 → 运行 → 验证。
+2. **先读契约**：AI 写接入或查询代码前，先读 [`llms.txt`](../../llms.txt)、[`AGENTS.md`](../../AGENTS.md)、字段规范和指标口径。
+3. **先跑示例**：示例代码比长文档更适合作为接入起点。优先从 [`examples/`](../../examples/) 选择与目标框架匹配的示例。
+4. **再看控制台**：分析界面、筛选器和系统设置见 [`overview/console-guide.md`](../overview/console-guide.md)。
+5. **Demo 只读**：未接入时可用 [AgentObs Demo 环境](https://clsdemo.qcloud.com/cls/agent/observe) 预览界面，不要在 Demo 中做接入验证。
+6. **数据口径优先**：不要凭直觉推断字段名；以 [`data-specs/trace-span-spec.md`](../data-specs/trace-span-spec.md) 和 [`data-specs/metrics.md`](../data-specs/metrics.md) 为准。
 
 ## 1. 按任务选文档
 
 | AI 要做的事 | 先读 | 再执行 |
 |---|---|---|
 | 判断产品能力边界 | [`overview/what-is-agentobs.md`](../overview/what-is-agentobs.md) · [`overview/benefits-and-scenarios.md`](../overview/benefits-and-scenarios.md) | 输出能力清单 |
-| 给用户接入某个框架 | [`getting-started/quickstart.md`](../getting-started/quickstart.md) · 对应 `integrations/*.md` | 复制并修改示例 |
+| 给用户接入某个框架 | [`guides/ai-onboarding.md`](ai-onboarding.md) · 对应 `integrations/*.md` | 按 6 步工作流执行，复制并修改示例 |
+| 获取 API Key / Trace 主题 ID | [`api/api-key.md`](../api/api-key.md) · [`getting-started/quickstart.md`](../getting-started/quickstart.md) 第 2 节 | 让用户在本地运行 `examples/python/agent-application/get_credentials.py` |
 | 查询 Trace / Token / 成本 | [`guides/query-and-analysis.md`](query-and-analysis.md) | 用 SQL 模板替换筛选条件 |
 | 定位接入后无数据 | [`guides/troubleshooting.md`](troubleshooting.md) | 检查凭证、地域、主题 ID、是否重启、是否 flush |
 | 构建评估样本 | [`guides/datasets.md`](datasets.md) | 从 Trace 导入或按文件格式上传 |
@@ -4111,24 +4138,171 @@ Demo 环境不支持写入与配置修改。AI 在给用户生成接入步骤时
 
 ## 3. 可运行示例
 
-| 示例 | 技术栈 | 演示内容 |
-|---|---|---|
-| [`examples/python/langchain`](../../examples/python/langchain) | LangChain / LangGraph | SDK 接入、工具调用、ReAct 轮次 |
-| [`examples/python/python-agent`](../../examples/python/python-agent) | Python 探针 | 零改造接入 LangGraph Agent |
-| [`examples/python/openai-agents`](../../examples/python/openai-agents) | OpenAI Agents SDK | Agent 与工具调用采集 |
-| [`examples/python/langfuse`](../../examples/python/langfuse) | Langfuse + OTLP | 既有 Langfuse 埋点直传 |
-| [`examples/go/eino`](../../examples/go/eino) | Eino（Go） | ADK Agent、Graph / Chain / Workflow 回调采集 |
+| 示例 | 技术栈 | 状态 | 演示内容 |
+|---|---|---|---|
+| [`examples/python/python-agent`](../../examples/python/python-agent) | Python 探针 | 可运行 | 零改造接入 LangGraph Agent |
+| [`examples/python/openai-sdk`](../../examples/python/openai-sdk) | Python 探针 + OpenAI SDK | 可运行 | 原生模型调用采集 |
+| [`examples/python/langchain`](../../examples/python/langchain) | LangChain / LangGraph SDK | 可运行 | SDK 接入、工具调用、ReAct 轮次 |
+| [`examples/python/openai-agents`](../../examples/python/openai-agents) | OpenAI Agents SDK | 可运行 | Agent 与工具调用采集 |
+| [`examples/python/langfuse`](../../examples/python/langfuse) | Langfuse + OTLP | 可运行 | 既有 Langfuse 埋点直传 |
+| [`examples/python/agent-application`](../../examples/python/agent-application) | 云 API（Python） | 可运行 | 准备接入凭证（`get_credentials.py`）；应用生命周期 |
+| [`examples/python/agentscope`](../../examples/python/agentscope) | AgentScope Python SDK | 骨架 | 接入位置 |
+| [`examples/go/eino`](../../examples/go/eino) | Eino（Go） | 可运行 | ADK Agent，内置桩模型可离线跑 |
+| [`examples/go/trpc-agent-go`](../../examples/go/trpc-agent-go) | trpc-agent-go | 片段 | OTLP/HTTP 直传辅助代码 |
+| [`examples/java/spring-ai`](../../examples/java/spring-ai) | Spring AI | 可运行 | Spring Boot 应用接入 |
+| [`examples/java/agentscope`](../../examples/java/agentscope) | AgentScope Java SDK | 骨架 | 接入位置 |
+| [`examples/agent-tools`](../../examples/agent-tools) | onesuite-pilot | 命令片段 | 本机编码 Agent 安装与验证 |
+
+状态含义见 [`examples/README.md`](../../examples/README.md)。
 
 示例中的凭证、地域和主题 ID 都是占位符。运行前必须在本地安全配置真实值；不要把密钥写入仓库、对话、日志或截图。
 
 ## 4. AI 推荐流程
 
 1. 用 [`llms.txt`](../../llms.txt) 确定文档入口。
-2. 读 [`AGENTS.md`](../../AGENTS.md) 了解仓库约定和安全要求。
-3. 读目标接入文档和字段规范。
-4. 修改最接近的 `examples/` 示例。
-5. 启动后等待数据攒批完成，再在控制台或 SQL 中验证。
-6. 出现问题时按 [`guides/troubleshooting.md`](troubleshooting.md) 排查。
+2. 帮用户接入：按 [`ai-onboarding.md`](ai-onboarding.md) 的 6 步执行。
+3. 读目标接入文档和字段规范，修改最接近的 `examples/` 示例。
+4. 启动后等待数据攒批完成，再在控制台或 SQL 中验证。
+5. 出现问题时按 [`guides/troubleshooting.md`](troubleshooting.md) 排查。
+6. 修改本仓库文档时，再读 [`AGENTS.md`](../../AGENTS.md) 的编辑规范。
+
+
+<!-- ===== docs/guides/ai-onboarding.md ===== -->
+
+# AI 接入工作流
+
+> 写给「正在帮用户把应用接入 Agent 可观测」的 AI 编程助手。按本页 6 步执行：识别场景 → 选接入方式 → 收集三个值 → 写配置 → 运行 → 验证。每一步都写明要问用户什么、读哪份文档、怎样算完成。
+
+## 核心结论
+
+1. 如果你所在的客户端支持 Skill，优先让用户安装 [Agent 可观测 Skill](../integrations/agentobs-skill.md)（`https://skillhub.cn/skills/tencentcloud-agentobs-skill`），它能自动完成接入和验证；否则按本页手动执行。
+2. 接入只需要三个值：**地域**、**Trace 主题 ID**、**凭证**（推荐 API Key）。缺任何一个都不会上报，而且应用照常启动、不报错。
+3. **不要让用户把密钥粘贴到对话里。** 让用户自己写入环境变量或 `.env` 文件，或在本地终端运行 `get_credentials.py`。
+4. 不同接入方式的变量名不同，**不要跨方式照抄变量名**（例如探针用 `CLS_TRACE_TOPIC_ID`，SDK 用 `CLS_TOPIC_ID`）。
+5. 安装成功不等于接入完成。只有在控制台或检索中查到本次运行产生的 Trace，才算完成。
+
+## 第 1 步：识别场景
+
+先读项目，不要先问用户。按顺序检查：
+
+| 检查 | 怎么判断 |
+|---|---|
+| 要观测的是本机编码 Agent 吗 | 用户说的是 CodeBuddy、WorkBuddy、Claude Code、Codex、Cursor、OpenCode 等工具本身，而不是自己写的代码 |
+| 项目语言 | `requirements.txt` / `pyproject.toml` → Python；`pom.xml` / `build.gradle` → Java；`go.mod` → Go；`package.json` → Node.js |
+| 使用的框架 | 依赖中是否有 `openai`、`openai-agents`、`langchain` / `langgraph`、`agentscope`、`litellm`、`google-adk`、`anthropic`、`claude-agent-sdk`、`spring-ai`、`cloudwego/eino`、`trpc-agent-go`、`langfuse` |
+| 运行环境 | 操作系统（Python 探针不支持 Windows）、Python 版本（探针需 3.10+）、是否在容器内 |
+| 是否已有接入 | 代码里是否已调用 `tencentcloud_agentobs_*` 的 `setup()`，启动命令是否已有 `agentobs-instrument`，本机是否已安装 `onesuite-pilot` |
+
+读不出来时，只问一个问题：「你要观测的是哪个程序？它用什么语言和框架写的？」
+
+## 第 2 步：选接入方式
+
+命中第一条即停：
+
+| 场景 | 接入方式 | 详细文档 | 可参照的示例 |
+|---|---|---|---|
+| 本机编码 Agent | onesuite-pilot | [`onesuite-pilot.md`](../integrations/onesuite-pilot.md) | [`examples/agent-tools`](../../examples/agent-tools) |
+| DeepSeek Harness | DSH 插件 | [`deepseek-harness.md`](../integrations/deepseek-harness.md) | — |
+| Python + 探针支持的框架或模型 SDK，Linux/macOS，Python 3.10+ | Python 探针 | [`python-agent.md`](../integrations/python-agent.md) | [`python/python-agent`](../../examples/python/python-agent)、[`python/openai-sdk`](../../examples/python/openai-sdk) |
+| Python，但不能用探针（如 Windows、Python 3.9） | 框架 SDK | [`frameworks-sdk.md`](../integrations/frameworks-sdk.md) | [`python/langchain`](../../examples/python/langchain)、[`python/openai-agents`](../../examples/python/openai-agents) |
+| Java（Spring AI / AgentScope） | 框架 SDK | [`spring-ai-sdk.md`](../integrations/spring-ai-sdk.md)、[`agentscope-sdk.md`](../integrations/agentscope-sdk.md) | [`java/spring-ai`](../../examples/java/spring-ai) |
+| Go（Eino） | Eino SDK | [`eino-sdk.md`](../integrations/eino-sdk.md) | [`go/eino`](../../examples/go/eino) |
+| Go（trpc-agent-go） | OTLP 直传 | [`trpc-agent-go.md`](../integrations/trpc-agent-go.md) | [`go/trpc-agent-go`](../../examples/go/trpc-agent-go) |
+| 已有 Langfuse 埋点，或其他框架 | Langfuse SDK + OTLP | [`langfuse-sdk.md`](../integrations/langfuse-sdk.md) | [`python/langfuse`](../../examples/python/langfuse) |
+
+同一个进程只选一种方式。探针和框架 SDK 同时启用，或 onesuite-pilot 和 DSH 插件同时启用，都会产生重复 Trace。
+
+## 第 3 步：收集三个值
+
+| 值 | 向用户怎么要 | 用户从哪里拿 |
+|---|---|---|
+| 地域 | 「应用建在哪个地域？例如 `ap-guangzhou`」 | 在 [控制台](https://console.cloud.tencent.com/cls/agent/observe) 创建应用时选择的地域 |
+| Trace 主题 ID | 「请把应用『快速接入』页里的 Trace 主题 ID 写进配置」 | 应用「快速接入」页；或日志主题列表中名为 `{应用名称}-trace-topic` 的主题。格式是 UUID，**不是 `agent-app-` 开头的应用 ID** |
+| API Key | 「请创建一个 API Key，写入环境变量 `CLS_API_KEY`，不要发给我」 | 在 [API Explorer](https://console.cloud.tencent.com/api/explorer?Product=cls&Version=2020-10-16&Action=CreateApiKey) 调用 `CreateApiKey`，`ApplicationId` 填应用 ID，见 [`api-key.md`](../api/api-key.md) |
+
+用户还没有应用时，让用户先在控制台创建应用。用户有云 API 密钥时，可以让他在本地终端运行脚本，一次拿齐三个值：
+
+```bash
+cd examples/python/agent-application && pip install -r requirements.txt
+export TENCENTCLOUD_SECRET_ID=<SecretId> TENCENTCLOUD_SECRET_KEY=<SecretKey> TENCENTCLOUD_REGION=ap-guangzhou
+AGENTOBS_APPLICATION_NAME=my-agent-app python get_credentials.py > agentobs.env && source agentobs.env
+```
+
+没有 API Key 时，可以改用 SecretId/SecretKey（[API 密钥管理](https://console.cloud.tencent.com/cam/capi)），需要对目标主题有 `cls:pushLog` 权限，见 [`auth-and-access.md`](../getting-started/auth-and-access.md)。
+
+## 第 4 步：写配置
+
+按接入方式使用对应的变量名：
+
+| 接入方式 | 地域 / 接入点 | 主题 | 凭证 | 其他 |
+|---|---|---|---|---|
+| Python 探针 | `CLS_REGION=ap-guangzhou` | `CLS_TRACE_TOPIC_ID` | `CLS_API_KEY` | `OTEL_SERVICE_NAME`（推荐，用于筛选） |
+| Python / Java 框架 SDK、DSH、Pi | `CLS_ENDPOINT=ap-guangzhou.cls.tencentcs.com` | `CLS_TOPIC_ID` | `CLS_API_KEY` | — |
+| Eino | `CLS_DEFAULT_REGION=ap-guangzhou` | `CLS_TOPIC_ID` | `CLS_API_KEY` | — |
+| Langfuse + OTLP | `CLS_DEFAULT_REGION=ap-guangzhou` | `CLS_TOPIC_ID` | `CLS_API_KEY`（请求头 `x-cls-apikey`） | — |
+| trpc-agent-go | `CLS_REGION` | `CLS_TOPIC_ID`（Langfuse 语义用 `CLS_LANGFUSE_TOPIC_ID`） | `TENCENTCLOUD_SECRET_ID` / `TENCENTCLOUD_SECRET_KEY`（不支持 API Key） | — |
+| onesuite-pilot | `--cls-endpoint 'ap-guangzhou.cls.tencentcs.com'` | `--cls-topic-id` | `--cls-api-key` | 不读环境变量，用安装参数传入 |
+
+写配置时：
+
+- 只在 `.env` 或启动脚本中引用变量，不要把真实值写进代码；`.env` 要加入 `.gitignore`。
+- 框架 SDK 的 `setup()` 必须在创建 Agent / 模型客户端之前调用。
+- 短生命周期进程（脚本、CLI、任务）退出前调用 `shutdown()` / `flush()`；Python 探针会在退出时自动发送。
+
+## 第 5 步：运行
+
+| 接入方式 | 怎么运行 | 启动后应看到 |
+|---|---|---|
+| Python 探针 | 原启动命令前加 `agentobs-instrument`，如 `agentobs-instrument python app.py` | 没有 `AgentObs: not started` 警告，也没有 `Failed to export` 错误 |
+| 框架 SDK | 正常启动应用 | 日志中没有导出失败 |
+| onesuite-pilot | 安装后**完全重启** IDE / CLI，新建会话发两条消息 | 约 1 分钟后 `onesuite-pilot status` 显示上报正常 |
+| DSH 插件 | 重启 DSH | 日志出现 `[cls-dsh] loaded` |
+
+运行时必须让 Agent 真正执行一次任务：至少一次模型调用，最好再触发一次工具调用。
+
+## 第 6 步：验证
+
+1. 等待约 10 秒（onesuite-pilot 约 1 分钟）。
+2. 让用户打开 [控制台](https://console.cloud.tencent.com/cls/agent/observe) → 应用 →「调用链」，按应用名（`service.name`）和最近 15 分钟筛选。
+3. 或在 Trace 主题的检索分析中执行：
+
+```sql
+* | SELECT traceID, name, duration, statusCode ORDER BY __TIMESTAMP__ DESC LIMIT 10
+```
+
+4. 检查调用树（按 `attribute` 中的 `gen_ai.span.kind`）：应有 `agent` → `chat`，触发工具时还有 `tool`；Span 名形如 `invoke_agent {agentName}`、`execute_tool {toolName}`。只直接调用模型 SDK 时，只有 `chat` 属正常。
+5. 结构有疑问时，导出 Span JSON，运行 `python scripts/validate-trace.py trace-export.json`，结果为 `PASS` 才说明结构完整。
+
+验证失败时，按现象查：
+
+| 现象 | 原因与处理 |
+|---|---|
+| `AgentObs: not started, CLS configuration incomplete: ...` | 提示里列出了缺失的变量，逐个补齐 |
+| 上报返回 `401` | 凭证无效或没有目标主题的写权限 |
+| 上报返回 `404` | 主题 ID 不存在、与地域不匹配，或凭证无效；先核对主题 ID 和地域 |
+| `topic not found` / `TopicNotExist` | 接入点的地域与主题地域不一致 |
+| 没有报错但控制台没数据 | 填成了应用 ID、时间范围或应用名筛选不对、进程退出前没 flush、onesuite-pilot 没重启 |
+| 只有 `chat`，没有 Agent 层 | 直接调用模型 SDK 时属正常；用了框架但缺 Agent 层时，检查框架版本是否在支持范围内 |
+
+更多问题见 [`troubleshooting.md`](troubleshooting.md)。
+
+## 向用户汇报
+
+完成后按这个格式告诉用户，并区分「已验证」和「未验证」：
+
+```text
+接入方式：Python 探针（tencentcloud-agentobs-python-agent 0.1.0b5）
+改动：requirements.txt 增加探针；启动命令改为 agentobs-instrument python app.py；.env 增加 3 个变量（未提交）
+验证：已在控制台查到 Trace（应用名 my-agent-app，含 invoke_agent / chat / execute_tool）  ← 或「未验证：需要你运行一次任务后查看」
+下一步：在控制台「会话」「仪表盘」查看；敏感数据可设置 OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=NO_CONTENT
+```
+
+## 不要做的事
+
+- 不要在对话、代码、提交记录或日志中写入真实的 API Key、SecretId/SecretKey。
+- 不要在 [Demo 环境](https://clsdemo.qcloud.com/cls/agent/observe) 做接入验证，它是只读演示数据。
+- 不要编造字段名、版本号或接入方式；以 [`trace-span-spec.md`](../data-specs/trace-span-spec.md) 和各接入页为准。
+- 不要只因为「安装成功」或「没有报错」就告诉用户接入完成。
 
 
 <!-- ===== docs/guides/troubleshooting.md ===== -->
@@ -4177,12 +4351,12 @@ Demo 环境不支持写入与配置修改。AI 在给用户生成接入步骤时
 
 1. 检查安装命令是否包含 `--cls-uin` / `CLS_UIN`（匿名写入时）；确认日志主题已开启匿名上传。
 2. 用 `onesuite-pilot info` 查看 上报是否为 disabled。
-3. 确认 `--agents` 取值与 `agents.d` 中的 id 一致（如 Pi 写成 `pi-coding-agent`，Claude Code 写成 `claude-code`）。
+3. 如果填写了 `--agents`，确认取值与 `agents.d` 中的 id 一致（如 Pi 写成 `pi-coding-agent`，Claude Code 写成 `claude-code`）；不填则自动接入探测到的所有 Agent。
 4. 确认已**完全重启** Agent（新建会话发消息），Claude Code 需新开终端，Codex 桌面版需信任 Hook。
 
 ### 3.2 Java 应用启动异常
 
-接入 AgentScope Java 或 Spring AI SDK 后应用启动报 `IllegalStateException`：Java SDK 在缺少 SecretId/SecretKey 时直接抛异常。配置 SecretId/SecretKey（建议只有目标主题写入权限的子账号），需要 JDK 17+。
+接入 AgentScope Java 或 Spring AI SDK 后应用启动报 `IllegalStateException`：Java SDK 在缺少凭证时直接抛异常。配置 `CLS_API_KEY`（推荐），或 SecretId/SecretKey（建议只有目标主题写入权限的子账号），需要 JDK 17+。
 
 ### 3.3 会话页数据时有时无
 
@@ -4230,6 +4404,7 @@ Trace 耗时偏短、token 只算第一轮、最后输出不是最终答复。�
 | OpenAI Agents SDK 上报 0 span | 关闭了 tracing | 不要 `set_tracing_disabled(True)` |
 | Spring AI 调模型 404 | base URL 带 `/v1` | 去掉 `/v1` |
 | `TopicNotExist` | 地域写错 | 按主题实际地域填写 |
+| 上报返回 `404` | 主题 ID 不存在、与地域不匹配，或凭证无效 | 先核对 Trace 主题 ID（不是应用 ID）与地域，再核对 API Key / 密钥 |
 | Langfuse 日志出现 403 | Langfuse 自带 exporter 用占位密钥，与本产品无关 | 以日志主题回查结果为准 |
 | AgentScope 1.x 插件被静默跳过 | 缺 `tqdm`；与 `mcp>=2` 不兼容 | 补装 `tqdm`，使用 `mcp<2` |
 
@@ -4280,7 +4455,7 @@ Trace 耗时偏短、token 只算第一轮、最后输出不是最终答复。�
 ## 核心结论
 
 1. 应用是 Agent 可观测里唯一需要显式创建的资源；创建时通过 `AccessType` 区分 `Agent` 与 `Langfuse` 两种接入类型。
-2. 四个接口覆盖完整生命周期：创建 → 查询列表 → 修改名称 → 删除。
+2. 四个应用接口覆盖完整生命周期：创建 → 查询列表 → 修改名称 → 删除；另有 5 个 API Key 接口用于创建和管理上报凭证，见 [`api-key.md`](api-key.md)。
 3. 所有接口都使用云 API 3.0 公共参数与签名；推荐用 API Explorer 生成各语言 SDK 调用示例。
 4. 示例中的凭证、地域、日志集 ID、应用 ID 均为占位符，请替换为真实值。
 5. 删除应用时默认保留关联的数据主题，只有显式传 `DeleteTopics: true` 才删除关联主题。
@@ -4293,6 +4468,7 @@ Trace 耗时偏短、token 只算第一轮、最后输出不是最终答复。�
 | 获取 Agent 应用列表 | `DescribeAgentApplications` | 按名称/ID/接入类型过滤并分页查询 | [`describe-agent-applications.md`](describe-agent-applications.md) |
 | 修改 Agent 应用 | `ModifyAgentApplication` | 修改应用名称 | [`modify-agent-application.md`](modify-agent-application.md) |
 | 删除 Agent 应用 | `DeleteAgentApplication` | 删除应用，可选删除关联主题 | [`delete-agent-application.md`](delete-agent-application.md) |
+| 创建 / 查询 / 启停 / 删除 API Key | `CreateApiKey` · `DescribeApiKeys` · `DescribeApiKey` · `ModifyApiKeyStatus` · `DeleteApiKey` | 管理应用的上报凭证 | [`api-key.md`](api-key.md) |
 
 ## 通用请求说明
 
@@ -4335,6 +4511,8 @@ client = cls_client.ClsClient(cred, "ap-guangzhou", client_profile)
 ## 可运行示例
 
 完整生命周期示例见 [`examples/python/agent-application`](../../examples/python/agent-application)。
+
+一键准备接入凭证（地域、Trace 主题 ID、API Key）见 [`examples/python/agent-application/get_credentials.py`](../../examples/python/agent-application/get_credentials.py)。
 
 
 <!-- ===== docs/api/create-agent-application.md ===== -->
@@ -4678,6 +4856,137 @@ print(resp.RequestId)
 | `UnsupportedOperation` | 操作不支持 |
 
 官网参考：[删除 Agent 应用](https://cloud.tencent.com/document/product/614/134209)。
+
+
+<!-- ===== docs/api/api-key.md ===== -->
+
+# API Key 管理（CreateApiKey 等）
+
+> API Key 是数据上报的推荐凭证，绑定到某个 Agent 应用。本页汇总 5 个 API Key 接口：创建、查询列表、查询详情、启用/禁用、删除。
+
+## 核心结论
+
+1. API Key 按应用创建：所有接口都必须传 `ApplicationId`；返回的 API Key 以 `cls_ik_` 开头。
+2. 获取 API Key 的方式是调用 `CreateApiKey`，可在 [API Explorer](https://console.cloud.tencent.com/api/explorer?Product=cls&Version=2020-10-16&Action=CreateApiKey) 在线调用，或用云 API SDK（Python `tencentcloud-sdk-python>=3.1.223` 已包含）。
+3. 只有 `CreateApiKey` 的返回值是完整明文；列表与详情接口返回掩码，**创建后请立即保存**。
+4. 调用这些管理接口需要云 API 密钥（SecretId/SecretKey）；拿到 API Key 后，业务进程只需要 API Key 即可上报。
+5. 一键准备接入凭证（查找或创建应用 → 取 Trace 主题 → 创建 API Key）见 [`examples/python/agent-application/get_credentials.py`](../../examples/python/agent-application/get_credentials.py)。
+
+## 接口清单
+
+| 接口 | Action | 必选参数（除公共参数） | 可选参数 | 主要返回 |
+|---|---|---|---|---|
+| 创建 API Key | `CreateApiKey` | `ApplicationId` | `ApiKeyName`（最长 128 字符） | `ApiKey`（完整明文） |
+| 获取 API Key 列表 | `DescribeApiKeys` | `ApplicationId` | `Offset`（默认 0）、`Limit`（默认 20，最大 100） | `ApiKeys`（掩码）、`TotalCount` |
+| 获取 API Key 详情 | `DescribeApiKey` | `ApplicationId`、`ApiKeyId` | — | `ApiKeyId`、`ApiKeyName`、`Status`、`ApiKey`（掩码）、`LastUsedTime` 等 |
+| 修改 API Key 状态 | `ModifyApiKeyStatus` | `ApplicationId`、`ApiKeyId`、`Status`（1 启用，0 禁用） | — | `RequestId` |
+| 删除 API Key | `DeleteApiKey` | `ApplicationId`、`ApiKeyId` | — | `RequestId` |
+
+公共参数：`Version` 固定 `2020-10-16`，`Region` 为应用所在地域，域名 `cls.tencentcloudapi.com`。
+
+## 列表项字段（ApiKeyListItem）
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `ApiKeyId` | String | API Key ID，用于详情、启停、删除 |
+| `ApplicationId` | String | 所属应用 ID |
+| `ApiKeyName` | String | 名称 |
+| `Status` | Integer | 1 启用，0 禁用 |
+| `ApiKey` | String | 掩码后的 API Key |
+| `SubUin` | Integer | 创建者子账号 UIN |
+| `Region` | String | 地域 |
+| `LastUsedTime` / `CreateTime` / `UpdateTime` | Integer | Unix 时间戳（秒） |
+
+## 请求与响应示例
+
+创建：
+
+```json
+{
+    "ApplicationId": "<ApplicationId>",
+    "ApiKeyName": "demo-key"
+}
+```
+
+```json
+{
+    "Response": {
+        "ApiKey": "<ApiKey>",
+        "RequestId": "<RequestId>"
+    }
+}
+```
+
+查询列表：
+
+```json
+{
+    "ApplicationId": "<ApplicationId>",
+    "Offset": 0,
+    "Limit": 20
+}
+```
+
+```json
+{
+    "Response": {
+        "TotalCount": 1,
+        "ApiKeys": [
+            {
+                "ApiKeyId": "<ApiKeyId>",
+                "ApplicationId": "<ApplicationId>",
+                "ApiKeyName": "demo-key",
+                "Status": 1,
+                "ApiKey": "cls_ik_****",
+                "Region": "ap-guangzhou",
+                "LastUsedTime": 1710000000,
+                "CreateTime": 1710000000,
+                "UpdateTime": 1710000000
+            }
+        ],
+        "RequestId": "<RequestId>"
+    }
+}
+```
+
+## Python SDK 示例
+
+`client` 的构造见 [`README.md`](README.md)。
+
+```python
+from tencentcloud.cls.v20201016 import models
+
+# 创建：返回值是唯一一次可见的完整 API Key
+req = models.CreateApiKeyRequest()
+req.ApplicationId = "<ApplicationId>"
+req.ApiKeyName = "agentobs-ingest"
+api_key = client.CreateApiKey(req).ApiKey
+
+# 列表
+req = models.DescribeApiKeysRequest()
+req.ApplicationId = "<ApplicationId>"
+for item in client.DescribeApiKeys(req).ApiKeys:
+    print(item.ApiKeyId, item.ApiKeyName, item.Status, item.LastUsedTime)
+
+# 禁用（泄露时先禁用，确认无影响后再删除）
+req = models.ModifyApiKeyStatusRequest()
+req.ApplicationId = "<ApplicationId>"
+req.ApiKeyId = "<ApiKeyId>"
+req.Status = 0
+client.ModifyApiKeyStatus(req)
+
+# 删除
+req = models.DeleteApiKeyRequest()
+req.ApplicationId = "<ApplicationId>"
+req.ApiKeyId = "<ApiKeyId>"
+client.DeleteApiKey(req)
+```
+
+## 使用建议
+
+- 每个应用、每个环境（开发/测试/生产）各建一个 API Key，用 `ApiKeyName` 区分，便于按 `LastUsedTime` 判断是否仍在使用。
+- 怀疑泄露时先 `ModifyApiKeyStatus` 禁用，新建 Key 替换后再 `DeleteApiKey`。
+- API Key 只放在环境变量或密钥管理系统中，不要写入代码仓库、对话或日志。
 
 
 <!-- ===== queries/README.md ===== -->

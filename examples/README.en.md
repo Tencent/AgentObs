@@ -22,8 +22,8 @@ The `Status` column decides whether an AI can copy the code as a template:
 | `python/python-agent` | Runnable | Non-intrusive probe (`agentobs-instrument`), covers a LangGraph agent | entry + agent + step + chat + tool |
 | `python/openai-agents` | Runnable | OpenAI Agents SDK, covers tool calls | entry + agent + chat + tool |
 | `python/langfuse` | Runnable | Langfuse instrumentation + direct OTLP upload | entry + agent + chat |
-| `python/openai-sdk` | Runnable | Native OpenAI SDK + Python probe (non-intrusive) | entry + chat |
-| `python/agent-application` | Runnable | Application management API lifecycle (create / describe / modify / delete) | An application appears in the console, then is deleted |
+| `python/openai-sdk` | Runnable | Native OpenAI SDK + Python probe (non-intrusive); needs an OpenAI-compatible model | entry + chat |
+| `python/agent-application` | Runnable | `get_credentials.py` prepares ingestion credentials (region, Trace topic ID, API Key) in one step; `main.py` shows the application lifecycle | Ready-to-`export` variables; or an application appears in the console, then is deleted |
 | `python/agentscope` | Skeleton | AgentScope Python SDK instrumentation points | Data appears only after you complete the agent construction |
 | `go/eino` | Runnable | Eino SDK (ADK agent) with a built-in stub model; runs offline | entry + agent + step + chat |
 | `go/trpc-agent-go` | Snippet | trpc-agent-go OTLP/HTTP upload helper | Data appears only after pasting into a project |

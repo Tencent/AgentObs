@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+- 新增 `docs/guides/ai-onboarding.md`（中英）：写给帮用户接入的 AI 的 6 步工作流（识别场景 → 选接入方式 → 收集地域 / Trace 主题 ID / API Key → 写配置 → 运行 → 验证），含变量名对照、失败现象对照与汇报格式；`AGENTS.md` 开头新增「按任务分流」，README、`llms.txt`、`docs/index.md` 与 AI 使用地图指向该页。
+- 新增 `docs/api/api-key.md`（中英）：`CreateApiKey`、`DescribeApiKeys`、`DescribeApiKey`、`ModifyApiKeyStatus`、`DeleteApiKey` 参数、示例与 Python SDK 写法。
+- 新增 `examples/python/agent-application/get_credentials.py`：查找或创建应用 → 取 Trace 主题 → 创建 API Key，输出各接入方式所需变量；SDK 依赖提升到 `tencentcloud-sdk-python>=3.1.223`；`.gitignore` 忽略 `.env`。
+- 快速接入第 2 节改为「创建应用并准备三个值」，写明地域、Trace 主题 ID、API Key 的获取位置；第 6 节 Langfuse 补 API Key；onesuite-pilot `--agents` 说明改为可选（不填自动接入探测到的所有 Agent）。
+- 修正过时描述：鉴权页开头补 API Key、匿名写入支持范围补 Pi、Java 缺凭证改为可用 API Key；DSH 与 onesuite-pilot 接入页核心结论补 API Key；排查手册与 Python 探针页新增上报 404 的处理；Python 探针注明 PyPI 当前为预发布版；`openai-sdk` 示例补依赖与模型变量并更正 Span 说明；AI 使用地图示例表补全；`llms.txt` 示例描述更新；README 与 `AGENTS.md` 占位符补 `<ApiKey>`。
 - Langfuse SDK（OTLP 直传）支持 API Key：`CLS_API_KEY` 走请求头 `x-cls-apikey`，优先级 API Key > 云 API 长期密钥 > STS；同步接入页、鉴权矩阵、快速接入与 `examples/python/langfuse`（示例同时支持三种凭证）。
 - onesuite-pilot（主机与容器）支持 API Key：安装参数 `--cls-api-key` / `-ClsApiKey`、配置字段 `flushers.cls.apiKey`，优先级 API Key > SecretId/SecretKey > UIN；同步鉴权矩阵、快速接入、版本说明与 `llms.txt`。
 - `python/openai-agents`、`python/langchain` 示例改为 `CLS_API_KEY` 或 SecretId/SecretKey 二选一；AgentScope、框架 SDK 片段与 DSH 片段默认改用 API Key；补齐 Eino、OpenAI Agents、LangChain、DSH 英文页缺失的 API Key 说明。

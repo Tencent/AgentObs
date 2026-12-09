@@ -60,6 +60,7 @@ Install script args:
 Notes:
 
 - Environments with `wrapt` 2.x will be downgraded to 1.x; the agent is not yet compatible with `wrapt` 2.x.
+- PyPI currently has only a pre-release (0.1.0b5). A plain `pip install tencentcloud-agentobs-python-agent` installs it; `--pre` is not needed.
 - After install, `agentobs-instrument` appears in the venv `bin/` directory.
 - Upgrade with `pip install -U tencentcloud-agentobs-python-agent`, then restart the app.
 - Temporarily disable with `AGENTOBS_ENABLED=false`, no uninstall needed.
@@ -146,6 +147,7 @@ Tokens, latency, status, and IDs are still kept.
 | Startup prints `AgentObs: not started, CLS configuration incomplete` | Check `CLS_REGION`, `CLS_TRACE_TOPIC_ID`, and `CLS_API_KEY` or `CLS_SECRET_ID`/`CLS_SECRET_KEY` |
 | `Failed to export span batch code: 401` | Check API Key or long-term key validity and write permission on the target topic |
 | `Failed to export code: 400` and other 4xx | Check Trace topic ID, region; if a metric topic is configured, check its type |
+| `Failed to export span batch code: 404` | Topic ID does not exist or does not match `CLS_REGION`, or the credential is invalid; check topic ID and region first |
 | No Trace in console | Check whether app ID was used instead of topic ID, topic bound to app, region matches, credential write permission, network reachable, time range and app-name filter correct |
 | Framework plugin shows `skipped` | Check framework version or dependencies against the support range; see the same startup summary line |
 | Only model calls, no agent layer | Expected when calling model SDKs directly without an agent framework |
