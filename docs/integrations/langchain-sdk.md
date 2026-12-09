@@ -27,8 +27,7 @@ pip install 'tencentcloud-agentobs-sdk-langchain[deepagents]'
 ```bash
 export CLS_ENDPOINT=ap-guangzhou.cls.tencentcs.com
 export CLS_TOPIC_ID=<TopicId>
-export CLS_SECRET_ID=<SecretId>
-export CLS_SECRET_KEY=<SecretKey>
+export CLS_API_KEY=<ApiKey>          # 推荐；也可改用 CLS_SECRET_ID / CLS_SECRET_KEY
 export OPENAI_API_KEY=<OpenAiApiKey>
 ```
 
@@ -59,8 +58,9 @@ from tencentcloud_agentobs_sdk_langchain import setup, CLSConfig
 setup(CLSConfig(
     endpoint=os.environ["CLS_ENDPOINT"],
     topic_id=os.environ["CLS_TOPIC_ID"],
-    secret_id=os.environ["CLS_SECRET_ID"],
-    secret_key=os.environ["CLS_SECRET_KEY"],
+    api_key=os.environ.get("CLS_API_KEY"),      # 为空时回落到 SecretId/SecretKey
+    secret_id=os.environ.get("CLS_SECRET_ID"),
+    secret_key=os.environ.get("CLS_SECRET_KEY"),
     service_name="my-langchain-app",
     content_mode="truncate",
 ))
@@ -70,7 +70,8 @@ setup(CLSConfig(
 |---|---|---|---|
 | endpoint | `CLS_ENDPOINT` | 无 | 地域接入点域名，必填 |
 | topic_id | `CLS_TOPIC_ID` | 无 | Trace 主题 ID，必填 |
-| secret_id / secret_key | `CLS_SECRET_ID` / `CLS_SECRET_KEY` | 无 | 必填 |
+| api_key | `CLS_API_KEY` | 无 | 推荐；设置后忽略 secret_id / secret_key |
+| secret_id / secret_key | `CLS_SECRET_ID` / `CLS_SECRET_KEY` | 无 | api_key 为空时使用 |
 | service_name | `CLS_SERVICE_NAME` / `OTEL_SERVICE_NAME` | `langchain-app` | 服务名 |
 | content_mode | `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` | `full` | `full` / `truncate` / `off` |
 | batch_size | `CLS_BATCH_SIZE` | `32` | 每批 Span 数，1–1000 |

@@ -42,10 +42,12 @@ func requireEnv(name string) string {
 }
 
 func main() {
-	// 上报凭证与主题来自 TENCENTCLOUD_SECRET_ID / TENCENTCLOUD_SECRET_KEY /
-	// CLS_DEFAULT_REGION / CLS_TOPIC_ID；这里提前校验，给出明确提示。
-	requireEnv("TENCENTCLOUD_SECRET_ID")
-	requireEnv("TENCENTCLOUD_SECRET_KEY")
+	// 凭证二选一：CLS_API_KEY，或 TENCENTCLOUD_SECRET_ID + TENCENTCLOUD_SECRET_KEY。
+	// 地域与主题来自 CLS_DEFAULT_REGION / CLS_TOPIC_ID；这里提前校验，给出明确提示。
+	if os.Getenv("CLS_API_KEY") == "" {
+		requireEnv("TENCENTCLOUD_SECRET_ID")
+		requireEnv("TENCENTCLOUD_SECRET_KEY")
+	}
 	requireEnv("CLS_DEFAULT_REGION")
 	requireEnv("CLS_TOPIC_ID")
 

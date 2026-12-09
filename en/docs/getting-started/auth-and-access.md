@@ -4,7 +4,7 @@
 
 ## Key takeaways
 
-1. Default authentication for most methods is **SecretId/SecretKey**; the Python agent additionally supports **API Key** (recommended); Agent tools (onesuite-pilot) and DeepSeek Harness additionally support **anonymous upload (UIN)**; the Langfuse SDK additionally supports **STS temporary credentials**.
+1. **API Key (`CLS_API_KEY`) is the recommended credential**: the Python agent, every framework SDK, the DSH plugin and the Pi SDK all support it, and it takes precedence over SecretId/SecretKey. onesuite-pilot uses **SecretId/SecretKey** and can fall back to **anonymous upload (UIN)**; the Langfuse SDK supports **STS temporary credentials**.
 2. The minimum permission required to report is `cls:pushLog` on the target log topic; use a CAM sub-account key authorized only on that topic, not a root-account key.
 3. Anonymous upload requires the log topic to have "anonymous upload" enabled; once enabled, any client holding the UIN can write to the topic. Use only on trusted networks.
 4. Region/private-network variable names are not unified across methods; copying another SDK's variable names is the most common configuration error.
@@ -14,25 +14,29 @@
 | Integration target | SecretId/SecretKey | API Key | Anonymous upload (UIN) | STS temporary | Default |
 |---|---|---|---|---|---|
 | Agent tools (onesuite-pilot) | ✅ | ❌ | ✅ | ❌ | SecretId/SecretKey |
-| DeepSeek Harness | ✅ | ❌ | ✅ | ❌ | SecretId/SecretKey |
+| DeepSeek Harness | ✅ | ✅ | ✅ | ❌ | API Key |
 | Python agent | ✅ | ✅ | ❌ | ❌ | API Key |
-| AgentScope (Python/Java) | ✅ | ❌ | ❌ | ❌ | SecretId/SecretKey |
-| OpenAI Agents SDK | ✅ | ❌ | ❌ | ❌ | SecretId/SecretKey |
-| LangChain / LangGraph | ✅ | ❌ | ❌ | ❌ | SecretId/SecretKey |
-| Spring AI | ✅ | ❌ | ❌ | ❌ | SecretId/SecretKey |
-| Eino | ✅ | ❌ | ❌ | ❌ | SecretId/SecretKey |
+| AgentScope (Python/Java) | ✅ | ✅ | ❌ | ❌ | API Key |
+| OpenAI Agents SDK | ✅ | ✅ | ❌ | ❌ | API Key |
+| LangChain / LangGraph | ✅ | ✅ | ❌ | ❌ | API Key |
+| Spring AI | ✅ | ✅ | ❌ | ❌ | API Key |
+| Eino | ✅ | ✅ | ❌ | ❌ | API Key |
+| Pi SDK | ✅ | ✅ | ✅ | ❌ | API Key |
 | Langfuse SDK | ✅ | ❌ | ❌ | ✅ | SecretId/SecretKey |
 
 ## 2. Credential variable names
 
-| Method | SecretId | SecretKey | UIN | Token |
-|---|---|---|---|---|
-| onesuite-pilot install args | `--cls-secret-id` / `-ClsSecretId` | `--cls-secret-key` / `-ClsSecretKey` | `--cls-uin` / `-ClsUin` | none |
-| DSH plugin | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | `CLS_UIN` | none |
-| Python agent | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | none | none; API Key uses `CLS_API_KEY` |
-| AgentScope / OpenAI / LangChain / Spring AI | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | none | none |
-| Eino | `TENCENTCLOUD_SECRET_ID` | `TENCENTCLOUD_SECRET_KEY` | none | none |
-| Langfuse SDK | `TENCENTCLOUD_SECRET_ID` | `TENCENTCLOUD_SECRET_KEY` | none | `TENCENTCLOUD_TOKEN` |
+| Method | API Key | SecretId | SecretKey | UIN | Token |
+|---|---|---|---|---|---|
+| onesuite-pilot install args | none | `--cls-secret-id` / `-ClsSecretId` | `--cls-secret-key` / `-ClsSecretKey` | `--cls-uin` / `-ClsUin` | none |
+| DSH plugin | `CLS_API_KEY` | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | `CLS_UIN` | none |
+| Pi SDK | `CLS_API_KEY` | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | `CLS_UIN` | none |
+| Python agent | `CLS_API_KEY` | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | none | none |
+| AgentScope / OpenAI / LangChain / Spring AI | `CLS_API_KEY` | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | none | none |
+| Eino | `CLS_API_KEY` | `TENCENTCLOUD_SECRET_ID` | `TENCENTCLOUD_SECRET_KEY` | none | none |
+| Langfuse SDK | none | `TENCENTCLOUD_SECRET_ID` | `TENCENTCLOUD_SECRET_KEY` | none | `TENCENTCLOUD_TOKEN` |
+
+When `CLS_API_KEY` and SecretId/SecretKey are both present in a process, the SDK uses the API Key and ignores the key pair.
 
 ## 3. CAM permissions
 

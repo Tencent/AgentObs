@@ -8,7 +8,7 @@
 2. 通过 `NewHandler` 创建 Handler，再注册到 ADK、Graph / Chain / Workflow 或全局 callbacks。
 3. 使用 ADK 时，必须把事件迭代器消费完，Agent Span 才会结束。
 4. 进程退出前必须调用 `Shutdown`，为流式回调预留足够超时。
-5. 内置导出器使用 OTLP/HTTP（protobuf，gzip），鉴权为 HTTP Basic，并携带 `topic_id` 请求头。
+5. 内置导出器使用 OTLP/HTTP（protobuf，gzip），API Key 走 `x-cls-apikey` 请求头、SecretId/SecretKey 走 HTTP Basic，均携带 `topic_id` 请求头。
 
 ## 安装与导入
 
@@ -23,8 +23,9 @@ import agentobs "github.com/TencentCloud/tencentcloud-agentobs-sdk-eino-go"
 ## 配置环境变量
 
 ```bash
-export TENCENTCLOUD_SECRET_ID=<SecretId>
-export TENCENTCLOUD_SECRET_KEY=<SecretKey>
+export CLS_API_KEY=<ApiKey>            # 推荐；也可改用下面的 SecretId/SecretKey
+# export TENCENTCLOUD_SECRET_ID=<SecretId>
+# export TENCENTCLOUD_SECRET_KEY=<SecretKey>
 export CLS_DEFAULT_REGION=ap-guangzhou
 export CLS_TOPIC_ID=<TopicId>
 ```
@@ -33,7 +34,8 @@ export CLS_TOPIC_ID=<TopicId>
 |---|---|---|---|
 | Region | `CLS_DEFAULT_REGION` | 未设置 Endpoint 时必填 | 地域，例如 `ap-guangzhou` |
 | TopicID | `CLS_TOPIC_ID` | 是 | Trace 日志主题 ID，不填应用 ID |
-| SecretID / SecretKey | `TENCENTCLOUD_SECRET_ID` / `TENCENTCLOUD_SECRET_KEY` | 是 | HTTP Basic 鉴权 |
+| APIKey | `CLS_API_KEY` | 二选一 | 推荐，`x-cls-apikey` 鉴权；优先级高于 SecretID/SecretKey |
+| SecretID / SecretKey | `TENCENTCLOUD_SECRET_ID` / `TENCENTCLOUD_SECRET_KEY` | 二选一 | HTTP Basic 鉴权 |
 | Endpoint | 无 | 否 | 自定义上报地址，未带路径时补 `/v1/traces` |
 | Intranet | 无 | 否 | 设为 `true` 使用内网域名 |
 | CrossRegion | 无 | 否 | 跨地域上报时填写目标地域 |

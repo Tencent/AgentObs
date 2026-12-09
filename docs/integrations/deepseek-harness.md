@@ -48,13 +48,14 @@ pnpm install
 
 ### 2.1 环境变量
 
-SecretId/SecretKey：
+API Key（推荐）或 SecretId/SecretKey：
 
 ```bash
 export CLS_ENDPOINT='ap-guangzhou.cls.tencentcs.com'
 export CLS_TOPIC_ID='<TopicId>'
-export CLS_SECRET_ID='<SecretId>'
-export CLS_SECRET_KEY='<SecretKey>'
+export CLS_API_KEY='<ApiKey>'
+# export CLS_SECRET_ID='<SecretId>'
+# export CLS_SECRET_KEY='<SecretKey>'
 export CLS_SERVICE_NAME='deepseek-harness'   # 可选
 ```
 
@@ -101,7 +102,8 @@ export CLS_UIN='<UIN>'
 |---|---|---|---|
 | `endpoint` | `CLS_ENDPOINT` | — | 外网 `{region}.cls.tencentcs.com`，内网 `{region}.cls.tencentyun.com` |
 | `topicId` | `CLS_TOPIC_ID` | — | Trace 日志主题 ID |
-| `secretId` / `secretKey` | `CLS_SECRET_ID` / `CLS_SECRET_KEY` | — | 强鉴权，两项必须同时存在 |
+| `apiKey` | `CLS_API_KEY` | — | 推荐；设置后忽略 SecretId/SecretKey |
+| `secretId` / `secretKey` | `CLS_SECRET_ID` / `CLS_SECRET_KEY` | — | 没有 API Key 时使用，两项必须同时存在 |
 | `uin` | `CLS_UIN` | — | 弱鉴权，纯数字，与强鉴权二选一 |
 | `serviceName` | `CLS_SERVICE_NAME` | `deepseek-harness` | 写入 `service.name` |
 | `captureContent` | `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` | `true` | 关闭后仅保留结构、耗时、token |

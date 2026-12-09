@@ -15,7 +15,7 @@
 <dependency>
     <groupId>com.tencentcloudapi.observability</groupId>
     <artifactId>tencentcloud-agentobs-sdk-springai-java</artifactId>
-    <version>1.0.1</version>
+    <version>1.0.2</version>
 </dependency>
 ```
 
@@ -24,8 +24,7 @@
 ```bash
 export CLS_ENDPOINT=ap-guangzhou.cls.tencentcs.com
 export CLS_TOPIC_ID=<TopicId>
-export CLS_SECRET_ID=<SecretId>
-export CLS_SECRET_KEY=<SecretKey>
+export CLS_API_KEY=<ApiKey>          # 推荐；也可改用 CLS_SECRET_ID / CLS_SECRET_KEY
 ```
 
 也可写入 `./.env` 或 `~/.agentobs-springai/config.env`：
@@ -33,8 +32,7 @@ export CLS_SECRET_KEY=<SecretKey>
 ```bash
 CLS_ENDPOINT=ap-guangzhou.cls.tencentcs.com
 CLS_TOPIC_ID=<TopicId>
-CLS_SECRET_ID=<SecretId>
-CLS_SECRET_KEY=<SecretKey>
+CLS_API_KEY=<ApiKey>
 ```
 
 ## 初始化

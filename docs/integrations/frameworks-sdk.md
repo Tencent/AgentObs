@@ -12,14 +12,16 @@
 
 ## 1. 总览
 
-| SDK | 适用框架 | 安装 | 凭证变量 | 地域变量 |
-|---|---|---|---|---|
-| AgentScope Python | AgentScope v1/v2 | `pip install tencentcloud-agentobs-sdk-agentscope` | `CLS_SECRET_ID/KEY` | `CLS_ENDPOINT` |
-| AgentScope Java | AgentScope Java 2.x | Maven/Gradle | `CLS_SECRET_ID/KEY` | `CLS_ENDPOINT` |
-| OpenAI Agents SDK | OpenAI Agents SDK（Python） | `pip install tencentcloud-agentobs-sdk-openai-agent` | `CLS_SECRET_ID/KEY` | `CLS_ENDPOINT` |
-| LangChain / LangGraph | LangChain、LangGraph、Deep Agents | `pip install tencentcloud-agentobs-sdk-langchain` | `CLS_SECRET_ID/KEY` | `CLS_ENDPOINT` |
-| Spring AI | Spring AI 1.0.x/2.0.x | Maven/Gradle | `CLS_SECRET_ID/KEY` | `CLS_ENDPOINT` |
-| Eino | CloudWeGo Eino v0.9.x（Go） | `go get` + Handler | `TENCENTCLOUD_SECRET_ID/KEY` | `CLS_DEFAULT_REGION` |
+| SDK | 适用框架 | 当前版本 | 安装 | 凭证变量 | 地域变量 |
+|---|---|---|---|---|---|
+| AgentScope Python | AgentScope v1/v2 | 0.1.6 | `pip install tencentcloud-agentobs-sdk-agentscope` | `CLS_API_KEY` 或 `CLS_SECRET_ID/KEY` | `CLS_ENDPOINT` |
+| AgentScope Java | AgentScope Java 2.x | 0.0.6 | Maven/Gradle | `CLS_API_KEY` 或 `CLS_SECRET_ID/KEY` | `CLS_ENDPOINT` |
+| OpenAI Agents SDK | OpenAI Agents SDK（Python） | 0.0.3 | `pip install tencentcloud-agentobs-sdk-openai-agent` | `CLS_API_KEY` 或 `CLS_SECRET_ID/KEY` | `CLS_ENDPOINT` |
+| LangChain / LangGraph | LangChain、LangGraph、Deep Agents | 0.0.4 | `pip install tencentcloud-agentobs-sdk-langchain` | `CLS_API_KEY` 或 `CLS_SECRET_ID/KEY` | `CLS_ENDPOINT` |
+| Spring AI | Spring AI 1.0.x/2.0.x | 1.0.2 | Maven/Gradle | `CLS_API_KEY` 或 `CLS_SECRET_ID/KEY` | `CLS_ENDPOINT` |
+| Eino | CloudWeGo Eino v0.9.x（Go） | v0.1.1 | `go get` + Handler | `CLS_API_KEY` 或 `TENCENTCLOUD_SECRET_ID/KEY` | `CLS_DEFAULT_REGION` |
+
+设置 `CLS_API_KEY` 后，所有 SDK 都忽略 SecretId/SecretKey。
 
 ## 2. LangChain / LangGraph
 

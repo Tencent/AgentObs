@@ -48,13 +48,14 @@ pnpm install
 
 ### 2.1 Environment variables
 
-SecretId/SecretKey:
+API Key (recommended) or SecretId/SecretKey:
 
 ```bash
 export CLS_ENDPOINT='ap-guangzhou.cls.tencentcs.com'
 export CLS_TOPIC_ID='<TopicId>'
-export CLS_SECRET_ID='<SecretId>'
-export CLS_SECRET_KEY='<SecretKey>'
+export CLS_API_KEY='<ApiKey>'
+# export CLS_SECRET_ID='<SecretId>'
+# export CLS_SECRET_KEY='<SecretKey>'
 export CLS_SERVICE_NAME='deepseek-harness'   # optional
 ```
 

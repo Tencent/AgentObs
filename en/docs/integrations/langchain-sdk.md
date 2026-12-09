@@ -27,8 +27,7 @@ pip install 'tencentcloud-agentobs-sdk-langchain[deepagents]'
 ```bash
 export CLS_ENDPOINT=ap-guangzhou.cls.tencentcs.com
 export CLS_TOPIC_ID=<TopicId>
-export CLS_SECRET_ID=<SecretId>
-export CLS_SECRET_KEY=<SecretKey>
+export CLS_API_KEY=<ApiKey>          # recommended; or CLS_SECRET_ID / CLS_SECRET_KEY
 export OPENAI_API_KEY=<OpenAiApiKey>
 ```
 

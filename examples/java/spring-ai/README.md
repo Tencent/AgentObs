@@ -6,15 +6,14 @@
 
 ## 依赖
 
-`pom.xml` 中已声明 Spring AI、OpenAI 模型与 Agent 可观测 SDK 依赖，SDK 坐标为 `com.tencentcloudapi.observability:tencentcloud-agentobs-sdk-springai-java:1.0.1`（Maven Central）。
+`pom.xml` 中已声明 Spring AI、OpenAI 模型与 Agent 可观测 SDK 依赖，SDK 坐标为 `com.tencentcloudapi.observability:tencentcloud-agentobs-sdk-springai-java:1.0.2`（Maven Central）。
 
 ## 配置
 
 ```bash
 export CLS_ENDPOINT=ap-guangzhou.cls.tencentcs.com
 export CLS_TOPIC_ID=<TopicId>
-export CLS_SECRET_ID=<SecretId>
-export CLS_SECRET_KEY=<SecretKey>
+export CLS_API_KEY=<ApiKey>          # 推荐；也可改用 CLS_SECRET_ID / CLS_SECRET_KEY
 
 # 模型配置（OpenAI 兼容接口）
 export SPRING_AI_OPENAI_API_KEY=<ModelApiKey>

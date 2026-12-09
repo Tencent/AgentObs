@@ -18,8 +18,7 @@ pip install tencentcloud-agentobs-sdk-openai-agent
 ```bash
 export CLS_ENDPOINT=ap-guangzhou.cls.tencentcs.com
 export CLS_TOPIC_ID=<TopicId>
-export CLS_SECRET_ID=<SecretId>
-export CLS_SECRET_KEY=<SecretKey>
+export CLS_API_KEY=<ApiKey>          # 推荐；也可改用 CLS_SECRET_ID / CLS_SECRET_KEY
 export OPENAI_API_KEY=<OpenAiApiKey>
 ```
 
@@ -27,7 +26,8 @@ export OPENAI_API_KEY=<OpenAiApiKey>
 |---|---|---|
 | `CLS_ENDPOINT` | 是 | 地域接入点域名，与 Trace 主题同地域，不含协议前缀和路径 |
 | `CLS_TOPIC_ID` | 是 | Trace 日志主题 ID，不填应用 ID |
-| `CLS_SECRET_ID` / `CLS_SECRET_KEY` | 是 | 具备目标主题写入权限的最小权限凭证 |
+| `CLS_API_KEY` | 二选一 | 推荐凭证，设置后忽略 `CLS_SECRET_ID` / `CLS_SECRET_KEY` |
+| `CLS_SECRET_ID` / `CLS_SECRET_KEY` | 二选一 | 没有 API Key 时使用 |
 | `OPENAI_API_KEY` | 是 | OpenAI 模型服务 API Key |
 
 ## 初始化采集
@@ -40,8 +40,9 @@ setup(
     CLSConfig(
         endpoint=os.environ["CLS_ENDPOINT"],
         topic_id=os.environ["CLS_TOPIC_ID"],
-        secret_id=os.environ["CLS_SECRET_ID"],
-        secret_key=os.environ["CLS_SECRET_KEY"],
+        api_key=os.environ.get("CLS_API_KEY"),      # 为空时回落到 SecretId/SecretKey
+        secret_id=os.environ.get("CLS_SECRET_ID"),
+        secret_key=os.environ.get("CLS_SECRET_KEY"),
     )
 )
 ```

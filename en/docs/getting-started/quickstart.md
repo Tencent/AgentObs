@@ -5,7 +5,7 @@
 ## Key takeaways
 
 1. Integration methods fall into five groups by target: local coding agents use **onesuite-pilot**; DeepSeek Harness uses the **DSH plugin**; Python frameworks and model SDKs prefer the **Python agent**, others use **framework SDKs**; apps already instrumented with Langfuse use **Langfuse SDK + OTLP direct export**; cloud products use **cloud-product-side delivery**.
-2. All integrations require creating an "Application" first to obtain the Trace log topic; the minimum reporting permission is `cls:pushLog` on the target topic.
+2. All integrations require creating an "Application" first to obtain the Trace log topic; the minimum reporting permission is `cls:pushLog` on the target topic. Prefer an **API Key** (`CLS_API_KEY`): the Python agent and all six framework SDKs support it and it outranks SecretId/SecretKey; the local agent collector (onesuite-pilot) still uses SecretId/SecretKey.
 3. Integration is complete not when "installation succeeds", but when **a structurally complete Trace appears in the console**.
 4. Short-lived processes must call `shutdown()` / `flush()` before exit, or the final batch is lost.
 
@@ -26,16 +26,17 @@ Check in order; stop at the first match:
 
 | Method | Target | Install | Credentials | Anonymous | STS | Region/private variable |
 |---|---|---|---|---|---|---|
-| onesuite-pilot | Local coding agents | `installer.sh` / `installer.ps1` | SecretId/SecretKey | ✅ `--cls-uin` | ❌ | `--cls-endpoint` |
+| onesuite-pilot | Local coding agents | `installer.sh` / `installer.ps1` (v1.2.12) | SecretId/SecretKey | ✅ `--cls-uin` | ❌ | `--cls-endpoint` |
 | onesuite-pilot (container) | Coding agents in TKE | console-generated container config | SecretId/SecretKey | ❌ | ❌ | `--cls-endpoint` |
-| DSH plugin | DeepSeek Harness CLI | `dsh plugin add tencentcloud-agentobs-sdk-dsh` | SecretId/SecretKey | ✅ `CLS_UIN` | ❌ | `CLS_ENDPOINT` |
+| DSH plugin | DeepSeek Harness CLI | `dsh plugin add tencentcloud-agentobs-sdk-dsh` (0.1.1) | API Key or SecretId/SecretKey | ✅ `CLS_UIN` | ❌ | `CLS_ENDPOINT` |
 | Python agent | Python frameworks & model SDKs | `pip install tencentcloud-agentobs-python-agent` | API Key or SecretId/SecretKey | ❌ | ❌ | `CLS_REGION` / `CLS_NETWORK` |
-| AgentScope Python | AgentScope v1/v2 | `pip install tencentcloud-agentobs-sdk-agentscope` | SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
-| AgentScope Java | AgentScope Java 2.x | Maven/Gradle | SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
-| OpenAI Agents SDK | OpenAI Agents SDK (Python) | `pip install tencentcloud-agentobs-sdk-openai-agent` | SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
-| LangChain / LangGraph | LangChain, LangGraph | `pip install tencentcloud-agentobs-sdk-langchain` | SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
-| Spring AI | Spring AI 1.0.x/2.0.x | Maven/Gradle | SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
-| Eino | CloudWeGo Eino v0.9.x (Go) | `go get` + Handler | SecretId/SecretKey (`TENCENTCLOUD_SECRET_ID/KEY`) | ❌ | ❌ | `CLS_DEFAULT_REGION` |
+| AgentScope Python | AgentScope v1/v2 | `pip install tencentcloud-agentobs-sdk-agentscope` (0.1.6) | API Key or SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
+| AgentScope Java | AgentScope Java 2.x | Maven/Gradle (0.0.6) | API Key or SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
+| OpenAI Agents SDK | OpenAI Agents SDK (Python) | `pip install tencentcloud-agentobs-sdk-openai-agent` (0.0.3) | API Key or SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
+| LangChain / LangGraph | LangChain, LangGraph | `pip install tencentcloud-agentobs-sdk-langchain` (0.0.4) | API Key or SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
+| Spring AI | Spring AI 1.0.x/2.0.x | Maven/Gradle (1.0.2) | API Key or SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
+| Eino | CloudWeGo Eino v0.9.x (Go) | `go get` + Handler (v0.1.1) | API Key or SecretId/SecretKey | ❌ | ❌ | `CLS_DEFAULT_REGION` |
+| Pi SDK | Pi Coding Agent plugin (Node.js) | `npm install tencentcloud-agentobs-sdk-pi` (0.1.1) | API Key or SecretId/SecretKey | ✅ `CLS_UIN` | ❌ | `CLS_ENDPOINT` |
 | trpc-agent-go | trpc-agent-go (Go) | `go get` + Exporter | SecretId/SecretKey (`TENCENTCLOUD_SECRET_ID/KEY`) | ❌ | ❌ | `CLS_REGION` |
 | Langfuse SDK | Apps instrumented with Langfuse | OTel OTLP/HTTP exporter | SecretId/SecretKey or STS | ❌ | ✅ | `CLS_DEFAULT_REGION` in URL |
 | Cloud product delivery | AI gateway / ClawPro / model routing CMR / TokenHub | enable in cloud console | cloud-side authorization | — | — | cloud console config |
@@ -88,8 +89,7 @@ pip install tencentcloud-agentobs-sdk-langchain
 
 ```python
 import os
-os.environ["CLS_SECRET_ID"] = "<SecretId>"
-os.environ["CLS_SECRET_KEY"] = "<SecretKey>"
+os.environ["CLS_API_KEY"] = "<ApiKey>"          # recommended; overrides SecretId/SecretKey
 os.environ["CLS_ENDPOINT"] = "ap-guangzhou.cls.tencentcs.com"
 os.environ["CLS_TOPIC_ID"] = "<TopicId>"
 
@@ -97,6 +97,8 @@ from tencentcloud_agentobs_sdk_langchain import setup
 setup()
 # continue using LangChain / LangGraph as usual
 ```
+
+Without an API Key, use `CLS_SECRET_ID` / `CLS_SECRET_KEY` instead; when both are set, the API Key wins.
 
 See [`docs/integrations/frameworks-sdk.md`](../integrations/frameworks-sdk.md).
 
@@ -145,8 +147,7 @@ dsh plugin --profile web add tencentcloud-agentobs-sdk-dsh
 ```bash
 export CLS_ENDPOINT='ap-guangzhou.cls.tencentcs.com'
 export CLS_TOPIC_ID='<TopicId>'
-export CLS_SECRET_ID='<SecretId>'
-export CLS_SECRET_KEY='<SecretKey>'
+export CLS_API_KEY='<ApiKey>'
 ```
 
 Restart DSH after installation and confirm the log shows `[cls-dsh] loaded`. See [`docs/integrations/deepseek-harness.md`](../integrations/deepseek-harness.md).
@@ -176,11 +177,92 @@ python scripts/validate-trace.py trace-export.json
 
 `PASS` means the Trace structure is complete; `ERROR` points to the exact `spanID` and field. See [`examples/traces/full-trace.json`](../../../examples/traces/full-trace.json) for a full chain.
 
-## 9. Credentials and permissions
+## 9. API Key integration
+
+An API Key is the recommended long-lived credential: create it on the application's onboarding page, it can only write to the specified topic, and revoking it does not affect other resources. The methods below read `CLS_API_KEY` and prefer it over SecretId/SecretKey.
+
+| Method | Current version | Auth variable | Topic / region variable |
+|---|---|---|---|
+| Python agent | `tencentcloud-agentobs-python-agent` 0.1.0b5 | `CLS_API_KEY` | `CLS_TRACE_TOPIC_ID` / `CLS_REGION` |
+| LangChain / LangGraph | `tencentcloud-agentobs-sdk-langchain` 0.0.4 | `CLS_API_KEY` | `CLS_TOPIC_ID` / `CLS_ENDPOINT` |
+| OpenAI Agents SDK | `tencentcloud-agentobs-sdk-openai-agent` 0.0.3 | `CLS_API_KEY` | `CLS_TOPIC_ID` / `CLS_ENDPOINT` |
+| AgentScope Python | `tencentcloud-agentobs-sdk-agentscope` 0.1.6 | `CLS_API_KEY` | `CLS_TOPIC_ID` / `CLS_ENDPOINT` |
+| AgentScope Java | `tencentcloud-agentobs-sdk-agentscope-java` 0.0.6 | `CLS_API_KEY` | `CLS_TOPIC_ID` / `CLS_ENDPOINT` |
+| Spring AI | `tencentcloud-agentobs-sdk-springai-java` 1.0.2 | `CLS_API_KEY` | `CLS_TOPIC_ID` / `CLS_ENDPOINT` |
+| Eino | `tencentcloud-agentobs-sdk-eino-go` v0.1.1 | `CLS_API_KEY` | `CLS_TOPIC_ID` / `CLS_DEFAULT_REGION` |
+| DSH plugin | `tencentcloud-agentobs-sdk-dsh` 0.1.1 | `CLS_API_KEY` | `CLS_TOPIC_ID` / `CLS_ENDPOINT` |
+| Pi SDK | `tencentcloud-agentobs-sdk-pi` 0.1.1 | `CLS_API_KEY` | `CLS_TOPIC_ID` / `CLS_ENDPOINT` |
+
+> onesuite-pilot (the local coding-agent collector) still uses SecretId/SecretKey or UIN anonymous upload, and does not read `CLS_API_KEY`.
+
+### 9.1 Python agent
+
+```bash
+export CLS_REGION=ap-guangzhou
+export CLS_API_KEY='<ApiKey>'
+export CLS_TRACE_TOPIC_ID='<TopicId>'
+agentobs-instrument python app.py
+```
+
+### 9.2 Python framework SDKs
+
+All three Python SDKs share the same variable names; swap the package and the setup import:
+
+```python
+import os
+os.environ["CLS_API_KEY"] = "<ApiKey>"
+os.environ["CLS_ENDPOINT"] = "ap-guangzhou.cls.tencentcs.com"
+os.environ["CLS_TOPIC_ID"] = "<TopicId>"
+
+# LangChain / LangGraph
+from tencentcloud_agentobs_sdk_langchain import setup
+# OpenAI Agents SDK
+# from tencentcloud_agentobs_sdk_openai_agent import setup
+# AgentScope
+# from tencentcloud_agentobs_sdk_agentscope import setup
+
+setup()
+```
+
+To pass values explicitly, build `CLSConfig(api_key="<ApiKey>", endpoint=..., topic_id=...)`.
+
+### 9.3 Java SDKs
+
+Both Spring AI and AgentScope Java read `CLS_API_KEY` from the environment; set it before the app starts:
+
+```bash
+export CLS_API_KEY='<ApiKey>'
+export CLS_ENDPOINT='ap-guangzhou.cls.tencentcs.com'
+export CLS_TOPIC_ID='<TopicId>'
+```
+
+When `CLS_API_KEY` is present, `CLS_SECRET_ID` / `CLS_SECRET_KEY` are ignored. Full dependency and initialization code: [`docs/integrations/spring-ai-sdk.md`](../integrations/spring-ai-sdk.md) and [`docs/integrations/agentscope-sdk.md`](../integrations/agentscope-sdk.md).
+
+### 9.4 Go (Eino)
+
+```bash
+export CLS_API_KEY='<ApiKey>'
+export CLS_DEFAULT_REGION='ap-guangzhou'
+export CLS_TOPIC_ID='<TopicId>'
+```
+
+You can also set `agentobs.Config{APIKey: "..."}` explicitly; precedence is `Config.APIKey` > `Config.SecretID/SecretKey` > `CLS_API_KEY` > `TENCENTCLOUD_SECRET_ID/KEY`.
+
+### 9.5 Node.js (DSH plugin / Pi SDK)
+
+```bash
+export CLS_API_KEY='<ApiKey>'
+export CLS_ENDPOINT='ap-guangzhou.cls.tencentcs.com'
+export CLS_TOPIC_ID='<TopicId>'
+```
+
+Pi can still use `CLS_UIN` anonymous upload (the topic must enable anonymous upload), but the API Key is recommended. Do not enable DSH and Pi at the same time, or Traces will be duplicated.
+
+## 10. Credentials and permissions
 
 All methods need only `cls:pushLog` to write to the log topic; use a CAM sub-account key authorized only on the target topic. See [`docs/getting-started/auth-and-access.md`](auth-and-access.md).
 
-## 10. Cloud product integration
+## 11. Cloud product integration
 
 AI gateway, ClawPro, model routing CMR, and TokenHub enable delivery or observability in their own consoles, with no SDK or code changes:
 

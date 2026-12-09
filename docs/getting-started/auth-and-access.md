@@ -4,7 +4,7 @@
 
 ## 核心结论
 
-1. 各接入方式默认鉴权为 **SecretId/SecretKey**；Python 探针额外支持 **API Key**（推荐）；Agent 工具（onesuite-pilot）与 DeepSeek Harness 额外支持**匿名写入（UIN）**；Langfuse SDK 额外支持 **STS 临时密钥**。
+1. **API Key（`CLS_API_KEY`）是推荐凭证**：Python 探针、全部框架 SDK、DSH 插件与 Pi SDK 都支持，且优先级高于 SecretId/SecretKey。onesuite-pilot 使用 **SecretId/SecretKey**，并可改用**匿名写入（UIN）**；Langfuse SDK 支持 **STS 临时密钥**。
 2. 上报所需最小权限为目标日志主题的 `cls:pushLog`；建议使用只授权该主题的 CAM 子账号密钥，不用主账号密钥。
 3. 匿名写入依赖日志主题开启「匿名上传」，开启后任何持有 UIN 的客户端都能写入该主题，只在可信网络使用。
 4. 各接入方式的地域/内网变量名不统一，照抄其他 SDK 的变量名是最常见的配置错误。
@@ -14,25 +14,29 @@
 | 接入对象 | SecretId/SecretKey | API Key | 匿名写入（UIN） | STS 临时密钥 | 默认 |
 |---|---|---|---|---|---|
 | Agent 工具（onesuite-pilot） | ✅ | ❌ | ✅ | ❌ | SecretId/SecretKey |
-| DeepSeek Harness | ✅ | ❌ | ✅ | ❌ | SecretId/SecretKey |
+| DeepSeek Harness | ✅ | ✅ | ✅ | ❌ | API Key |
 | Python 探针 | ✅ | ✅ | ❌ | ❌ | API Key |
-| AgentScope（Python/Java） | ✅ | ❌ | ❌ | ❌ | SecretId/SecretKey |
-| OpenAI Agents SDK | ✅ | ❌ | ❌ | ❌ | SecretId/SecretKey |
-| LangChain / LangGraph | ✅ | ❌ | ❌ | ❌ | SecretId/SecretKey |
-| Spring AI | ✅ | ❌ | ❌ | ❌ | SecretId/SecretKey |
-| Eino | ✅ | ❌ | ❌ | ❌ | SecretId/SecretKey |
+| AgentScope（Python/Java） | ✅ | ✅ | ❌ | ❌ | API Key |
+| OpenAI Agents SDK | ✅ | ✅ | ❌ | ❌ | API Key |
+| LangChain / LangGraph | ✅ | ✅ | ❌ | ❌ | API Key |
+| Spring AI | ✅ | ✅ | ❌ | ❌ | API Key |
+| Eino | ✅ | ✅ | ❌ | ❌ | API Key |
+| Pi SDK | ✅ | ✅ | ✅ | ❌ | API Key |
 | Langfuse SDK | ✅ | ❌ | ❌ | ✅ | SecretId/SecretKey |
 
 ## 2. 凭证变量名对照
 
-| 接入方式 | SecretId | SecretKey | UIN | Token |
-|---|---|---|---|---|
-| onesuite-pilot 安装参数 | `--cls-secret-id` / `-ClsSecretId` | `--cls-secret-key` / `-ClsSecretKey` | `--cls-uin` / `-ClsUin` | 无 |
-| DSH 插件 | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | `CLS_UIN` | 无 |
-| Python 探针 | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | 无 | 无；API Key 用 `CLS_API_KEY` |
-| AgentScope / OpenAI / LangChain / Spring AI | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | 无 | 无 |
-| Eino | `TENCENTCLOUD_SECRET_ID` | `TENCENTCLOUD_SECRET_KEY` | 无 | 无 |
-| Langfuse SDK | `TENCENTCLOUD_SECRET_ID` | `TENCENTCLOUD_SECRET_KEY` | 无 | `TENCENTCLOUD_TOKEN` |
+| 接入方式 | API Key | SecretId | SecretKey | UIN | Token |
+|---|---|---|---|---|---|
+| onesuite-pilot 安装参数 | 无 | `--cls-secret-id` / `-ClsSecretId` | `--cls-secret-key` / `-ClsSecretKey` | `--cls-uin` / `-ClsUin` | 无 |
+| DSH 插件 | `CLS_API_KEY` | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | `CLS_UIN` | 无 |
+| Pi SDK | `CLS_API_KEY` | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | `CLS_UIN` | 无 |
+| Python 探针 | `CLS_API_KEY` | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | 无 | 无 |
+| AgentScope / OpenAI / LangChain / Spring AI | `CLS_API_KEY` | `CLS_SECRET_ID` | `CLS_SECRET_KEY` | 无 | 无 |
+| Eino | `CLS_API_KEY` | `TENCENTCLOUD_SECRET_ID` | `TENCENTCLOUD_SECRET_KEY` | 无 | 无 |
+| Langfuse SDK | 无 | `TENCENTCLOUD_SECRET_ID` | `TENCENTCLOUD_SECRET_KEY` | 无 | `TENCENTCLOUD_TOKEN` |
+
+同一个进程里同时存在 `CLS_API_KEY` 与 SecretId/SecretKey 时，SDK 使用 API Key，不再读取密钥。
 
 ## 3. CAM 权限
 

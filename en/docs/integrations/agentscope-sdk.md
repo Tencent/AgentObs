@@ -35,8 +35,7 @@ reply = asyncio.run(agent.reply(
 ```bash
 export CLS_ENDPOINT=ap-guangzhou.cls.tencentcs.com
 export CLS_TOPIC_ID=<TopicId>
-export CLS_SECRET_ID=<SecretId>
-export CLS_SECRET_KEY=<SecretKey>
+export CLS_API_KEY=<ApiKey>          # recommended; or CLS_SECRET_ID / CLS_SECRET_KEY
 ```
 
 ```bash
@@ -49,7 +48,7 @@ python -m tencentcloud_agentobs_sdk_agentscope.cls_config verify
 <dependency>
     <groupId>com.tencentcloudapi.observability</groupId>
     <artifactId>tencentcloud-agentobs-sdk-agentscope-java</artifactId>
-    <version>0.0.4</version>
+    <version>0.0.6</version>
 </dependency>
 ```
 

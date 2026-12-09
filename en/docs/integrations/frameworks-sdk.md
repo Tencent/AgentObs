@@ -12,14 +12,16 @@
 
 ## 1. Overview
 
-| SDK | Framework | Install | Credential vars | Region var |
-|---|---|---|---|---|
-| AgentScope Python | AgentScope v1/v2 | `pip install tencentcloud-agentobs-sdk-agentscope` | `CLS_SECRET_ID/KEY` | `CLS_ENDPOINT` |
-| AgentScope Java | AgentScope Java 2.x | Maven/Gradle | `CLS_SECRET_ID/KEY` | `CLS_ENDPOINT` |
-| OpenAI Agents SDK | OpenAI Agents SDK (Python) | `pip install tencentcloud-agentobs-sdk-openai-agent` | `CLS_SECRET_ID/KEY` | `CLS_ENDPOINT` |
-| LangChain / LangGraph | LangChain, LangGraph, Deep Agents | `pip install tencentcloud-agentobs-sdk-langchain` | `CLS_SECRET_ID/KEY` | `CLS_ENDPOINT` |
-| Spring AI | Spring AI 1.0.x/2.0.x | Maven/Gradle | `CLS_SECRET_ID/KEY` | `CLS_ENDPOINT` |
-| Eino | CloudWeGo Eino v0.9.x (Go) | `go get` + Handler | `TENCENTCLOUD_SECRET_ID/KEY` | `CLS_DEFAULT_REGION` |
+| SDK | Framework | Version | Install | Credential vars | Region var |
+|---|---|---|---|---|---|
+| AgentScope Python | AgentScope v1/v2 | 0.1.6 | `pip install tencentcloud-agentobs-sdk-agentscope` | `CLS_API_KEY` or `CLS_SECRET_ID/KEY` | `CLS_ENDPOINT` |
+| AgentScope Java | AgentScope Java 2.x | 0.0.6 | Maven/Gradle | `CLS_API_KEY` or `CLS_SECRET_ID/KEY` | `CLS_ENDPOINT` |
+| OpenAI Agents SDK | OpenAI Agents SDK (Python) | 0.0.3 | `pip install tencentcloud-agentobs-sdk-openai-agent` | `CLS_API_KEY` or `CLS_SECRET_ID/KEY` | `CLS_ENDPOINT` |
+| LangChain / LangGraph | LangChain, LangGraph, Deep Agents | 0.0.4 | `pip install tencentcloud-agentobs-sdk-langchain` | `CLS_API_KEY` or `CLS_SECRET_ID/KEY` | `CLS_ENDPOINT` |
+| Spring AI | Spring AI 1.0.x/2.0.x | 1.0.2 | Maven/Gradle | `CLS_API_KEY` or `CLS_SECRET_ID/KEY` | `CLS_ENDPOINT` |
+| Eino | CloudWeGo Eino v0.9.x (Go) | v0.1.1 | `go get` + Handler | `CLS_API_KEY` or `TENCENTCLOUD_SECRET_ID/KEY` | `CLS_DEFAULT_REGION` |
+
+When `CLS_API_KEY` is set, every SDK ignores SecretId/SecretKey.
 
 ## 2. LangChain / LangGraph
 

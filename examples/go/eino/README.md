@@ -8,7 +8,7 @@
 
 - Go 1.23+
 - 已在腾讯云控制台创建 Agent 应用，取得 Trace 日志主题 ID
-- 具备目标主题 `cls:pushLog` 权限的 CAM 子账号密钥
+- 具备目标主题 `cls:pushLog` 权限的 API Key 或 CAM 子账号密钥
 
 ## 运行
 
@@ -16,8 +16,10 @@
 cd examples/go/eino
 go mod download
 
-export TENCENTCLOUD_SECRET_ID='<SecretId>'
-export TENCENTCLOUD_SECRET_KEY='<SecretKey>'
+# 凭证二选一：API Key（推荐）或 SecretId/SecretKey
+export CLS_API_KEY='<ApiKey>'
+# export TENCENTCLOUD_SECRET_ID='<SecretId>'
+# export TENCENTCLOUD_SECRET_KEY='<SecretKey>'
 export CLS_DEFAULT_REGION='ap-guangzhou'
 export CLS_TOPIC_ID='<TopicId>'
 export SERVICE_NAME='eino-adk-demo'

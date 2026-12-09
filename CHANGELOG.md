@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+- 快速接入新增「API Key 接入」：覆盖 Python 探针、LangChain、OpenAI Agents、AgentScope（Python/Java）、Spring AI、Eino、DSH、Pi，并补齐版本号。
+- 鉴权矩阵与凭证变量表改为「API Key 优先」，说明与 SecretId/SecretKey 的优先级关系。
+- 更新 SDK 版本：AgentScope Java 0.0.6、Spring AI 1.0.2、onesuite-pilot v1.2.12。
+- Eino 示例支持 `CLS_API_KEY`；`java/spring-ai` 示例升级到 SDK 1.0.2。
 - 新增 `scripts/validate-trace.py`：校验导出 Trace 的父子关系、时间包含与 Span 类型必填属性。
 - 新增 `docs/overview/limits-and-quotas.md`（使用限制与配额，中英）：接口频率、分页边界、客户端体积默认值，并单列「待核实」项避免编造数值。
 - 新增 `queries/`：14 个可直接执行的 SQL 模板，按「问题 → 文件」索引，正文改为链接到该目录。
