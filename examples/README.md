@@ -13,7 +13,6 @@
 `状态` 一列决定 AI 能否直接把代码当模板复制：
 
 - **可运行**：依赖齐全，填凭证即可跑出数据。
-- **需内部制品库**：代码完整，但依赖不在公网仓库，需替换仓库地址后才能构建。
 - **骨架**：只演示初始化与埋点位置，业务构造需按实际框架版本补全。
 - **片段**：需粘贴进已有工程，不能单独编译。
 
@@ -28,7 +27,7 @@
 | `python/agentscope` | 骨架 | AgentScope Python SDK 接入位置 | 补全 Agent 构造后才有数据 |
 | `go/eino` | 可运行 | Eino SDK（ADK Agent），内置桩模型，离线可跑 | entry + agent + step + chat |
 | `go/trpc-agent-go` | 片段 | trpc-agent-go OTLP/HTTP 直传辅助代码 | 粘贴进工程后才有数据 |
-| `java/spring-ai` | 需内部制品库 | Spring AI SDK，Spring Boot 应用 | entry + chat |
+| `java/spring-ai` | 可运行 | Spring AI SDK，Spring Boot 应用 | entry + chat |
 | `java/agentscope` | 骨架 | AgentScope Java SDK 接入位置 | 补全 model/toolkit 后才有数据 |
 | `agent-tools` | 命令片段 | OpenCode / OpenClaw 等本机 Agent 的安装与验证 | 本机 Agent 产生真实会话 |
 

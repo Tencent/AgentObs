@@ -17,3 +17,6 @@ agentobs-eino-demo
 # Java / Maven
 target/
 *.class
+
+# 维护者本地笔记（不对外发布）
+MIGRATION.md

@@ -9,7 +9,8 @@
 - 新增 `queries/`：14 个可直接执行的 SQL 模板，按「问题 → 文件」索引，正文改为链接到该目录。
 - 新增 `examples/README.en.md`，英文读者不再掉回中文示例表。
 - 新增完整链路样例 `examples/traces/full-trace.json`（entry → agent → step → chat / tool），并纳入 CI。
-- `examples/README.md` 增加示例状态表（可运行 / 需内部制品库 / 骨架 / 片段）与预期结果。
+- `examples/README.md` 增加示例状态表（可运行 / 骨架 / 片段）与预期结果。
+- `java/spring-ai` 示例改为「可运行」：SDK 已发布到 Maven Central，补充模型 API Key 配置。
 - `llms.txt` 与 `en/llms.txt` 增加事实速查块（控制台、API、字段、口径、成功标准）。
 - 快速接入文档增加本地结构校验步骤。
 - 新增官网动态与公告中的 2026-10 / 2026-09 功能更新条目。
@@ -38,7 +39,6 @@
 - 新增 `docs/integrations/cloud-gateways.md`（AI 网关 / ClawPro / 模型路由 CMR / TokenHub）。
 - 在 README、总览、控制台地图、快速接入、索引中补充 Agent 可观测控制台入口。
 - `quickstart.md`、`what-is-agentobs.md`、`auth-and-access.md` 同步接入类型与凭证矩阵。
-- 新增 `MIGRATION.md`（内部迁移映射与对外边界说明）。
 - `trace-span-spec.md` 增加「数据样例与 Schema」交叉引用。
 - 新增 `schemas/trace-span.schema.json`（字段规范 JSON Schema）与 `examples/traces/` 脱敏数据样例。
 - 新增 `examples/python/langchain/` 可运行接入示例。

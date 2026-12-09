@@ -22,7 +22,7 @@
 - **字段是权威**：所有查询、统计、集成都以 `docs/data-specs/` 为准。不要凭直觉发明字段名；字段命名以 OTel GenAI SemConv 为基底，业务语义在 `attribute` 内，运行环境在 `resource` 内。
 - **一条日志 = 一个 Span**：`traceID/spanID/parentSpanID` 在顶层，`attribute`、`resource` 是 JSON 字符串。
 - **指标口径有坑**：请求数按 Root Span 去重；Token 只统计 `chat` Span 并按 `spanID` 去重；agent Span 上的 usage 是聚合值，不能与 chat 相加。
-- **凭证安全**：文档与代码示例一律使用 `<SecretId>`、`<SecretKey>`、`<UIN>`、`<TopicId>` 占位，绝不写入真实密钥、Token、客户 UIN 或内部域名/路径。
+- **凭证安全**：文档与代码示例一律使用 `<SecretId>`、`<SecretKey>`、`<UIN>`、`<TopicId>` 占位，绝不写入真实密钥、Token 或账号 UIN。
 - **不虚构**：文档只描述已上线/已验证的能力，规划中的能力要明确标注「规划中」。不要编造不存在的 API、字段或版本号。
 - **产品名统一**：对外名称为「Agent 可观测」（AgentObs），不写「Agent / LLM 应用可观测」。
 
@@ -35,7 +35,7 @@
 - 英文文档位于 `en/docs/`，与 `docs/` 一一对应；改英文文档后同步更新 `en/docs/index.md`、`en/llms.txt`，并重新生成 `en/llms-full.txt`。
 - 修改文档后在 `CHANGELOG.md` 追加一条记录。
 - **SQL 一律双写**：新增或修改查询语句时，正文（`metrics.md` / `query-and-analysis.md`）保留讲解，同时在 `queries/` 放一份可直接执行的 `.sql` 文件，并更新 `queries/README.md` 的「问题 → 文件」表。文件头注释写清用途、口径和依赖字段。
-- **限制类数字必须有出处**：写频率、上限、保留期之前先在仓库里找到出处。找不到就写进 `docs/overview/limits-and-quotas.md` 的「待核实」一节，不要估一个数字；数值确认后同时更新该页与 `llms.txt` 速查块。
+- **限制类数字以文档为准**：频率、上限、保留期等数值以 `docs/overview/limits-and-quotas.md` 为准，不要估算；修改数值时同步更新该页与 `llms.txt` 速查块。
 
 ## 如何重建 llms-full.txt
 

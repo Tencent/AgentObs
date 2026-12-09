@@ -13,7 +13,6 @@ This directory holds two kinds of content:
 The `Status` column decides whether an AI can copy the code as a template:
 
 - **Runnable** — dependencies are complete; fill in credentials and it produces data.
-- **Needs internal artifact repo** — code is complete, but dependencies are not on a public repository and the repository URL must be replaced before building.
 - **Skeleton** — shows only initialization and instrumentation points; business construction must be completed for your framework version.
 - **Snippet** — paste into an existing project; cannot compile standalone.
 
@@ -28,7 +27,7 @@ The `Status` column decides whether an AI can copy the code as a template:
 | `python/agentscope` | Skeleton | AgentScope Python SDK instrumentation points | Data appears only after you complete the agent construction |
 | `go/eino` | Runnable | Eino SDK (ADK agent) with a built-in stub model; runs offline | entry + agent + step + chat |
 | `go/trpc-agent-go` | Snippet | trpc-agent-go OTLP/HTTP upload helper | Data appears only after pasting into a project |
-| `java/spring-ai` | Needs internal artifact repo | Spring AI SDK, Spring Boot application | entry + chat |
+| `java/spring-ai` | Runnable | Spring AI SDK, Spring Boot application | entry + chat |
 | `java/agentscope` | Skeleton | AgentScope Java SDK instrumentation points | Data appears only after completing model/toolkit |
 | `agent-tools` | Command snippets | Install and verification for local agents such as OpenCode and OpenClaw | The local agent produces real sessions |
 
