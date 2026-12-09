@@ -81,4 +81,4 @@
 - [Trace Span JSON Schema](../schemas/trace-span.schema.json): JSON Schema for the field spec, used to validate reported data
 - [Sample data](../examples/traces/): sanitized entry/agent/step/chat/tool Span samples
 - [Runnable examples](../examples/README.en.md): status table for every Python, Go, and Java example, plus `get_credentials.py` for preparing ingestion credentials
-- [SQL templates](../queries/README.md): one question per `.sql` file, indexed by question, ready to paste
+- [SQL templates](../queries/README.en.md): one question per `.sql` file, indexed by question, ready to paste

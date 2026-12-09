@@ -87,3 +87,10 @@ Python 探针和框架 SDK 不要同时启用。例如运行 `python/langchain` 
 | `chat-span.json` | CHAT | 一次模型调用（含工具调用意图） |
 | `tool-span.json` | TOOL | 一次工具调用 |
 | `full-trace.json` | ENTRY / AGENT / STEP / CHAT / TOOL | 一条完整链路，可直接用 `validate-trace.py` 校验 |
+
+## 相关文档
+
+- 字段规范：[`docs/data-specs/trace-span-spec.md`](../docs/data-specs/trace-span-spec.md)
+- 查询模板：[`queries/README.md`](../queries/README.md)
+- 接入指南：[`docs/integrations/`](../docs/integrations/)
+- 英文索引：[`README.en.md`](README.en.md)

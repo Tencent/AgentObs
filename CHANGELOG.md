@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- 新增 `queries/README.en.md`：英文版 SQL 模板索引，链接回原 `.sql` 文件；`build-llms-en.sh` 与 `en/llms.txt` 改为引用英文版，英文 `llms-full.txt` 不再内嵌中文 SQL 索引。
+- `examples/README.md` 补齐「相关文档」段落，与英文版对齐。
 - 新增 `docs/guides/ai-onboarding.md`（中英）：写给帮用户接入的 AI 的 6 步工作流（识别场景 → 选接入方式 → 收集地域 / Trace 主题 ID / API Key → 写配置 → 运行 → 验证），含变量名对照、失败现象对照与汇报格式；`AGENTS.md` 开头新增「按任务分流」，README、`llms.txt`、`docs/index.md` 与 AI 使用地图指向该页。
 - 新增 `docs/api/api-key.md`（中英）：`CreateApiKey`、`DescribeApiKeys`、`DescribeApiKey`、`ModifyApiKeyStatus`、`DeleteApiKey` 参数、示例与 Python SDK 写法。
 - 新增 `examples/python/agent-application/get_credentials.py`：查找或创建应用 → 取 Trace 主题 → 创建 API Key，输出各接入方式所需变量；SDK 依赖提升到 `tencentcloud-sdk-python>=3.1.223`；`.gitignore` 忽略 `.env`。

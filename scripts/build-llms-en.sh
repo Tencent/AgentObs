@@ -53,7 +53,7 @@ out="en/llms-full.txt"
     "en/docs/api/modify-agent-application.md" \
     "en/docs/api/delete-agent-application.md" \
     "en/docs/api/api-key.md" \
-    "queries/README.md"; do
+    "queries/README.en.md"; do
     echo
     echo "<!-- ===== $f ===== -->"
     echo
