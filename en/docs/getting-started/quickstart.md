@@ -33,7 +33,7 @@ Check in order; stop at the first match:
 | AgentScope Python | AgentScope v1/v2 | `pip install tencentcloud-agentobs-sdk-agentscope` (0.1.6) | API Key or SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
 | AgentScope Java | AgentScope Java 2.x | Maven/Gradle (0.0.6) | API Key or SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
 | OpenAI Agents SDK | OpenAI Agents SDK (Python) | `pip install tencentcloud-agentobs-sdk-openai-agent` (0.0.3) | API Key or SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
-| LangChain / LangGraph | LangChain, LangGraph | `pip install tencentcloud-agentobs-sdk-langchain` (0.0.4) | API Key or SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
+| LangChain / LangGraph | LangChain, LangGraph, Deep Agents | `pip install tencentcloud-agentobs-sdk-langchain` (0.0.4) | API Key or SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
 | Spring AI | Spring AI 1.0.x/2.0.x | Maven/Gradle (1.0.2) | API Key or SecretId/SecretKey | ❌ | ❌ | `CLS_ENDPOINT` |
 | Eino | CloudWeGo Eino v0.9.x (Go) | `go get` + Handler (v0.1.1) | API Key or SecretId/SecretKey | ❌ | ❌ | `CLS_DEFAULT_REGION` |
 | Pi SDK | Pi Coding Agent plugin (Node.js) | `npm install tencentcloud-agentobs-sdk-pi` (0.1.1) | API Key or SecretId/SecretKey | ✅ `CLS_UIN` | ❌ | `CLS_ENDPOINT` |
@@ -49,7 +49,7 @@ Find the integration target in the table, then choose the method. If a framework
 |---|---|---|
 | AI Agent | CodeBuddy, WorkBuddy, Claude Code, Codex, Cursor, OpenCode, MiMo Code, OpenClaw, Pi Coding Agent, Hermes Agent, etc. | Host or container: `../integrations/onesuite-pilot.md` |
 | AI Agent | DeepSeek Harness | DSH plugin `../integrations/deepseek-harness.md`; or onesuite-pilot `../integrations/onesuite-pilot.md` |
-| Python | OpenAI Agents SDK, LangChain/LangGraph, AgentScope, Google ADK, Claude Agent SDK; OpenAI SDK, Anthropic SDK, LiteLLM; MCP | Prefer Python agent `../integrations/python-agent.md`; SDKs in `../integrations/frameworks-sdk.md` |
+| Python | OpenAI Agents SDK, LangChain/LangGraph/Deep Agents, AgentScope, Google ADK, Claude Agent SDK; OpenAI SDK, Anthropic SDK, LiteLLM; MCP | Prefer Python agent `../integrations/python-agent.md`; SDKs in `../integrations/frameworks-sdk.md` |
 | Java | Spring AI, AgentScope | Framework SDK `../integrations/frameworks-sdk.md` |
 | Go | Eino, trpc-agent-go | `../integrations/eino-sdk.md` / `../integrations/trpc-agent-go.md` |
 | Other | Other frameworks, self-built apps, or existing Langfuse instrumentation | Langfuse SDK `../integrations/langfuse-sdk.md` |

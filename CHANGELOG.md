@@ -4,6 +4,7 @@
 
 ## [Unreleased]
 
+- 快速接入补全 LangChain SDK 适用框架：总对照表与场景表补「Deep Agents」，与 `frameworks-sdk.md`、`langchain-sdk.md` 口径一致（中英）。
 - 统一控制台入口表述：将「腾讯云控制台 → 应用中心 → Agent 可观测」改为「CLS 控制台 → Agent 可观测」，中英文同步（快速接入、产品概述、控制台地图、Eino / LangChain 示例）。
 - 新增 `queries/README.en.md`：英文版 SQL 模板索引，链接回原 `.sql` 文件；`build-llms-en.sh` 与 `en/llms.txt` 改为引用英文版，英文 `llms-full.txt` 不再内嵌中文 SQL 索引。
 - `examples/README.md` 补齐「相关文档」段落，与英文版对齐。
