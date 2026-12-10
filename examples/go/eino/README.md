@@ -7,7 +7,7 @@
 ## 运行前提
 
 - Go 1.23+
-- 已在腾讯云控制台创建 Agent 应用，取得 Trace 日志主题 ID
+- 已在 CLS 控制台 →「Agent 可观测」创建 Agent 应用，取得 Trace 日志主题 ID
 - 具备目标主题 `cls:pushLog` 权限的 API Key 或 CAM 子账号密钥
 
 ## 运行

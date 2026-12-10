@@ -4,7 +4,7 @@
 
 ## Key takeaways
 
-1. Console entry: [Agent Observability console](https://console.cloud.tencent.com/cls/agent/observe) (Tencent Cloud console → Application Center → "Agent Observability"); it opens the application list. After entering an application, a dedicated left navigation is used.
+1. Console entry: [Agent Observability console](https://console.cloud.tencent.com/cls/agent/observe) (CLS console → "Agent Observability"); it opens the application list. After entering an application, a dedicated left navigation is used.
 2. The application is the only object you must create. When creating it you choose a name, region, and logset; the system automatically creates the Trace log topic and initializes indexes.
 3. Main pages inside an application: Quick onboarding, Overview (dashboard), Traces, Sessions, Evaluation & Experiments (planned), and Operations config (system settings).
 4. Color rules apply site-wide: positive metrics are green when rising; negative metrics (errors, latency, timeout rate) are red when rising; the Cost & Tokens page uses the positive color throughout.

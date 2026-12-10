@@ -4,6 +4,7 @@
 
 ## [Unreleased]
 
+- 统一控制台入口表述：将「腾讯云控制台 → 应用中心 → Agent 可观测」改为「CLS 控制台 → Agent 可观测」，中英文同步（快速接入、产品概述、控制台地图、Eino / LangChain 示例）。
 - 新增 `queries/README.en.md`：英文版 SQL 模板索引，链接回原 `.sql` 文件；`build-llms-en.sh` 与 `en/llms.txt` 改为引用英文版，英文 `llms-full.txt` 不再内嵌中文 SQL 索引。
 - `examples/README.md` 补齐「相关文档」段落，与英文版对齐。
 - 新增 `docs/guides/ai-onboarding.md`（中英）：写给帮用户接入的 AI 的 6 步工作流（识别场景 → 选接入方式 → 收集地域 / Trace 主题 ID / API Key → 写配置 → 运行 → 验证），含变量名对照、失败现象对照与汇报格式；`AGENTS.md` 开头新增「按任务分流」，README、`llms.txt`、`docs/index.md` 与 AI 使用地图指向该页。

@@ -76,7 +76,7 @@ Every integration needs these three values; prepare them before continuing:
 
 Steps:
 
-1. Open the [Agent Observability console](https://console.cloud.tencent.com/cls/agent/observe) (Tencent Cloud console → Application Center → "Agent Observability").
+1. Open the [Agent Observability console](https://console.cloud.tencent.com/cls/agent/observe) (CLS console → "Agent Observability").
 2. Create an application: name, region, logset. The system automatically creates the Trace log topic and initializes indexes.
 3. Copy the Trace topic ID from the application's "Quick onboarding" page, and read the instructions for your integration method.
 4. Create an API Key: call `CreateApiKey` in [API Explorer](https://console.cloud.tencent.com/api/explorer?Product=cls&Version=2020-10-16&Action=CreateApiKey) with `ApplicationId` set to the application ID. The full key is shown only once; save it immediately.

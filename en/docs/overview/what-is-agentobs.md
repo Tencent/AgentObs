@@ -30,7 +30,7 @@ A typical hidden failure: a chat call fails during inference (truncated, aborted
 
 ### 1.3 Product shape
 
-- Entry: Tencent Cloud console → Application Center → the "Agent Observability" card, which opens the application list.
+- Entry: CLS console → "Agent Observability", which opens the application list.
 - Console: [Agent Observability console](https://console.cloud.tencent.com/cls/agent/observe).
 - Shape: after entering an application, a dedicated left navigation (quick onboarding, overview, observability analysis, evaluation & experiments, operations config) covers everything from integration to analysis.
 - Hosting: data lives in logsets and log topics under the customer's account; storage, search, permissions, and billing are provided by the platform.

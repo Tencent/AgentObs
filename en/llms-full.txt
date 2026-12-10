@@ -92,7 +92,7 @@ A typical hidden failure: a chat call fails during inference (truncated, aborted
 
 ### 1.3 Product shape
 
-- Entry: Tencent Cloud console → Application Center → the "Agent Observability" card, which opens the application list.
+- Entry: CLS console → "Agent Observability", which opens the application list.
 - Console: [Agent Observability console](https://console.cloud.tencent.com/cls/agent/observe).
 - Shape: after entering an application, a dedicated left navigation (quick onboarding, overview, observability analysis, evaluation & experiments, operations config) covers everything from integration to analysis.
 - Hosting: data lives in logsets and log topics under the customer's account; storage, search, permissions, and billing are provided by the platform.
@@ -311,7 +311,7 @@ Calls that perform poorly in production can be imported into a dataset; local ev
 
 ## Key takeaways
 
-1. Console entry: [Agent Observability console](https://console.cloud.tencent.com/cls/agent/observe) (Tencent Cloud console → Application Center → "Agent Observability"); it opens the application list. After entering an application, a dedicated left navigation is used.
+1. Console entry: [Agent Observability console](https://console.cloud.tencent.com/cls/agent/observe) (CLS console → "Agent Observability"); it opens the application list. After entering an application, a dedicated left navigation is used.
 2. The application is the only object you must create. When creating it you choose a name, region, and logset; the system automatically creates the Trace log topic and initializes indexes.
 3. Main pages inside an application: Quick onboarding, Overview (dashboard), Traces, Sessions, Evaluation & Experiments (planned), and Operations config (system settings).
 4. Color rules apply site-wide: positive metrics are green when rising; negative metrics (errors, latency, timeout rate) are red when rising; the Cost & Tokens page uses the positive color throughout.
@@ -1406,7 +1406,7 @@ Every integration needs these three values; prepare them before continuing:
 
 Steps:
 
-1. Open the [Agent Observability console](https://console.cloud.tencent.com/cls/agent/observe) (Tencent Cloud console → Application Center → "Agent Observability").
+1. Open the [Agent Observability console](https://console.cloud.tencent.com/cls/agent/observe) (CLS console → "Agent Observability").
 2. Create an application: name, region, logset. The system automatically creates the Trace log topic and initializes indexes.
 3. Copy the Trace topic ID from the application's "Quick onboarding" page, and read the instructions for your integration method.
 4. Create an API Key: call `CreateApiKey` in [API Explorer](https://console.cloud.tencent.com/api/explorer?Product=cls&Version=2020-10-16&Action=CreateApiKey) with `ApplicationId` set to the application ID. The full key is shown only once; save it immediately.

@@ -76,7 +76,7 @@
 
 操作步骤：
 
-1. 进入 [Agent 可观测控制台](https://console.cloud.tencent.com/cls/agent/observe)（腾讯云控制台 → 应用中心 →「Agent 可观测」）。
+1. 进入 [Agent 可观测控制台](https://console.cloud.tencent.com/cls/agent/observe)（CLS 控制台 →「Agent 可观测」）。
 2. 创建应用：填写应用名称、地域、日志集。系统自动创建 Trace 日志主题并初始化索引。
 3. 在应用「快速接入」页复制 Trace 主题 ID，并查看对应接入方式的指引。
 4. 创建 API Key：在 [API Explorer](https://console.cloud.tencent.com/api/explorer?Product=cls&Version=2020-10-16&Action=CreateApiKey) 调用 `CreateApiKey`，参数 `ApplicationId` 填应用 ID。返回的完整 API Key 只显示这一次，请立即保存。
